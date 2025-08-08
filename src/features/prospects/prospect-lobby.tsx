@@ -12,7 +12,7 @@ type Tech = {
 	slug?: string;
 };
 
-export type MatchMadeInHeavenProps = {
+export type ProspectLobbyProps = {
 	userName: string;
 	userEmail?: string;
 	userAvatarUrl?: string;
@@ -72,12 +72,12 @@ function slugifySimpleIcons(s: string) {
 		.replace(/[^a-z0-9]+/g, "");
 }
 
-export default function MatchMadeInHeaven({
+export default function ProspectLobby({
 	userName,
 	userEmail,
 	userAvatarUrl,
 	company,
-}: MatchMadeInHeavenProps) {
+}: ProspectLobbyProps) {
 	const [messageIndex, setMessageIndex] = useState(0);
 	const [stack, setStack] = useState<Tech[]>(defaultStack);
 	const [loading, setLoading] = useState(false);

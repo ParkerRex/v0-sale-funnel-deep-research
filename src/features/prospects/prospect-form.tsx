@@ -9,10 +9,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import VCard from "@/components/v-card";
 import CompanyInputAutocomplete from "@/features/prospects/company-input-autocomplete";
-import FloatingTestimonials, {
+import ProspectLobby from "@/features/prospects/prospect-lobby";
+import TestimonialTV, {
 	type TestimonialItem,
-} from "@/features/prospects/floating-testimonials";
-import MatchMadeInHeaven from "@/features/prospects/prospect-lobby";
+} from "@/features/prospects/testimonial-tv";
 import { normalizeToken } from "@/lib/text-utils";
 import { cn } from "@/lib/utils";
 
@@ -249,7 +249,7 @@ export default function SalesDemo() {
 	if (showMatch) {
 		return (
 			<main className="relative min-h-screen w-full bg-neutral-950 text-neutral-100">
-				<MatchMadeInHeaven
+				<ProspectLobby
 					userName={values.fullName}
 					userEmail={values.email}
 					company={values.company}
@@ -423,7 +423,7 @@ export default function SalesDemo() {
 				{/* Right panel: wide TV */}
 				<aside className="relative w-full overflow-visible p-6 sm:p-10 md:w-[54%]">
 					<div className="mx-auto flex w-full max-w-[980px] flex-col items-center gap-4">
-						<FloatingTestimonials
+						<TestimonialTV
 							items={testimonials}
 							height={360}
 							glowColor="rgb(16,185,129)"
