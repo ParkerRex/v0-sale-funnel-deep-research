@@ -19,9 +19,75 @@ Send us:
 
 We'll review your submission together live where you'll have a chance to explain decisions behind what you built.
 
-Good luck!
+## Good luck!
 
 ---
+
+# The Process
+
+> tl;dr
+
+- map existing funnel
+- research objections, handle with copy
+- find somethign
+- data structure
+- v0 prototype
+- scaffold project
+
+### Research:
+
+- run through the existing funnel. No Email?
+- what people thought about the enterprise offer
+- find the haters, answer their objections
+- find what G likes
+- Spoke to the dev who wrote the thing he liked
+
+### Product Strategy
+
+- who are the actors
+- what are their desires
+- what are their concerns
+- look into lead enrichment options
+- look into stack research tech
+- comps against aws
+- research v5 capabilities
+
+### Dev
+
+My Process:
+figure out the data structure
+
+```typescript
+interface ColorScheme
+  primary: string;
+  secondary?: string
+  background?: string;
+}
+
+interface Company
+  name: string;
+  website: string;
+  email? string;
+  logo?: string;
+  color?: ColorSchema;
+}
+```
+
+components:
+
+1. `features/progressive-discovery.tsx`: 3 steps.
+   1a. ask for `company`, ask this first to kickoff the async job of fetching brand info. show video testmimonial inside a futuristic screen.
+   1b.
+2. `features/floating-testimonials.tsx`
+3. `features/v0-custom.tsx`: pulls in anything we can find about the users company and builds them a bespoke v0-like experience.
+4. `features/` - as a sales person i want to receive all the info about this person via ai sdk. i get generated drafts of everythign.
+5. `lib/brand-fetch.ts` - server action that uses brand fetch to get brand info
+6. `lib/wappalyzer.ts` - headless scrape/parse to detect what type of tech stack the company uses.
+7. `features/actions/generate-sales-assets.ts`
+
+---
+
+scratch pad: toggle btwn `sales demo / prospect demo`
 
 as a prospect i want:
 
