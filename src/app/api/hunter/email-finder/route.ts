@@ -1,11 +1,14 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { BrandfetchSearchResponseSchema } from "@/app/actions/get-company-brand";
-import type { CompanyBrand } from "@/app/types";
+import type { CompanyBrand } from "@/app/actions/get-company-brand";
+import { BrandfetchSearchResponseSchema } from "@/lib/schemas";
 
-export async function GET(request: NextRequest) {
-	const url = "https://api.brandfetch.io/v1/search"; // Example URL
+export async function GET(req: NextRequest) {
+	const { searchParams } = new URL(req.url);
+	const q = searchParams.get("q") || "";
+
+	const url = `https://api.brandfetch.io/v1/search?q=${encodeURIComponent(q)}`;
 	const headers = {
-		Authorization: "Bearer YOUR_API_KEY", // Example API key
+		Authorization: `Bearer ${process.env.BRANDFETCH_API_KEY}`,
 	};
 
 	try {
@@ -33,10 +36,9 @@ export async function GET(request: NextRequest) {
 			icon: it.icon ?? undefined,
 		}));
 
-		const data = items[0]; // Assuming we want to return the first item
-		const email =
-			data?.email && typeof data.email === "string" ? data.email : null;
-		const score = typeof data?.score === "number" ? data.score : null;
+		const data = items[0];
+		const email = data?.email ?? null;
+		const score = data?.score ?? null;
 		const verificationStatus = data?.verification?.status ?? null;
 
 		return NextResponse.json({

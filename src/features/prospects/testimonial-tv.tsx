@@ -1,4 +1,5 @@
 "use client";
+/* eslint-disable @next/next/no-img-element */
 
 import { Volume2, VolumeX } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -6,11 +7,12 @@ import { cn } from "@/lib/utils";
 
 export type TestimonialItem = {
 	id?: string;
-	src: string;
-	label: string;
+	customerVideo: string;
+	customerName: string;
+	customerLogo: string;
 };
 
-export type FloatingTestimonialsProps = {
+export type TestimonialTVProps = {
 	items: TestimonialItem[];
 	height?: number; // Used to compute a sensible max width; layout is responsive
 	maxWidth?: number; // Optional hard max width override
@@ -20,7 +22,7 @@ export type FloatingTestimonialsProps = {
 	orientation?: "portrait" | "landscape";
 };
 
-export default function FloatingTestimonials({
+export default function TestimonialTV({
 	items,
 	height = 620,
 	glowColor = "rgb(16,185,129)",
@@ -28,7 +30,7 @@ export default function FloatingTestimonials({
 	defaultPrimaryIndex = 0,
 	orientation = "landscape",
 	maxWidth,
-}: FloatingTestimonialsProps) {
+}: TestimonialTVProps) {
 	// Compute a target max width from the provided height and orientation, then allow it to scale down responsively.
 	const targetMaxWidth = useMemo(() => {
 		const computed =
@@ -42,8 +44,9 @@ export default function FloatingTestimonials({
 		() =>
 			items.map((it, i) => ({
 				id: it.id ?? String(i),
-				src: it.src,
-				label: it.label,
+				customerVideo: it.customerVideo,
+				customerName: it.customerName,
+				customerLogo: it.customerLogo,
 			})),
 		[items],
 	);
@@ -57,13 +60,7 @@ export default function FloatingTestimonials({
 	const [muted, setMuted] = useState(true);
 	const mainVideoRef = useRef<HTMLVideoElement | null>(null);
 
-	// Ensure autoplay on mount/switch
-	useEffect(() => {
-		const v = mainVideoRef.current;
-		if (!v) return;
-		v.muted = true;
-		v.play().catch(() => {});
-	}, [primaryIndex]);
+	// Autoplay is handled via the video element's onLoadedMetadata hook.
 
 	// Prepare carousel items (exclude primary)
 	const carouselItems = useMemo(() => {
@@ -76,7 +73,10 @@ export default function FloatingTestimonials({
 	const frameRef = useRef<number | null>(null);
 	const offsetRef = useRef(0);
 
+	const itemCount = carouselItems.length;
 	useEffect(() => {
+		// Reinitialize the ticker whenever the carousel item count changes
+		void itemCount;
 		const track = trackRef.current;
 		if (!track) return;
 		if (frameRef.current) cancelAnimationFrame(frameRef.current);
@@ -101,7 +101,7 @@ export default function FloatingTestimonials({
 		return () => {
 			if (frameRef.current) cancelAnimationFrame(frameRef.current);
 		};
-	}, [primaryIndex, carouselItems.length]);
+	}, [itemCount]);
 
 	const glow15 = glowColor.replace("rgb", "rgba").replace(")", ",0.15)");
 	const glow30 = glowColor.replace("rgb", "rgba").replace(")", ",0.30)");
@@ -126,13 +126,11 @@ export default function FloatingTestimonials({
 				}}
 			>
 				{/* Screen area keeps aspect ratio and scales with width */}
-				<div
+				<section
 					className={cn(
 						"relative mx-auto w-full overflow-hidden rounded-[18px] bg-black ring-1 ring-white/10",
 						aspectClass,
 					)}
-					role="region"
-					aria-label="Customer testimonial TV"
 				>
 					{/* Primary video (top area) */}
 					<div className="relative h-[70%] w-full">
@@ -140,7 +138,7 @@ export default function FloatingTestimonials({
 							key={normalized[primaryIndex]?.id}
 							ref={mainVideoRef}
 							className="absolute inset-0 h-full w-full object-cover"
-							src={normalized[primaryIndex]?.src}
+							src={normalized[primaryIndex]?.customerVideo}
 							preload="metadata"
 							autoPlay
 							muted={muted}
@@ -178,9 +176,18 @@ export default function FloatingTestimonials({
 							)}
 						</button>
 
-						{/* Label */}
-						<div className="pointer-events-none absolute bottom-2 left-2 rounded-md bg-neutral-900/70 px-2 py-1 text-xs font-medium text-neutral-100 ring-1 ring-white/10 backdrop-blur">
-							{normalized[primaryIndex]?.label}
+						{/* Customer identity (logo + name) */}
+						<div className="pointer-events-none absolute bottom-2 left-2 flex items-center gap-2 rounded-md bg-neutral-900/70 px-2 py-1 text-xs font-medium text-neutral-100 ring-1 ring-white/10 backdrop-blur">
+							{/* eslint-disable-next-line @next/next/no-img-element */}
+							<img
+								src={
+									normalized[primaryIndex]?.customerLogo || "/placeholder.svg"
+								}
+								alt={`${normalized[primaryIndex]?.customerName} logo`}
+								className="h-4 w-4 object-contain"
+								crossOrigin="anonymous"
+							/>
+							<span>{normalized[primaryIndex]?.customerName}</span>
 						</div>
 					</div>
 
@@ -203,13 +210,13 @@ export default function FloatingTestimonials({
 												normalized.findIndex((n) => n.id === it.id),
 											)
 										}
-										aria-label={`Play ${it.label}`}
-										title={it.label}
+										aria-label={`Play ${it.customerName}`}
+										title={it.customerName}
 									>
 										<div className="h-full w-full overflow-hidden rounded">
 											<video
 												className="h-full w-full object-cover opacity-80 transition-opacity hover:opacity-100"
-												src={it.src}
+												src={it.customerVideo}
 												preload="metadata"
 												autoPlay
 												muted
@@ -222,8 +229,15 @@ export default function FloatingTestimonials({
 												}}
 											/>
 										</div>
-										<div className="pointer-events-none absolute bottom-1 left-1 right-1 truncate rounded bg-black/50 px-1 py-0.5 text-[10px] text-neutral-200 ring-1 ring-white/10">
-											{it.label}
+										<div className="pointer-events-none absolute bottom-1 left-1 right-1 flex items-center gap-1 truncate rounded bg-black/50 px-1 py-0.5 text-[10px] text-neutral-200 ring-1 ring-white/10">
+											{/* eslint-disable-next-line @next/next/no-img-element */}
+											<img
+												src={it.customerLogo || "/placeholder.svg"}
+												alt={`${it.customerName} logo`}
+												className="h-3 w-3 object-contain"
+												crossOrigin="anonymous"
+											/>
+											<span className="truncate">{it.customerName}</span>
 										</div>
 									</button>
 								))}
@@ -239,7 +253,7 @@ export default function FloatingTestimonials({
 							/>
 						</div>
 					</div>
-				</div>
+				</section>
 
 				{/* Small stand / feet */}
 				<div

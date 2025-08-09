@@ -57,20 +57,22 @@ const steps: Step[] = [
 
 const testimonials: TestimonialItem[] = [
 	{
-		src: "https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-		label: "Jim, PM",
+		customerVideo:
+			"https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+		customerName: "Charlton",
+		customerLogo: "https://cdn.simpleicons.org/adobe/FF0000",
 	},
 	{
-		src: "https://storage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
-		label: "Chris, CTO",
+		customerVideo:
+			"https://storage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+		customerName: "Sam",
+		customerLogo: "https://cdn.simpleicons.org/stripe/635BFF",
 	},
 	{
-		src: "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",
-		label: "Jordan, Founder",
-	},
-	{
-		src: "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
-		label: "Taylor, Designer",
+		customerVideo:
+			"https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",
+		customerName: "Brian",
+		customerLogo: "https://cdn.simpleicons.org/notion/000000",
 	},
 ];
 

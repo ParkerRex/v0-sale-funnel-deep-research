@@ -7,7 +7,9 @@ export async function GET(req: NextRequest) {
 	const results = await getCompanyBrand(q);
 	return Response.json(results, {
 		headers: {
-			"Cache-Control": "public, max-age=300",
+			// Allow CDN/browser caching, enable stale-while-revalidate for snappy UX
+			"Cache-Control":
+				"public, s-maxage=300, max-age=120, stale-while-revalidate=600",
 		},
 	});
 }

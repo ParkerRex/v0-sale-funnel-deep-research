@@ -2,6 +2,13 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
 	/* config options here */
+	images: {
+		remotePatterns: [
+			{ protocol: "https", hostname: "cdn.brandfetch.io" },
+			{ protocol: "https", hostname: "i.pravatar.cc" },
+			{ protocol: "https", hostname: "cdn.simpleicons.org" },
+		],
+	},
 	headers: async () => {
 		return [
 			{

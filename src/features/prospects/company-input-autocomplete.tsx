@@ -1,6 +1,8 @@
 "use client";
+/* eslint-disable @next/next/no-img-element */
 
 import { CheckCircle2, CircleX, Search, X } from "lucide-react";
+import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -35,9 +37,11 @@ export default function CompanyInputAutocomplete({
 	const [active, setActive] = useState(false);
 	const suppressNextQuery = useRef(false);
 	const inputRef = useRef<HTMLInputElement | null>(null);
+	const cacheRef = useRef<Map<string, Company[]>>(new Map());
 
 	useEffect(() => {
-		if (!value?.trim() || !active || suppressNextQuery.current) {
+		const q = value?.trim();
+		if (!q || q.length < 2 || !active || suppressNextQuery.current) {
 			if (suppressNextQuery.current) suppressNextQuery.current = false;
 			setResults([]);
 			setOpen(false);
@@ -50,16 +54,24 @@ export default function CompanyInputAutocomplete({
 		const t = setTimeout(async () => {
 			setLoading(true);
 			try {
-				const res = await fetch(
-					`/api/brandsearch?q=${encodeURIComponent(value)}`,
-					{
-						signal: controller.signal,
-						headers: { Accept: "application/json" },
-					},
-				);
+				const key = q.toLowerCase();
+				// Serve instantly from client cache if present
+				const cached = cacheRef.current.get(key);
+				if (cached) {
+					setResults(cached);
+					return;
+				}
+
+				const res = await fetch(`/api/brandsearch?q=${encodeURIComponent(q)}`, {
+					signal: controller.signal,
+					headers: { Accept: "application/json" },
+				});
 				if (res.ok) {
 					const data = (await res.json()) as Company[];
-					setResults(data ?? []);
+					const out = data ?? [];
+					setResults(out);
+					// Populate client cache
+					cacheRef.current.set(key, out);
 				} else {
 					setResults([]);
 				}
@@ -68,7 +80,7 @@ export default function CompanyInputAutocomplete({
 			} finally {
 				setLoading(false);
 			}
-		}, 250);
+		}, 200);
 		return () => {
 			clearTimeout(t);
 			controller.abort();
@@ -144,13 +156,9 @@ export default function CompanyInputAutocomplete({
 			{open && (
 				<div
 					id="company-autocomplete-listbox"
-					role="listbox"
 					className="absolute z-50 mt-2 w-full overflow-hidden rounded-lg border border-neutral-800 bg-neutral-950/95 shadow-[0_20px_60px_rgba(0,0,0,0.55)] backdrop-blur"
 				>
-					<div
-						className="max-h-72 overflow-auto p-1"
-						onMouseDown={(e) => e.preventDefault()}
-					>
+					<div className="max-h-72 overflow-auto p-1">
 						{loading && (
 							<div className="px-3 py-2 text-sm text-neutral-400">
 								Searching…
@@ -168,7 +176,7 @@ export default function CompanyInputAutocomplete({
 									<button
 										key={`${item.domain}-${idx}`}
 										type="button"
-										role="option"
+										onMouseDown={(e) => e.preventDefault()}
 										onClick={() => {
 											suppressNextQuery.current = true;
 											onSelect?.(item);
@@ -180,12 +188,12 @@ export default function CompanyInputAutocomplete({
 									>
 										<div className="flex h-6 w-6 items-center justify-center overflow-hidden rounded bg-neutral-800 ring-1 ring-white/10">
 											{item.icon ? (
-												<img
+												<Image
 													src={item.icon || "/placeholder.svg"}
 													alt={`${label} logo`}
+													width={24}
+													height={24}
 													className="h-6 w-6 object-cover"
-													crossOrigin="anonymous"
-													loading="lazy"
 												/>
 											) : (
 												<div className="h-6 w-6" />
