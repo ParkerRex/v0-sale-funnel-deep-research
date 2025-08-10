@@ -29,7 +29,7 @@ const steps: Step[] = [
   {
     key: "company",
     title: "First things first.",
-    description: "What company do you represent?",
+    description: "What company do you work for?",
     placeholder: "e.g., Under Armour",
     type: "text",
     validate: (v) => v.trim().length >= 2,
@@ -37,8 +37,8 @@ const steps: Step[] = [
   {
     key: "fullName",
     title: "What’s your name?",
-    description: "We’ll personalize your workspace.",
-    placeholder: "e.g., Alex Johnson",
+    description: "This helps us speed up onboarding!",
+    placeholder: "e.g., Jack Johnson",
     type: "text",
     validate: (v) =>
       v.trim().split(" ").filter(Boolean).length >= 2 && v.trim().length >= 4,
@@ -271,10 +271,10 @@ export default function SalesDemo() {
   }, [index, values.fullName, values.company]);
 
   return (
-    <main className="relative min-h-screen w-full bg-neutral-950 text-neutral-100">
+    <main className="relative flex min-h-screen w-full items-center bg-neutral-950 text-neutral-100">
       <div className="mx-auto flex w-full max-w-6xl flex-col md:flex-row">
         {/* Left panel (form) */}
-        <section className="relative w-full p-6 sm:p-10 md:w-[46%]">
+        <section className="relative flex w-full flex-col justify-center p-6 sm:p-10 md:w-[46%]">
           <div className="mb-8 flex items-center">
             <div className="flex items-center gap-2">
               {steps.map((_, i) => (
@@ -355,7 +355,10 @@ export default function SalesDemo() {
                         aria-hidden
                       />
                     ) : attemptedNext ? (
-                      <CircleX className="h-5 w-5 text-yellow-500" aria-hidden />
+                      <CircleX
+                        className="h-5 w-5 text-yellow-500"
+                        aria-hidden
+                      />
                     ) : null
                   ) : null}
                 </span>
@@ -433,7 +436,7 @@ export default function SalesDemo() {
         <div className="hidden w-px bg-neutral-800 md:block" />
 
         {/* Right panel: wide TV */}
-        <aside className="relative w-full overflow-visible p-6 sm:p-10 md:w-[54%]">
+        <aside className="relative flex w-full items-center overflow-visible p-6 sm:p-10 md:w-[54%]">
           <div className="mx-auto flex w-full max-w-[980px] flex-col items-center gap-4">
             <TestimonialTV
               items={testimonials}

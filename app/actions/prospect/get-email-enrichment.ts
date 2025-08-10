@@ -2,7 +2,7 @@
 
 import { createHash } from "node:crypto";
 import { getCompanyBrand } from "./get-brand";
-import { normalizeToken, stripAccents } from "lib/text-utils";
+import { normalizeToken, stripAccents } from "@/lib/text-utils";
 
 export type InferEmailResult = {
   suggestion: string | null;

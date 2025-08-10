@@ -1,6 +1,6 @@
 "use server";
 
-import { BrandfetchSearchResponseSchema } from "lib/schemas";
+import { BrandfetchSearchResponseSchema } from "@/lib/schemas";
 
 // Normalize Brandfetch v2 search results to a small, consistent shape
 export type CompanyBrand = {

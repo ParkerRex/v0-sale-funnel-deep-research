@@ -1,6 +1,6 @@
 "use server";
 
-import { BuiltWithResponseSchema } from "lib/schemas";
+import { BuiltWithResponseSchema } from "@/lib/schemas";
 
 export type StackTech = {
   name: string;

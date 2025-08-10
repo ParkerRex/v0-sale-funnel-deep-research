@@ -1,4 +1,4 @@
-import { inferEmail } from "app/actions/prospect/get-email-enrichment";
+import { inferEmail } from "@/app/actions/prospect/get-email-enrichment";
 import type { NextRequest } from "next/server";
 
 export async function GET(req: NextRequest) {

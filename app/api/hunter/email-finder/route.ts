@@ -1,5 +1,5 @@
-import type { CompanyBrand } from "app/actions/prospect/get-brand";
-import { BrandfetchSearchResponseSchema } from "lib/schemas";
+import type { CompanyBrand } from "@/app/actions/prospect/get-brand";
+import { BrandfetchSearchResponseSchema } from "@/lib/schemas";
 import { type NextRequest, NextResponse } from "next/server";
 
 export async function GET(req: NextRequest) {

@@ -1,4 +1,4 @@
-import { HunterDomainSearchResponseSchema } from "lib/schemas";
+import { HunterDomainSearchResponseSchema } from "@/lib/schemas";
 import type { NextRequest } from "next/server";
 
 export async function GET(req: NextRequest) {

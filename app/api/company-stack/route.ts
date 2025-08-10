@@ -1,4 +1,4 @@
-import { getCompanyStack } from "app/actions/prospect/get-stack";
+import { getCompanyStack } from "@/app/actions/prospect/get-stack";
 import type { NextRequest } from "next/server";
 
 export async function GET(req: NextRequest) {
