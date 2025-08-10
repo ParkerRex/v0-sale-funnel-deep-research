@@ -93,16 +93,16 @@ export default function CompanyInputAutocomplete({
   }, [value, active]);
 
   const borderClass = useMemo(() => {
-    if (!value) return "border-neutral-700 focus-visible:ring-neutral-600/40";
+    if (!value) return "border-border focus-visible:ring-ring/40";
     if (valid) return "border-emerald-600/80 focus-visible:ring-emerald-600/40";
     if (showError) return "border-yellow-600/70 focus-visible:ring-yellow-600/40";
-    return "border-neutral-700 focus-visible:ring-neutral-600/40";
+    return "border-border focus-visible:ring-ring/40";
   }, [value, valid, showError]);
 
   return (
     <div className={cn("relative max-w-md", className)}>
       <div className="relative">
-        <span className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-neutral-500">
+        <span className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground">
           <Search className="h-4 w-4" aria-hidden />
         </span>
         <Input
@@ -124,7 +124,7 @@ export default function CompanyInputAutocomplete({
           }}
           placeholder={placeholder}
           className={cn(
-            "h-11 bg-neutral-900/60 text-neutral-100 placeholder:text-neutral-500",
+            "h-11 bg-secondary/60 text-foreground placeholder:text-muted-foreground",
             "border-2 pl-8 pr-10",
             borderClass,
           )}
@@ -151,7 +151,7 @@ export default function CompanyInputAutocomplete({
               setOpen(false);
               setActive(false);
             }}
-            className="absolute right-8 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-neutral-300"
+            className="absolute right-8 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
           >
             <X className="h-4 w-4" />
           </button>
@@ -161,16 +161,16 @@ export default function CompanyInputAutocomplete({
       {open && (
         <div
           id="company-autocomplete-listbox"
-          className="absolute z-50 mt-2 w-full overflow-hidden rounded-lg border border-neutral-800 bg-neutral-950/95 shadow-[0_20px_60px_rgba(0,0,0,0.55)] backdrop-blur"
+          className="absolute z-50 mt-2 w-full overflow-hidden rounded-lg border border-border bg-popover/95 shadow-[0_20px_60px_rgba(0,0,0,0.25)] dark:shadow-[0_20px_60px_rgba(0,0,0,0.55)] backdrop-blur"
         >
           <div className="max-h-72 overflow-auto p-1">
             {loading && (
-              <div className="px-3 py-2 text-sm text-neutral-400">
+              <div className="px-3 py-2 text-sm text-muted-foreground">
                 Searching…
               </div>
             )}
             {!loading && results.length === 0 && (
-              <div className="px-3 py-4 text-sm text-neutral-400">
+              <div className="px-3 py-4 text-sm text-muted-foreground">
                 Nothing found. Try the company’s website domain.
               </div>
             )}
@@ -189,9 +189,9 @@ export default function CompanyInputAutocomplete({
                       setOpen(false);
                       setActive(false);
                     }}
-                    className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left hover:bg-neutral-900 focus:outline-none focus-visible:ring-1 focus-visible:ring-neutral-600"
+                    className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left hover:bg-accent focus:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                   >
-                    <div className="flex h-6 w-6 items-center justify-center overflow-hidden rounded bg-neutral-800 ring-1 ring-white/10">
+                    <div className="flex h-6 w-6 items-center justify-center overflow-hidden rounded bg-secondary ring-1 ring-border">
                       {item.icon ? (
                         <Image
                           src={item.icon || "/placeholder.svg"}
@@ -205,11 +205,11 @@ export default function CompanyInputAutocomplete({
                       )}
                     </div>
                     <div className="flex min-w-0 flex-col">
-                      <span className="truncate text-sm text-neutral-100">
+                      <span className="truncate text-sm text-foreground">
                         {label}
                       </span>
                       {item.domain && (
-                        <span className="truncate text-xs text-neutral-400">
+                        <span className="truncate text-xs text-muted-foreground">
                           {item.domain}
                         </span>
                       )}
@@ -218,13 +218,13 @@ export default function CompanyInputAutocomplete({
                 );
               })}
           </div>
-          <div className="border-t border-neutral-800 px-3 py-2 text-[10px] uppercase tracking-wide text-neutral-500">
+          <div className="border-t border-border px-3 py-2 text-[10px] uppercase tracking-wide text-muted-foreground">
             Results by{" "}
             <a
               href="https://brandfetch.com/"
               target="_blank"
               rel="noreferrer"
-              className="text-neutral-300 underline"
+              className="text-foreground underline"
             >
               Brandfetch
             </a>

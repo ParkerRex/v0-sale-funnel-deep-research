@@ -1,6 +1,8 @@
 "use server";
 
-import { BuiltWithResponseSchema } from "@/lib/schemas";
+// NOTE: This functionality would be better suited in a deep research agent using AI SDK
+// The agent could intelligently gather tech stack information from multiple sources,
+// validate the data, and provide richer insights about the company's technology choices
 
 export type StackTech = {
   name: string;
@@ -11,7 +13,17 @@ export type StackTech = {
 /**
  * Fetch a company's stack using the BuiltWith API.
  * Pass a domain if possible (ex: vercel.com). Falls back gracefully if the API key is not set or data is missing.
+ * 
+ * CURRENTLY DISABLED - Returns empty array
  */
+export async function getCompanyStack(target: string): Promise<StackTech[]> {
+  return [];
+}
+
+/* COMMENTED OUT - To be replaced with AI SDK agent implementation
+
+import { BuiltWithResponseSchema } from "@/lib/schemas";
+
 export async function getCompanyStack(target: string): Promise<StackTech[]> {
   if (!target || !target.trim()) return [];
 
@@ -83,3 +95,4 @@ export async function getCompanyStack(target: string): Promise<StackTech[]> {
     return [];
   }
 }
+*/

@@ -9,6 +9,7 @@ import {
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
+import { VercelLogo } from "@/lib/logos";
 
 export type VCardProps = {
   fullName?: string;
@@ -119,8 +120,8 @@ export default function VCard({
       <fieldset
         className={cn(
           "relative overflow-hidden rounded-2xl border",
-          "border-neutral-800 bg-[radial-gradient(120%_150%_at_10%_-30%,rgba(255,255,255,0.07),rgba(0,0,0,0)_60%),linear-gradient(135deg,rgb(16,16,16),rgb(5,5,5))]",
-          "shadow-[0_30px_80px_rgba(0,0,0,0.55)] ring-1 ring-black/40",
+          "border-border bg-card",
+          "shadow-[0_10px_40px_rgba(0,0,0,0.08)]",
         )}
         style={{ height: sizes.h }}
       >
@@ -128,32 +129,16 @@ export default function VCard({
           Prospect identity card for {displayName}
         </legend>
 
-        {/* Holographic overlay */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-70"
-          style={{
-            background:
-              "conic-gradient(from 120deg at 30% 10%, rgba(0,255,200,0.08), rgba(255,0,200,0.07), rgba(255,255,255,0.05), rgba(0,200,255,0.08))",
-            mixBlendMode: "screen",
-          }}
-        />
 
         {/* Top bar with Vercel emblem */}
         <div className="relative z-10 flex items-center justify-between px-4 pt-3">
           <div className="flex items-center gap-2">
-            <Image
-              src="https://cdn.simpleicons.org/vercel/ffffff"
-              alt="Vercel logo"
-              width={16}
-              height={16}
-              className="h-4 w-4"
-            />
-            <span className="text-[11px] font-medium tracking-wider text-neutral-200">
-              Vercel ID
+            <VercelLogo className="h-4 w-auto text-foreground" />
+            <span className="text-[11px] font-medium tracking-wider text-foreground">
+              VERCEL ID
             </span>
           </div>
-          <div className="flex items-center gap-1 text-[10px] text-neutral-400">
+          <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
             <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" aria-hidden />
             Verified
           </div>
@@ -162,7 +147,7 @@ export default function VCard({
         {/* Divider / microprint line */}
         <div
           aria-hidden
-          className="mx-3 mt-2 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent"
+          className="mx-3 mt-2 h-px bg-gradient-to-r from-transparent via-border to-transparent"
         />
 
         {/* Main body */}
@@ -171,9 +156,9 @@ export default function VCard({
           <div className="relative">
             <div
               className={cn(
-                "overflow-hidden rounded-lg ring-1 ring-white/10",
-                "bg-neutral-900/50",
-                "shadow-[0_8px_24px_rgba(0,0,0,0.45)]",
+                "overflow-hidden rounded-lg ring-1 ring-border",
+                "bg-secondary/50",
+                "shadow-[0_8px_24px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.45)]",
               )}
               style={{ width: sizes.photo, height: sizes.photo }}
             >
@@ -198,18 +183,18 @@ export default function VCard({
                     aria-hidden
                     className="absolute inset-0 rounded-lg"
                     style={{
-                      backgroundColor: "rgb(23,23,23)",
+                      backgroundColor: "hsl(var(--secondary))",
                       backgroundImage:
                         "repeating-linear-gradient(135deg, rgba(255,255,255,0.06) 0px, rgba(255,255,255,0.06) 10px, rgba(255,255,255,0.02) 10px, rgba(255,255,255,0.02) 20px)",
                     }}
                   />
                   <div
-                    className="absolute inset-0 rounded-lg ring-1 ring-white/10"
+                    className="absolute inset-0 rounded-lg ring-1 ring-border"
                     aria-hidden
                   />
                   <div className="absolute inset-0 flex items-center justify-center">
                     <ScanFace
-                      className="h-5 w-5 text-neutral-500"
+                      className="h-5 w-5 text-muted-foreground"
                       aria-hidden
                     />
                   </div>
@@ -228,7 +213,7 @@ export default function VCard({
           <div className="min-w-0">
             <div
               className={cn(
-                "truncate text-lg font-semibold text-neutral-100",
+                "truncate text-lg font-semibold text-foreground",
                 dimField(!!fullName),
               )}
             >
@@ -236,16 +221,16 @@ export default function VCard({
             </div>
             <div
               className={cn(
-                "mt-0.5 flex items-center gap-1 truncate text-sm text-neutral-300",
+                "mt-0.5 flex items-center gap-1 truncate text-sm text-foreground/90",
                 dimField(!!company),
               )}
             >
-              <Building2 className="h-3.5 w-3.5 text-neutral-400" aria-hidden />
+              <Building2 className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
               {displayCompany}
             </div>
             <div
               className={cn(
-                "mt-1 truncate text-[12px] text-neutral-400",
+                "mt-1 truncate text-[12px] text-muted-foreground",
                 dimField(!!email),
               )}
             >
@@ -256,18 +241,18 @@ export default function VCard({
 
         {/* Bottom row: company logo and meta */}
         <div className="relative z-10 mt-3 flex items-center justify-between px-4">
-          <div className="flex items-center gap-2 text-[11px] text-neutral-400">
-            <IdCard className="h-3.5 w-3.5 text-neutral-500" aria-hidden />
+          <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+            <IdCard className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
             <span className="tracking-wide">
               {initials || "ID"} • {"Level "}
               {Math.max(1, Math.round(completion * 3))}
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="text-[10px] uppercase tracking-wider text-neutral-500">
+            <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
               Company
             </div>
-            <div className="flex h-7 w-7 items-center justify-center overflow-hidden rounded bg-neutral-900 ring-1 ring-white/10">
+            <div className="flex h-7 w-7 items-center justify-center overflow-hidden rounded bg-secondary ring-1 ring-border">
               {companyLogo ? (
                 <Image
                   src={companyLogo || "/placeholder.svg"}
@@ -277,16 +262,16 @@ export default function VCard({
                   className="h-7 w-7 object-cover"
                 />
               ) : (
-                <div className="h-4 w-4 rounded bg-neutral-800" />
+                <div className="h-4 w-4 rounded bg-muted" />
               )}
             </div>
           </div>
         </div>
 
         {/* Progress strip */}
-        <div className="relative z-10 mx-4 mt-2 mb-3 h-1 rounded-full bg-neutral-800">
+        <div className="relative z-10 mx-4 mt-2 mb-3 h-1 rounded-full bg-muted">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-emerald-600 transition-[width] duration-500"
+            className="h-full rounded-full bg-emerald-500 transition-[width] duration-500"
             style={{ width: `${Math.max(6, Math.round(completion * 100))}%` }}
             aria-label="Profile completion"
             aria-valuemin={0}
@@ -296,16 +281,11 @@ export default function VCard({
           />
         </div>
 
-        {/* Inner border + glare */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.05),inset_0_40px_80px_rgba(0,0,0,0.55)]"
-        />
       </fieldset>
       {/* Soft base shadow */}
       <div
         aria-hidden
-        className="mx-auto mt-2 h-1.5 w-24 rounded-full bg-neutral-900/80 ring-1 ring-black/40"
+        className="mx-auto mt-2 h-1 w-20 rounded-full bg-gray-200"
       />
     </section>
   );

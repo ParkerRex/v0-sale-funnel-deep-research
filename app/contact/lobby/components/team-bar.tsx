@@ -30,7 +30,7 @@ export default function TeamBar({ members, className }: TeamBarProps) {
         const url = `https://i.pravatar.cc/64?u=${encodeURIComponent(`${name}-${index}`)}`;
         return (
           <div key={name} className="group flex flex-col items-center">
-            <Avatar className="h-12 w-12 shadow-[0_6px_18px_rgba(0,0,0,0.35)] ring-1 ring-white/10">
+            <Avatar className="h-12 w-12 shadow-[0_6px_18px_rgba(0,0,0,0.15)] dark:shadow-[0_6px_18px_rgba(0,0,0,0.35)] ring-1 ring-border">
               <AvatarImage
                 src={url || "/placeholder.svg"}
                 alt={`${name} avatar`}
@@ -40,11 +40,11 @@ export default function TeamBar({ members, className }: TeamBarProps) {
             <span
               className={cn(
                 "mt-1 inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium",
-                "bg-[linear-gradient(to_bottom,rgba(40,40,44,0.9),rgba(18,18,20,0.9))]",
-                "text-neutral-200",
-                "ring-1 ring-white/10",
-                "shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_2px_10px_rgba(0,0,0,0.35)]",
-                "transition-colors group-hover:ring-white/20",
+                "bg-secondary/90 dark:bg-[linear-gradient(to_bottom,rgba(40,40,44,0.9),rgba(18,18,20,0.9))]",
+                "text-foreground",
+                "ring-1 ring-border",
+                "shadow-sm dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_2px_10px_rgba(0,0,0,0.35)]",
+                "transition-colors hover:ring-ring",
               )}
             >
               {name}

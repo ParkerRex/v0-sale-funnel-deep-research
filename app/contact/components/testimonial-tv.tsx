@@ -118,9 +118,11 @@ export default function TestimonialTV({
     >
       <div
         className={cn(
-          "relative mx-auto w-full rounded-[24px] border border-neutral-800",
-          "bg-[radial-gradient(120%_120%_at_50%_-20%,rgba(255,255,255,0.06),rgba(0,0,0,0)_60%),linear-gradient(to_bottom,rgb(24,24,27),rgb(10,10,10))]",
-          "shadow-[0_30px_80px_rgba(0,0,0,0.6)] ring-1 ring-black/40 p-2 sm:p-3",
+          "relative mx-auto w-full rounded-[24px] border border-border",
+          "bg-gradient-to-b from-secondary to-secondary/50",
+          "dark:bg-[radial-gradient(120%_120%_at_50%_-20%,rgba(255,255,255,0.06),rgba(0,0,0,0)_60%),linear-gradient(to_bottom,rgb(24,24,27),rgb(10,10,10))]",
+          "shadow-[0_30px_80px_rgba(0,0,0,0.15)] dark:shadow-[0_30px_80px_rgba(0,0,0,0.6)]",
+          "ring-1 ring-border dark:ring-black/40 p-2 sm:p-3",
         )}
         style={{
           boxShadow: `0 0 0 6px ${glow15}, 0 20px 80px ${glow30}`,
@@ -129,7 +131,7 @@ export default function TestimonialTV({
         {/* Screen area keeps aspect ratio and scales with width */}
         <section
           className={cn(
-            "relative mx-auto w-full overflow-hidden rounded-[18px] bg-black ring-1 ring-white/10",
+            "relative mx-auto w-full overflow-hidden rounded-[18px] bg-black ring-1 ring-border",
             aspectClass,
           )}
         >
@@ -167,7 +169,7 @@ export default function TestimonialTV({
               }}
               className={cn(
                 "absolute right-3 top-3 z-10 inline-flex h-8 w-8 items-center justify-center rounded-full",
-                "bg-black/50 text-neutral-200 ring-1 ring-white/15 backdrop-blur transition-colors hover:bg-black/70",
+                "bg-black/50 text-foreground ring-1 ring-border/50 backdrop-blur transition-colors hover:bg-black/70",
               )}
             >
               {muted ? (
@@ -178,7 +180,7 @@ export default function TestimonialTV({
             </button>
 
             {/* Customer identity (logo + name) */}
-            <div className="pointer-events-none absolute bottom-2 left-2 flex items-center gap-2 rounded-md bg-neutral-900/70 px-2 py-1 text-xs font-medium text-neutral-100 ring-1 ring-white/10 backdrop-blur">
+            <div className="pointer-events-none absolute bottom-2 left-2 flex items-center gap-2 rounded-md bg-black/70 px-2 py-1 text-xs font-medium text-white ring-1 ring-border/30 backdrop-blur">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={
@@ -193,7 +195,7 @@ export default function TestimonialTV({
           </div>
 
           {/* Carousel (bottom area) */}
-          <div className="relative h-[30%] w-full border-t border-white/10">
+          <div className="relative h-[30%] w-full border-t border-border/30">
             <div className="absolute inset-0 overflow-hidden">
               <div
                 ref={trackRef}
@@ -204,7 +206,7 @@ export default function TestimonialTV({
                   <button
                     key={`${it.id}-${i}`}
                     type="button"
-                    className="relative h-[80%] shrink-0 overflow-hidden rounded-md ring-1 ring-white/10 hover:ring-white/20"
+                    className="relative h-[80%] shrink-0 overflow-hidden rounded-md ring-1 ring-border/30 hover:ring-border/50"
                     style={{ width: "28%" }}
                     onClick={() =>
                       setPrimaryIndex(
@@ -230,7 +232,7 @@ export default function TestimonialTV({
                         }}
                       />
                     </div>
-                    <div className="pointer-events-none absolute bottom-1 left-1 right-1 flex items-center gap-1 truncate rounded bg-black/50 px-1 py-0.5 text-[10px] text-neutral-200 ring-1 ring-white/10">
+                    <div className="pointer-events-none absolute bottom-1 left-1 right-1 flex items-center gap-1 truncate rounded bg-black/50 px-1 py-0.5 text-[10px] text-white ring-1 ring-border/30">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={it.customerLogo || "/placeholder.svg"}
@@ -259,14 +261,14 @@ export default function TestimonialTV({
         {/* Small stand / feet */}
         <div
           aria-hidden
-          className="pointer-events-none absolute bottom-1 left-1/2 -translate-x-1/2 h-2.5 w-3.5 bg-neutral-200 ring-1 ring-white/10"
+          className="pointer-events-none absolute bottom-1 left-1/2 -translate-x-1/2 h-2.5 w-3.5 bg-foreground/80 ring-1 ring-border"
           style={{ clipPath: "polygon(50% 0, 0 100%, 100% 100%)" }}
         />
       </div>
 
       <div
         aria-hidden
-        className="mx-auto mt-2 h-1.5 w-24 rounded-full bg-neutral-900/80 ring-1 ring-black/40"
+        className="mx-auto mt-2 h-1.5 w-24 rounded-full bg-muted/80 ring-1 ring-border"
       />
     </div>
   );

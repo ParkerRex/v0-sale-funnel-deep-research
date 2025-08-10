@@ -36,7 +36,7 @@ const steps: Step[] = [
   },
   {
     key: "fullName",
-    title: "What’s your name?",
+    title: "What’s your full name?",
     description: "This helps us speed up onboarding!",
     placeholder: "e.g., Jack Johnson",
     type: "text",
@@ -58,19 +58,19 @@ const testimonials: TestimonialItem[] = [
     customerVideo:
       "https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
     customerName: "Charlton",
-    customerLogo: "https://cdn.simpleicons.org/adobe/FF0000",
+    customerLogo: "/adobe-logo.svg",
   },
   {
     customerVideo:
       "https://storage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
     customerName: "Sam",
-    customerLogo: "https://cdn.simpleicons.org/stripe/635BFF",
+    customerLogo: "/stripe-logo.svg",
   },
   {
     customerVideo:
       "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",
     customerName: "Brian",
-    customerLogo: "https://cdn.simpleicons.org/notion/000000",
+    customerLogo: "/notion-logo.svg",
   },
 ];
 
@@ -137,14 +137,18 @@ export default function SalesDemo() {
         company: values.company,
       });
       toast.success("Thanks! We've saved your details.");
-      router.push(`/lobby?${params.toString()}`);
+      router.push(`/contact/lobby?${params.toString()}`);
     }
   }, [index, isValid, values, router]);
 
   const onBack = useCallback(() => {
-    setAttemptedNext(false);
-    setIndex((i) => Math.max(0, i - 1));
-  }, []);
+    if (index === 0) {
+      router.back();
+    } else {
+      setAttemptedNext(false);
+      setIndex((i) => Math.max(0, i - 1));
+    }
+  }, [index, router]);
 
   const nextLabel = useMemo(
     () => (index === steps.length - 1 ? "Finish" : "Next"),
@@ -271,7 +275,7 @@ export default function SalesDemo() {
   }, [index, values.fullName, values.company]);
 
   return (
-    <main className="relative flex min-h-screen w-full items-center bg-neutral-950 text-neutral-100">
+    <main className="relative flex min-h-screen w-full items-center bg-background text-foreground">
       <div className="mx-auto flex w-full max-w-6xl flex-col md:flex-row">
         {/* Left panel (form) */}
         <section className="relative flex w-full flex-col justify-center p-6 sm:p-10 md:w-[46%]">
@@ -283,7 +287,7 @@ export default function SalesDemo() {
                   aria-hidden
                   className={cn(
                     "h-1.5 w-8 rounded-full transition-colors",
-                    i <= index ? "bg-neutral-200" : "bg-neutral-700",
+                    i <= index ? "bg-foreground" : "bg-muted",
                   )}
                 />
               ))}
@@ -294,7 +298,9 @@ export default function SalesDemo() {
             <h1 className="font-semibold text-3xl tracking-[-0.02em] sm:text-4xl">
               {current.title}
             </h1>
-            <p className="text-neutral-400 text-sm">{current.description}</p>
+            <p className="text-muted-foreground text-sm">
+              {current.description}
+            </p>
           </div>
 
           <div className="relative mt-6 max-w-md">
@@ -338,13 +344,13 @@ export default function SalesDemo() {
                   }}
                   aria-invalid={attemptedNext && !isValid}
                   className={cn(
-                    "h-11 bg-neutral-900/60 text-neutral-100 placeholder:text-neutral-500",
+                    "h-11 bg-secondary/60 text-foreground placeholder:text-muted-foreground",
                     "border-2 pr-10",
                     isValid && value
                       ? "border-emerald-600/80 focus-visible:ring-emerald-600/40"
                       : attemptedNext && !isValid
                         ? "border-yellow-600/70 focus-visible:ring-yellow-600/40"
-                        : "border-neutral-700 focus-visible:ring-neutral-600/40",
+                        : "border-border focus-visible:ring-ring/40",
                   )}
                 />
                 <span className="-translate-y-1/2 pointer-events-none absolute top-1/2 right-2">
@@ -366,7 +372,7 @@ export default function SalesDemo() {
                 {current.key === "email" && (
                   <div className="mt-3">
                     {emailLoading && emailSuggestions.length === 0 && (
-                      <div className="text-neutral-500 text-xs">
+                      <div className="text-muted-foreground text-xs">
                         Finding possible emails…
                       </div>
                     )}
@@ -387,7 +393,7 @@ export default function SalesDemo() {
                           >
                             <Badge
                               variant="secondary"
-                              className="cursor-pointer bg-neutral-900/60 text-neutral-200 hover:bg-neutral-800"
+                              className="cursor-pointer bg-secondary/60 text-foreground hover:bg-secondary"
                             >
                               {s}
                             </Badge>
@@ -406,8 +412,7 @@ export default function SalesDemo() {
               type="button"
               variant="outline"
               onClick={onBack}
-              disabled={index === 0}
-              className="border-neutral-700 bg-neutral-900/50 text-neutral-200 hover:bg-neutral-800 hover:text-neutral-100"
+              className="border-border bg-secondary/50 text-foreground hover:bg-secondary hover:text-foreground"
             >
               <ArrowLeft className="mr-1.5 h-4 w-4" />
               Back
@@ -417,7 +422,7 @@ export default function SalesDemo() {
               onClick={onNext}
               disabled={!isValid}
               className={cn(
-                "bg-neutral-100 text-neutral-900 hover:bg-white",
+                "bg-primary text-primary-foreground hover:bg-primary/90",
                 !isValid && "opacity-60",
               )}
             >
@@ -433,7 +438,7 @@ export default function SalesDemo() {
         </section>
 
         {/* Divider */}
-        <div className="hidden w-px bg-neutral-800 md:block" />
+        <div className="hidden w-px bg-border md:block" />
 
         {/* Right panel: wide TV */}
         <aside className="relative flex w-full items-center overflow-visible p-6 sm:p-10 md:w-[54%]">
@@ -445,9 +450,6 @@ export default function SalesDemo() {
               defaultPrimaryIndex={0}
               orientation="landscape"
             />
-            <div className="text-center text-[11px] text-neutral-500 uppercase tracking-wider">
-              Vercel ID
-            </div>
             <div
               className={cn(
                 "flex w-full justify-center transition-opacity duration-300",
