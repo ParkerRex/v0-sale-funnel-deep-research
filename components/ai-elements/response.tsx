@@ -206,7 +206,7 @@ const components: Options["components"] = {
   ),
   h1: ({ node, children, className, ...props }) => (
     <h1
-      className={cn("mt-6 mb-2 font-semibold text-3xl", className)}
+      className={cn("mt-6 mb-2 text-heading-32", className)}
       {...props}
     >
       {children}
@@ -214,32 +214,32 @@ const components: Options["components"] = {
   ),
   h2: ({ node, children, className, ...props }) => (
     <h2
-      className={cn("mt-6 mb-2 font-semibold text-2xl", className)}
+      className={cn("mt-6 mb-2 text-heading-24", className)}
       {...props}
     >
       {children}
     </h2>
   ),
   h3: ({ node, children, className, ...props }) => (
-    <h3 className={cn("mt-6 mb-2 font-semibold text-xl", className)} {...props}>
+    <h3 className={cn("mt-6 mb-2 text-heading-20", className)} {...props}>
       {children}
     </h3>
   ),
   h4: ({ node, children, className, ...props }) => (
-    <h4 className={cn("mt-6 mb-2 font-semibold text-lg", className)} {...props}>
+    <h4 className={cn("mt-6 mb-2 text-heading-20", className)} {...props}>
       {children}
     </h4>
   ),
   h5: ({ node, children, className, ...props }) => (
     <h5
-      className={cn("mt-6 mb-2 font-semibold text-base", className)}
+      className={cn("mt-6 mb-2 text-heading-16", className)}
       {...props}
     >
       {children}
     </h5>
   ),
   h6: ({ node, children, className, ...props }) => (
-    <h6 className={cn("mt-6 mb-2 font-semibold text-sm", className)} {...props}>
+    <h6 className={cn("mt-6 mb-2 text-heading-14", className)} {...props}>
       {children}
     </h6>
   ),

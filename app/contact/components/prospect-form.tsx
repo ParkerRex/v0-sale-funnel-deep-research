@@ -295,7 +295,7 @@ export default function SalesDemo() {
           </div>
 
           <div className="max-w-md space-y-2">
-            <h1 className="select-none font-semibold text-3xl tracking-[-0.02em] sm:text-4xl">
+            <h1 className="select-none text-heading-32 tracking-[-0.02em]">
               {current.title}
             </h1>
             <p className="select-none text-muted-foreground text-sm">
@@ -343,26 +343,18 @@ export default function SalesDemo() {
                     if (e.key === "Enter") onNext();
                   }}
                   aria-invalid={attemptedNext && !isValid}
-                  className={cn(
-                    "h-11 bg-secondary/60 text-foreground placeholder:text-muted-foreground",
-                    "border-2 pr-10",
-                    isValid && value
-                      ? "border-emerald-600/80 focus-visible:ring-emerald-600/40"
-                      : attemptedNext && !isValid
-                        ? "border-yellow-600/70 focus-visible:ring-yellow-600/40"
-                        : "border-border focus-visible:ring-ring/40",
-                  )}
+                  className="pr-10"
                 />
                 <span className="-translate-y-1/2 pointer-events-none absolute top-1/2 right-2">
                   {value ? (
                     isValid ? (
                       <CheckCircle2
-                        className="h-5 w-5 text-emerald-500"
+                        className="h-5 w-5 text-green-600"
                         aria-hidden
                       />
                     ) : attemptedNext ? (
                       <CircleX
-                        className="h-5 w-5 text-yellow-500"
+                        className="h-5 w-5 text-destructive"
                         aria-hidden
                       />
                     ) : null
@@ -422,8 +414,8 @@ export default function SalesDemo() {
               onClick={onNext}
               disabled={!isValid}
               className={cn(
-                "bg-primary text-primary-foreground hover:bg-primary/90",
-                !isValid && "opacity-60",
+                "bg-blue-600 text-white hover:bg-blue-700 px-8 py-2.5 rounded-full font-medium shadow-sm transition-colors",
+                !isValid && "opacity-50 cursor-not-allowed",
               )}
             >
               {nextLabel}
@@ -433,7 +425,7 @@ export default function SalesDemo() {
 
           <div
             aria-hidden
-            className="pointer-events-none absolute right-6 bottom-6 hidden h-4 w-6 rounded-sm border-2 border-emerald-500/80 md:block"
+            className="pointer-events-none absolute right-6 bottom-6 hidden h-4 w-6 rounded-sm border-2 border-primary/30 md:block"
           />
         </section>
 

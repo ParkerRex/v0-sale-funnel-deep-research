@@ -9,10 +9,13 @@ export default function Footer() {
 
   return (
     <footer className="fixed bottom-0 left-0 right-0">
-      <nav className="w-full border-t border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950">
+      <nav className="w-full border-t border-border bg-background">
         <div className="flex h-9 w-full items-center justify-between px-3">
-          <Link href="/" className="text-sm text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100">
-            Exit Demo
+          <Link
+            href="/sales/thoughts"
+            className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+          >
+            Sales Thoughts
           </Link>
           <ThemeSwitcher
             value={theme as "light" | "dark" | "system"}

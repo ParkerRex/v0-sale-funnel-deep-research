@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import Footer from "@/components/footer";
+import Header from "@/components/header";
 import { Toaster } from "@/components/ui/sonner";
 import { mono, sans, serif } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
@@ -32,6 +33,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
+          <Header />
           {children}
           <Footer />
           <Toaster />

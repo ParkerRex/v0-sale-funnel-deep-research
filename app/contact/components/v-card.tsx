@@ -139,7 +139,7 @@ export default function VCard({
             </span>
           </div>
           <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
-            <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" aria-hidden />
+            <ShieldCheck className="h-3.5 w-3.5 text-accent" aria-hidden />
             Verified
           </div>
         </div>
@@ -204,7 +204,7 @@ export default function VCard({
             {/* Corner chip accent */}
             <div
               aria-hidden
-              className="pointer-events-none absolute -left-1.5 -top-1.5 h-4 w-4 rotate-45 bg-emerald-400/70"
+              className="pointer-events-none absolute -left-1.5 -top-1.5 h-4 w-4 rotate-45 bg-accent/70"
               style={{ filter: "blur(6px)" }}
             />
           </div>
@@ -213,7 +213,7 @@ export default function VCard({
           <div className="min-w-0">
             <div
               className={cn(
-                "truncate text-lg font-semibold text-foreground",
+                "truncate text-heading-20 text-foreground",
                 dimField(!!fullName),
               )}
             >
@@ -271,7 +271,7 @@ export default function VCard({
         {/* Progress strip */}
         <div className="relative z-10 mx-4 mt-2 mb-3 h-1 rounded-full bg-muted">
           <div
-            className="h-full rounded-full bg-emerald-500 transition-[width] duration-500"
+            className="h-full rounded-full bg-accent transition-[width] duration-500"
             style={{ width: `${Math.max(6, Math.round(completion * 100))}%` }}
             aria-label="Profile completion"
             aria-valuemin={0}
@@ -285,7 +285,7 @@ export default function VCard({
       {/* Soft base shadow */}
       <div
         aria-hidden
-        className="mx-auto mt-2 h-1 w-20 rounded-full bg-gray-200"
+        className="mx-auto mt-2 h-1 w-20 rounded-full bg-muted"
       />
     </section>
   );

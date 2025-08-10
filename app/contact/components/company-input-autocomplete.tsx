@@ -94,8 +94,8 @@ export default function CompanyInputAutocomplete({
 
   const borderClass = useMemo(() => {
     if (!value) return "border-border focus-visible:ring-ring/40";
-    if (valid) return "border-emerald-600/80 focus-visible:ring-emerald-600/40";
-    if (showError) return "border-yellow-600/70 focus-visible:ring-yellow-600/40";
+    if (valid) return "border-accent/80 focus-visible:ring-accent/40";
+    if (showError) return "border-destructive/70 focus-visible:ring-destructive/40";
     return "border-border focus-visible:ring-ring/40";
   }, [value, valid, showError]);
 
@@ -135,9 +135,9 @@ export default function CompanyInputAutocomplete({
         <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2">
           {value ? (
             valid ? (
-              <CheckCircle2 className="h-5 w-5 text-emerald-500" />
+              <CheckCircle2 className="h-5 w-5 text-accent" />
             ) : showError ? (
-              <CircleX className="h-5 w-5 text-yellow-500" />
+              <CircleX className="h-5 w-5 text-destructive" />
             ) : null
           ) : null}
         </span>
