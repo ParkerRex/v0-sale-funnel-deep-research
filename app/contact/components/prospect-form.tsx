@@ -295,10 +295,10 @@ export default function SalesDemo() {
           </div>
 
           <div className="max-w-md space-y-2">
-            <h1 className="font-semibold text-3xl tracking-[-0.02em] sm:text-4xl">
+            <h1 className="select-none font-semibold text-3xl tracking-[-0.02em] sm:text-4xl">
               {current.title}
             </h1>
-            <p className="text-muted-foreground text-sm">
+            <p className="select-none text-muted-foreground text-sm">
               {current.description}
             </p>
           </div>
@@ -310,7 +310,7 @@ export default function SalesDemo() {
 
             {current.key === "company" ? (
               <CompanyInputAutocomplete
-                inputRef={companyInputRef}
+                inputRef={companyInputRef as React.RefObject<HTMLInputElement>}
                 value={value}
                 onChange={(v) => {
                   setAttemptedNext(false);

@@ -169,7 +169,7 @@ export default function TestimonialTV({
               }}
               className={cn(
                 "absolute right-3 top-3 z-10 inline-flex h-8 w-8 items-center justify-center rounded-full",
-                "bg-black/50 text-foreground ring-1 ring-border/50 backdrop-blur transition-colors hover:bg-black/70",
+                "bg-black/50 text-white ring-1 ring-border/50 backdrop-blur transition-colors hover:bg-black/70",
               )}
             >
               {muted ? (
