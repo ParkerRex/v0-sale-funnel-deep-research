@@ -6,6 +6,7 @@ import { useProspectWithQuery } from "@/app/sales/components/prospect-context-wi
 import {
   Conversation,
   ConversationContent,
+  ConversationScrollButton,
 } from "@/components/ai-elements/conversation";
 import {
   Message as AIMessage,
@@ -16,6 +17,7 @@ import {
   PromptInputSubmit,
   PromptInputTextarea,
   PromptInputToolbar,
+  PromptInputTools,
 } from "@/components/ai-elements/prompt-input";
 import { Suggestion, Suggestions } from "@/components/ai-elements/suggestion";
 import { Task, TaskContent, TaskTrigger } from "@/components/ai-elements/task";
@@ -26,11 +28,24 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarHeader,
 } from "@/components/ui/sidebar";
+import { Plus, MessageSquare } from "lucide-react";
 import Image from "next/image";
 // replaced textarea/button footer with ai-elements PromptInput
 import type { ResearchUpdate } from "@/lib/ai/tools/research-updates-schema";
@@ -172,14 +187,15 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
     setInput("");
 
     // Build a UIMessage payload for /api/chat
-    const prospectPrompt = selectedProspect
-      ? `Run prospect research for: ${selectedProspect.name}, ${selectedProspect.company}, ${selectedProspect.email}. Use the prospectResearch tool. ${uMsg.content}`
+    // Let the AI decide whether to use tools based on user intent and system prompt
+    const contextualPrompt = selectedProspect
+      ? `[CONTEXT: Selected prospect is ${selectedProspect.name} from ${selectedProspect.company} (${selectedProspect.email})]\n\n${uMsg.content}`
       : uMsg.content;
 
     const uiMessage = {
       id: uMsg.id,
       role: "user",
-      parts: [{ type: "text", text: prospectPrompt }],
+      parts: [{ type: "text", text: contextualPrompt }],
       metadata: {
         createdAt: new Date(),
         parentMessageId: null,
@@ -268,9 +284,68 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
       collapsible="offcanvas"
       className="border-l flex flex-col h-full"
     >
-      {/* Header section with research progress */}
-      <SidebarHeader className="flex-shrink-0 border-b">
-        <div className="p-3">
+      {/* Header section with sessions and new button */}
+      <SidebarHeader className="flex-shrink-0 border-b bg-muted/30">
+        <div className="p-4 space-y-3">
+          {/* Sessions dropdown and new button */}
+          <div className="flex items-center gap-2">
+            <Select value={chatId || "current"}>
+              <SelectTrigger className="flex-1 h-10 bg-background">
+                <div className="flex items-center gap-2">
+                  <MessageSquare className="h-4 w-4 flex-shrink-0 text-muted-foreground" />
+                  <SelectValue placeholder="Current session" />
+                </div>
+              </SelectTrigger>
+              <SelectContent 
+                position="popper" 
+                sideOffset={5}
+                align="start"
+                className="w-[var(--radix-select-trigger-width)]"
+              >
+                <SelectItem value="current">Current session</SelectItem>
+                {/* Add previous sessions here when available */}
+                <SelectItem value="session-1" disabled>Previous session 1</SelectItem>
+                <SelectItem value="session-2" disabled>Previous session 2</SelectItem>
+              </SelectContent>
+            </Select>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  size="icon"
+                  variant="outline"
+                  className="h-10 w-10 bg-background"
+                  onClick={async () => {
+                    // Reset for new chat
+                    setMessages([]);
+                    setInput("");
+                    setAssistantStream("");
+                    setDataStream([]);
+                    
+                    // Create new chat via API
+                    try {
+                      const response = await fetch('/api/chat/create', {
+                        method: 'POST',
+                      });
+                      if (response.ok) {
+                        const { id } = await response.json();
+                        setChatId(id);
+                      }
+                    } catch (error) {
+                      console.error('Failed to create new chat:', error);
+                      setChatId(crypto.randomUUID());
+                    }
+                  }}
+                >
+                  <Plus className="h-4 w-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>New Research</p>
+              </TooltipContent>
+            </Tooltip>
+          </div>
+          
+          {/* Research progress */}
           <Task defaultOpen={false}>
             <TaskTrigger title="Research Progress" />
             <TaskContent>
@@ -297,13 +372,17 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
       </SidebarHeader>
       
       {/* Main content area - scrollable messages */}
-      <SidebarContent className="flex-1 overflow-hidden p-0">
+      <SidebarContent className="flex-1 overflow-hidden p-0 bg-background">
         <Conversation className="h-full">
-          <ConversationContent className="px-4 py-4">
+          <ConversationContent className="px-6 py-4">
             {messages.length === 0 && !assistantStream && (
-              <div className="flex flex-col items-center justify-center py-12 text-center">
-                <p className="text-sm text-muted-foreground">
+              <div className="flex flex-col items-center justify-center py-16 text-center">
+                <MessageSquare className="h-10 w-10 text-muted-foreground/30 mb-4" />
+                <p className="text-sm text-muted-foreground font-medium">
                   How can I help you with {selectedProspect?.name || "your prospects"}?
+                </p>
+                <p className="text-xs text-muted-foreground/70 mt-2">
+                  Ask questions or use the suggestions below to get started
                 </p>
               </div>
             )}
@@ -333,58 +412,61 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
       </SidebarContent>
       
       {/* Fixed footer with input */}
-      <SidebarFooter className="flex-shrink-0 border-t p-0">
-        {/* Quick action tags above the input field */}
-        {selectedProspect && (
-          <div className="flex flex-wrap gap-2 mb-3">
-            <button
-              onClick={() => {
-                const promptText = `Generate prospect report for ${selectedProspect.name}`;
-                setInput(promptText);
+      <SidebarFooter className="flex-shrink-0 border-t bg-muted/20 p-4">
+        {/* Quick action suggestions - show when no messages */}
+        {selectedProspect && messages.length === 0 && (
+          <Suggestions className="mb-3 gap-2">
+            <Suggestion
+              suggestion={`Research ${selectedProspect.name} and generate a comprehensive prospect report`}
+              onClick={(suggestion) => {
+                setInput(suggestion);
                 setTimeout(() => onSend(), 100);
               }}
-              className="px-3 py-1.5 text-sm rounded-full border border-border bg-background hover:bg-accent transition-colors"
             >
-              Generate prospect report for {selectedProspect.name}
-            </button>
-            <button
-              onClick={() => {
-                const promptText = `Research this prospect and draft an outreach email`;
-                setInput(promptText);
+              Research this prospect
+            </Suggestion>
+            <Suggestion
+              suggestion="Research this prospect and draft an outreach email"
+              onClick={(suggestion) => {
+                setInput(suggestion);
                 setTimeout(() => onSend(), 100);
               }}
-              className="px-3 py-1.5 text-sm rounded-full border border-border bg-background hover:bg-accent transition-colors"
             >
               Research & draft email
-            </button>
-            <button
-              onClick={() => {
-                const promptText = `Generate talking points for my next call`;
-                setInput(promptText);
+            </Suggestion>
+            <Suggestion
+              suggestion="Generate talking points for my next call with this prospect"
+              onClick={(suggestion) => {
+                setInput(suggestion);
                 setTimeout(() => onSend(), 100);
               }}
-              className="px-3 py-1.5 text-sm rounded-full border border-border bg-background hover:bg-accent transition-colors"
             >
-              Generate talking points
-            </button>
-          </div>
+              Talking points
+            </Suggestion>
+          </Suggestions>
         )}
+        
+        {/* Input area */}
         <PromptInput
           onSubmit={(e) => {
             e.preventDefault();
             void onSend();
           }}
+          className="rounded-lg border bg-background shadow-sm"
         >
           <PromptInputTextarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask me to research a prospect, generate talking points, or draft an email..."
-            minHeight={48}
-            maxHeight={160}
+            placeholder="Ask about prospects, generate emails, or get insights..."
+            minHeight={60}
+            maxHeight={200}
           />
-          <div className="flex items-center justify-end p-1">
+          <PromptInputToolbar>
+            <PromptInputTools>
+              {/* Empty tools area for future additions */}
+            </PromptInputTools>
             <PromptInputSubmit aria-label="Send" disabled={!input.trim()} />
-          </div>
+          </PromptInputToolbar>
         </PromptInput>
       </SidebarFooter>
       {/* Consume data stream for artifact updates */}

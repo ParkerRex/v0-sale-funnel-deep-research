@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useProspectWithQuery } from "@/app/sales/components/prospect-context-with-query";
 import { ProspectNotesSkeleton } from "./loading-states";
 import type { Editor, JSONContent } from "@/components/ui/kibo-ui/editor";
@@ -44,45 +44,69 @@ import {
   EditorTableRowMenu,
   EditorTableSplitCell,
 } from "@/components/ui/kibo-ui/editor";
+import { Card, CardContent } from "@/components/ui/card";
+import { FileText } from "lucide-react";
 
 const ProspectNotes = () => {
   const { isLoading, selectedProspect } = useProspectWithQuery();
-  const [content, setContent] = useState<JSONContent>({
+  
+  // Create a default template for new prospects
+  const getDefaultContent = (prospectName?: string): JSONContent => ({
     type: "doc",
     content: [
       {
         type: "heading",
-        attrs: { level: 1 },
-        content: [{ type: "text", text: "Heading 1" }],
+        attrs: { level: 3 },
+        content: [{ type: "text", text: "Key Information" }],
       },
       {
-        type: "heading",
-        attrs: { level: 2 },
-        content: [{ type: "text", text: "Heading 2" }],
+        type: "bulletList",
+        content: [
+          {
+            type: "listItem",
+            content: [
+              {
+                type: "paragraph",
+                content: [{ type: "text", text: "Company size and industry" }],
+              },
+            ],
+          },
+          {
+            type: "listItem",
+            content: [
+              {
+                type: "paragraph",
+                content: [{ type: "text", text: "Current pain points or challenges" }],
+              },
+            ],
+          },
+          {
+            type: "listItem",
+            content: [
+              {
+                type: "paragraph",
+                content: [{ type: "text", text: "Decision-making process and timeline" }],
+              },
+            ],
+          },
+        ],
       },
+      { type: "paragraph" },
       {
         type: "heading",
         attrs: { level: 3 },
-        content: [{ type: "text", text: "Heading 3" }],
+        content: [{ type: "text", text: "Meeting Notes" }],
       },
       {
-        type: "heading",
-        attrs: { level: 4 },
-        content: [{ type: "text", text: "Heading 4" }],
-      },
-      {
-        type: "heading",
-        attrs: { level: 5 },
-        content: [{ type: "text", text: "Heading 5" }],
-      },
-      {
-        type: "heading",
-        attrs: { level: 6 },
-        content: [{ type: "text", text: "Heading 6" }],
+        type: "paragraph",
+        content: [{ type: "text", text: "Add notes from your meetings and calls here..." }],
       },
       { type: "paragraph" },
-      { type: "paragraph", content: [{ type: "text", text: "Hello, world." }] },
-      { type: "paragraph" },
+      {
+        type: "heading",
+        attrs: { level: 3 },
+        content: [{ type: "text", text: "Next Steps" }],
+      },
       {
         type: "taskList",
         content: [
@@ -92,7 +116,7 @@ const ProspectNotes = () => {
             content: [
               {
                 type: "paragraph",
-                content: [{ type: "text", text: "This is a todo list" }],
+                content: [{ type: "text", text: "Schedule follow-up meeting" }],
               },
             ],
           },
@@ -102,216 +126,17 @@ const ProspectNotes = () => {
             content: [
               {
                 type: "paragraph",
-                content: [{ type: "text", text: "With two items" }],
+                content: [{ type: "text", text: "Send proposal or documentation" }],
               },
             ],
           },
-        ],
-      },
-      { type: "paragraph" },
-      {
-        type: "bulletList",
-        content: [
           {
-            type: "listItem",
+            type: "taskItem",
+            attrs: { checked: false },
             content: [
               {
                 type: "paragraph",
-                content: [{ type: "text", text: "This is an unordered list" }],
-              },
-              {
-                type: "bulletList",
-                content: [
-                  {
-                    type: "listItem",
-                    content: [
-                      {
-                        type: "paragraph",
-                        content: [{ type: "text", text: "With a nested item" }],
-                      },
-                    ],
-                  },
-                ],
-              },
-            ],
-          },
-        ],
-      },
-      { type: "paragraph" },
-      {
-        type: "orderedList",
-        attrs: { start: 1 },
-        content: [
-          {
-            type: "listItem",
-            content: [
-              {
-                type: "paragraph",
-                content: [{ type: "text", text: "This is an ordered list" }],
-              },
-            ],
-          },
-          {
-            type: "listItem",
-            content: [
-              {
-                type: "paragraph",
-                content: [{ type: "text", text: "With two items" }],
-              },
-            ],
-          },
-        ],
-      },
-      { type: "paragraph" },
-      {
-        type: "blockquote",
-        content: [
-          {
-            type: "paragraph",
-            content: [
-              {
-                type: "text",
-                text: "This is a quote, probably by someone famous.",
-              },
-            ],
-          },
-        ],
-      },
-      { type: "paragraph" },
-      {
-        type: "paragraph",
-        content: [
-          { type: "text", text: "This is some " },
-          { type: "text", marks: [{ type: "code" }], text: "inline code" },
-          { type: "text", text: ", while this is a code block:" },
-        ],
-      },
-      { type: "paragraph" },
-      {
-        type: "codeBlock",
-        attrs: { language: null },
-        content: [
-          {
-            type: "text",
-            text: "function x () {\\n  console.log('hello, world.');\\n}",
-          },
-        ],
-      },
-      { type: "paragraph" },
-      {
-        type: "paragraph",
-        content: [
-          {
-            type: "text",
-            text: "You can also create complex tables, like so:",
-          },
-        ],
-      },
-      {
-        type: "table",
-        content: [
-          {
-            type: "tableRow",
-            content: [
-              {
-                type: "tableHeader",
-                attrs: { colspan: 1, rowspan: 1, colwidth: null },
-                content: [
-                  {
-                    type: "paragraph",
-                    content: [{ type: "text", text: "Here’s a column" }],
-                  },
-                ],
-              },
-              {
-                type: "tableHeader",
-                attrs: { colspan: 1, rowspan: 1, colwidth: null },
-                content: [
-                  {
-                    type: "paragraph",
-                    content: [{ type: "text", text: "Another column" }],
-                  },
-                ],
-              },
-              {
-                type: "tableHeader",
-                attrs: { colspan: 1, rowspan: 1, colwidth: null },
-                content: [
-                  {
-                    type: "paragraph",
-                    content: [{ type: "text", text: "Yet another" }],
-                  },
-                ],
-              },
-            ],
-          },
-          {
-            type: "tableRow",
-            content: [
-              {
-                type: "tableCell",
-                attrs: { colspan: 1, rowspan: 1, colwidth: null },
-                content: [
-                  {
-                    type: "paragraph",
-                    content: [{ type: "text", text: "Cell 1A" }],
-                  },
-                ],
-              },
-              {
-                type: "tableCell",
-                attrs: { colspan: 1, rowspan: 1, colwidth: null },
-                content: [
-                  {
-                    type: "paragraph",
-                    content: [{ type: "text", text: "Cell 2A" }],
-                  },
-                ],
-              },
-              {
-                type: "tableCell",
-                attrs: { colspan: 1, rowspan: 1, colwidth: null },
-                content: [
-                  {
-                    type: "paragraph",
-                    content: [{ type: "text", text: "Cell 3A" }],
-                  },
-                ],
-              },
-            ],
-          },
-          {
-            type: "tableRow",
-            content: [
-              {
-                type: "tableCell",
-                attrs: { colspan: 1, rowspan: 1, colwidth: null },
-                content: [
-                  {
-                    type: "paragraph",
-                    content: [{ type: "text", text: "Cell 1B" }],
-                  },
-                ],
-              },
-              {
-                type: "tableCell",
-                attrs: { colspan: 1, rowspan: 1, colwidth: null },
-                content: [
-                  {
-                    type: "paragraph",
-                    content: [{ type: "text", text: "Cell 2B" }],
-                  },
-                ],
-              },
-              {
-                type: "tableCell",
-                attrs: { colspan: 1, rowspan: 1, colwidth: null },
-                content: [
-                  {
-                    type: "paragraph",
-                    content: [{ type: "text", text: "Cell 3B" }],
-                  },
-                ],
+                content: [{ type: "text", text: "Connect with other stakeholders" }],
               },
             ],
           },
@@ -319,10 +144,24 @@ const ProspectNotes = () => {
       },
     ],
   });
+
+  const [content, setContent] = useState<JSONContent>(getDefaultContent());
+
+  // Update content when prospect changes
+  useEffect(() => {
+    if (selectedProspect) {
+      // In a real app, you'd load saved notes for this prospect
+      // For now, we'll create a fresh template
+      setContent(getDefaultContent(selectedProspect.name));
+    }
+  }, [selectedProspect?.id]);
+
   const handleUpdate = ({ editor }: { editor: Editor }) => {
     const json = editor.getJSON();
     setContent(json);
-    console.log(JSON.stringify(json));
+    // Auto-save functionality would go here
+    // In a real app, you'd debounce and save to database
+    console.log("Auto-saving notes for prospect:", selectedProspect?.id);
   };
 
   // Show skeleton while loading
@@ -333,73 +172,83 @@ const ProspectNotes = () => {
   // Show placeholder when no prospect is selected
   if (!selectedProspect) {
     return (
-      <div className="min-h-[400px] min-w-[600px] overflow-y-auto rounded-lg border border-border bg-card p-4 shadow-sm">
-        <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
-          Select a prospect to view notes
-        </div>
-      </div>
+      <Card className="h-full flex flex-col">
+        <CardContent className="flex-1 flex items-center justify-center">
+          <div className="text-center">
+            <FileText className="mx-auto h-12 w-12 text-muted-foreground/30" />
+            <p className="mt-4 text-sm font-medium text-muted-foreground">
+              Select a prospect to view and edit notes
+            </p>
+          </div>
+        </CardContent>
+      </Card>
     );
   }
 
   return (
-    <EditorProvider
-      className="min-h-[400px] w-full overflow-y-auto rounded-lg border border-border bg-card p-4 shadow-sm"
-      content={content}
-      onUpdate={handleUpdate}
-      placeholder="Start typing..."
-    >
-      <EditorFloatingMenu>
-        <EditorNodeHeading1 hideName />
-        <EditorNodeBulletList hideName />
-        <EditorNodeQuote hideName />
-        <EditorNodeCode hideName />
-        <EditorNodeTable hideName />
-      </EditorFloatingMenu>
-      <EditorBubbleMenu>
-        <EditorSelector title="Text">
-          <EditorNodeText />
-          <EditorNodeHeading1 />
-          <EditorNodeHeading2 />
-          <EditorNodeHeading3 />
-          <EditorNodeBulletList />
-          <EditorNodeOrderedList />
-          <EditorNodeTaskList />
-          <EditorNodeQuote />
-          <EditorNodeCode />
-        </EditorSelector>
-        <EditorSelector title="Format">
-          <EditorFormatBold />
-          <EditorFormatItalic />
-          <EditorFormatUnderline />
-          <EditorFormatStrike />
-          <EditorFormatCode />
-          <EditorFormatSuperscript />
-          <EditorFormatSubscript />
-        </EditorSelector>
-        <EditorLinkSelector />
-        <EditorClearFormatting />
-      </EditorBubbleMenu>
-      <EditorTableMenu>
-        <EditorTableColumnMenu>
-          <EditorTableColumnBefore />
-          <EditorTableColumnAfter />
-          <EditorTableColumnDelete />
-        </EditorTableColumnMenu>
-        <EditorTableRowMenu>
-          <EditorTableRowBefore />
-          <EditorTableRowAfter />
-          <EditorTableRowDelete />
-        </EditorTableRowMenu>
-        <EditorTableGlobalMenu>
-          <EditorTableHeaderColumnToggle />
-          <EditorTableHeaderRowToggle />
-          <EditorTableDelete />
-          <EditorTableMergeCells />
-          <EditorTableSplitCell />
-          <EditorTableFix />
-        </EditorTableGlobalMenu>
-      </EditorTableMenu>
-    </EditorProvider>
+    <Card className="h-full flex flex-col">
+      <CardContent className="flex-1 overflow-hidden p-0">
+        <EditorProvider
+          className="h-full overflow-y-auto p-4 focus:outline-none"
+          content={content}
+          onUpdate={handleUpdate}
+          placeholder="Start typing your notes..."
+        >
+          <EditorFloatingMenu>
+            <EditorNodeHeading1 hideName />
+            <EditorNodeBulletList hideName />
+            <EditorNodeQuote hideName />
+            <EditorNodeCode hideName />
+            <EditorNodeTable hideName />
+          </EditorFloatingMenu>
+          <EditorBubbleMenu>
+            <EditorSelector title="Text">
+              <EditorNodeText />
+              <EditorNodeHeading1 />
+              <EditorNodeHeading2 />
+              <EditorNodeHeading3 />
+              <EditorNodeBulletList />
+              <EditorNodeOrderedList />
+              <EditorNodeTaskList />
+              <EditorNodeQuote />
+              <EditorNodeCode />
+            </EditorSelector>
+            <EditorSelector title="Format">
+              <EditorFormatBold />
+              <EditorFormatItalic />
+              <EditorFormatUnderline />
+              <EditorFormatStrike />
+              <EditorFormatCode />
+              <EditorFormatSuperscript />
+              <EditorFormatSubscript />
+            </EditorSelector>
+            <EditorLinkSelector />
+            <EditorClearFormatting />
+          </EditorBubbleMenu>
+          <EditorTableMenu>
+            <EditorTableColumnMenu>
+              <EditorTableColumnBefore />
+              <EditorTableColumnAfter />
+              <EditorTableColumnDelete />
+            </EditorTableColumnMenu>
+            <EditorTableRowMenu>
+              <EditorTableRowBefore />
+              <EditorTableRowAfter />
+              <EditorTableRowDelete />
+            </EditorTableRowMenu>
+            <EditorTableGlobalMenu>
+              <EditorTableHeaderColumnToggle />
+              <EditorTableHeaderRowToggle />
+              <EditorTableDelete />
+              <EditorTableMergeCells />
+              <EditorTableSplitCell />
+              <EditorTableFix />
+            </EditorTableGlobalMenu>
+          </EditorTableMenu>
+        </EditorProvider>
+      </CardContent>
+    </Card>
   );
 };
+
 export default ProspectNotes;

@@ -193,12 +193,6 @@ export default function VCard({
                 </div>
               )}
             </div>
-            {/* Corner chip accent */}
-            <div
-              aria-hidden
-              className="pointer-events-none absolute -left-1.5 -top-1.5 h-4 w-4 rotate-45 bg-accent/70"
-              style={{ filter: "blur(6px)" }}
-            />
           </div>
 
           {/* Textual identity */}

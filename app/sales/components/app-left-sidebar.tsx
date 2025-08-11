@@ -64,8 +64,14 @@ function groupByCompany(list: Prospect[]): CompanyRow[] {
 }
 
 export function AppLeftSidebar() {
-  const { selectedId, setSelectedId, globalQuery, setGlobalQuery, prospects, isLoading } =
-    useProspectWithQuery();
+  const {
+    selectedId,
+    setSelectedId,
+    globalQuery,
+    setGlobalQuery,
+    prospects,
+    isLoading,
+  } = useProspectWithQuery();
   const [view, setView] = React.useState<"people" | "companies">("people");
 
   const q = globalQuery.trim().toLowerCase();
@@ -141,7 +147,7 @@ export function AppLeftSidebar() {
           <Input
             value={globalQuery}
             onChange={(e) => setGlobalQuery(e.target.value)}
-            placeholder="Search people and companies..."
+            placeholder="Search..."
             className="h-9 bg-secondary/60 text-foreground placeholder:text-muted-foreground border-2 pl-8 pr-2 border-border focus-visible:ring-ring/40"
           />
         </div>
@@ -177,15 +183,12 @@ export function AppLeftSidebar() {
 
                               {/* Right meta */}
                               <div className="flex items-center gap-1">
-                                <span className="whitespace-nowrap text-[10px] text-muted-foreground">
-                                  {relativeTimeFromNow(p.lastContacted)}
-                                </span>
                                 <a
                                   href={`mailto:${p.email}`}
                                   aria-label={`Email ${p.name}`}
                                   className={cn(
                                     "rounded-[var(--radius-sm)] p-1 text-muted-foreground hover:bg-muted hover:text-foreground transition-all",
-                                    "opacity-0 group-hover:opacity-100"
+                                    "opacity-0 group-hover:opacity-100",
                                   )}
                                   onClick={(e) => e.stopPropagation()}
                                 >
@@ -196,7 +199,7 @@ export function AppLeftSidebar() {
                                   aria-label={`Call ${p.name}`}
                                   className={cn(
                                     "rounded-[var(--radius-sm)] p-1 text-muted-foreground hover:bg-muted hover:text-foreground transition-all",
-                                    "opacity-0 group-hover:opacity-100"
+                                    "opacity-0 group-hover:opacity-100",
                                   )}
                                   onClick={(e) => e.stopPropagation()}
                                 >
@@ -220,7 +223,9 @@ export function AppLeftSidebar() {
                             </ContextMenuItem>
                             <ContextMenuSeparator />
                             <ContextMenuItem
-                              onClick={() => handleContextAction("research", p.id)}
+                              onClick={() =>
+                                handleContextAction("research", p.id)
+                              }
                             >
                               <Search className="mr-2 h-4 w-4" />
                               New Research Session
@@ -270,11 +275,6 @@ export function AppLeftSidebar() {
                               <div className="truncate text-sm font-medium text-foreground">
                                 {row.company}
                               </div>
-
-                              {/* Right meta */}
-                              <span className="whitespace-nowrap text-[10px] text-muted-foreground">
-                                {relativeTimeFromNow(row.lastContacted)}
-                              </span>
                             </button>
                           </ContextMenuTrigger>
                           <ContextMenuContent className="w-48">
@@ -285,7 +285,8 @@ export function AppLeftSidebar() {
                                     new Date(b.lastContacted).getTime() -
                                     new Date(a.lastContacted).getTime(),
                                 )[0];
-                                if (best) handleContextAction("research", best.id);
+                                if (best)
+                                  handleContextAction("research", best.id);
                               }}
                             >
                               <Search className="mr-2 h-4 w-4" />
