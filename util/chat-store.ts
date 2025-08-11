@@ -1,4 +1,4 @@
-import { kv } from "@vercel/kv";
+import { createClient } from "redis";
 import { generateId } from "ai";
 import type { ChatMessage } from "@/lib/ai/types";
 
@@ -12,12 +12,24 @@ type ChatData = {
 const CHAT_KEY = (id: string) => `chat:${id}`;
 const CHAT_INDEX = "chat:index"; // sorted set by updatedAt
 
+// Create Redis client singleton
+let redis: ReturnType<typeof createClient> | null = null;
+
+async function getRedisClient() {
+  if (!redis) {
+    redis = createClient({ url: process.env.REDIS_URL });
+    await redis.connect();
+  }
+  return redis;
+}
+
 export async function createChat(): Promise<string> {
+  const client = await getRedisClient();
   const id = generateId();
   const now = Date.now();
   const data: ChatData = { id, messages: [], createdAt: now };
-  await kv.set(CHAT_KEY(id), data);
-  await kv.zadd(CHAT_INDEX, { score: now, member: id });
+  await client.set(CHAT_KEY(id), JSON.stringify(data));
+  await client.zAdd(CHAT_INDEX, { score: now, value: id });
   return id;
 }
 
@@ -30,7 +42,9 @@ export async function saveChat({
   activeStreamId?: string | null;
   messages?: ChatMessage[];
 }): Promise<void> {
-  const existing = await kv.get<ChatData>(CHAT_KEY(id));
+  const client = await getRedisClient();
+  const existingStr = await client.get(CHAT_KEY(id));
+  const existing = existingStr ? JSON.parse(existingStr) as ChatData : null;
   const base: ChatData = existing ?? {
     id,
     messages: [],
@@ -41,8 +55,8 @@ export async function saveChat({
     messages: messages ?? base.messages,
     activeStreamId: activeStreamId ?? base.activeStreamId,
   };
-  await kv.set(CHAT_KEY(id), next);
-  await kv.zadd(CHAT_INDEX, { score: Date.now(), member: id });
+  await client.set(CHAT_KEY(id), JSON.stringify(next));
+  await client.zAdd(CHAT_INDEX, { score: Date.now(), value: id });
 }
 
 export async function appendMessageToChat({
@@ -52,31 +66,42 @@ export async function appendMessageToChat({
   id: string;
   message: ChatMessage;
 }): Promise<void> {
+  const client = await getRedisClient();
   const chat = await readChat(id);
   chat.messages.push(message);
-  await kv.set(CHAT_KEY(id), chat);
-  await kv.zadd(CHAT_INDEX, { score: Date.now(), member: id });
+  await client.set(CHAT_KEY(id), JSON.stringify(chat));
+  await client.zAdd(CHAT_INDEX, { score: Date.now(), value: id });
 }
 
 export async function readChat(id: string): Promise<ChatData> {
-  const existing = await kv.get<ChatData>(CHAT_KEY(id));
-  if (existing) return existing;
+  const client = await getRedisClient();
+  const existingStr = await client.get(CHAT_KEY(id));
+  if (existingStr) {
+    const parsed = JSON.parse(existingStr) as ChatData;
+    // Ensure messages array exists
+    if (!parsed.messages) {
+      parsed.messages = [];
+    }
+    return parsed;
+  }
   // Auto-create if missing
   const now = Date.now();
   const data: ChatData = { id, messages: [], createdAt: now };
-  await kv.set(CHAT_KEY(id), data);
-  await kv.zadd(CHAT_INDEX, { score: now, member: id });
+  await client.set(CHAT_KEY(id), JSON.stringify(data));
+  await client.zAdd(CHAT_INDEX, { score: now, value: id });
   return data;
 }
 
 export async function readAllChats(): Promise<ChatData[]> {
+  const client = await getRedisClient();
   // Read latest 50 chats by updated time
-  const ids = (await kv.zrange(CHAT_INDEX, -50, -1)) as string[];
+  const ids = await client.zRange(CHAT_INDEX, -50, -1);
   if (ids.length === 0) return [];
   const results = await Promise.all(
-    ids.map(
-      async (id: string) => (await kv.get<ChatData>(CHAT_KEY(id))) ?? null,
-    ),
+    ids.map(async (id: string) => {
+      const dataStr = await client.get(CHAT_KEY(id));
+      return dataStr ? JSON.parse(dataStr) as ChatData : null;
+    }),
   );
   return results.filter((x: ChatData | null): x is ChatData => x != null);
 }

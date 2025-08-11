@@ -4,7 +4,7 @@ import { Mail, Phone } from "lucide-react";
 import Image from "next/image";
 import React from "react";
 import { useProspect } from "@/app/sales/components/prospect-context";
-import { prospects } from "@/app/sales/data/prospects";
+import type { Prospect } from "@/app/sales/data/prospects";
 import { relativeTimeFromNow } from "@/app/sales/data/relative-time";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
@@ -22,14 +22,14 @@ import { cn } from "@/lib/utils";
 
 type CompanyRow = {
   company: string;
-  people: typeof prospects;
+  people: Prospect[];
   lastContacted: string; // latest
   topTitles: string[];
 };
 
 // Group people by company for the Companies view
-function groupByCompany(list: typeof prospects): CompanyRow[] {
-  const map = new Map<string, typeof prospects>();
+function groupByCompany(list: Prospect[]): CompanyRow[] {
+  const map = new Map<string, Prospect[]>();
   for (const p of list) {
     const arr = map.get(p.company) ?? [];
     arr.push(p);
@@ -57,7 +57,7 @@ function groupByCompany(list: typeof prospects): CompanyRow[] {
 }
 
 export function AppLeftSidebar() {
-  const { selectedId, setSelectedId, globalQuery, setGlobalQuery } =
+  const { selectedId, setSelectedId, globalQuery, setGlobalQuery, prospects } =
     useProspect();
   const [view, setView] = React.useState<"people" | "companies">("people");
 
@@ -69,7 +69,7 @@ export function AppLeftSidebar() {
         v.toLowerCase().includes(q),
       ),
     );
-  }, [q]);
+  }, [q, prospects]);
 
   const companyRows = React.useMemo(() => {
     if (!q) return groupByCompany(prospects);
@@ -80,7 +80,7 @@ export function AppLeftSidebar() {
       ),
     );
     return groupByCompany(byPeople);
-  }, [q]);
+  }, [q, prospects]);
 
   function handleKeyActivate(
     e: React.KeyboardEvent<HTMLButtonElement>,

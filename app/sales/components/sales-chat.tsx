@@ -1,7 +1,6 @@
 "use client";
 
 import type { DataUIPart } from "ai";
-import { useRouter } from "next/navigation";
 import React from "react";
 import { useProspect } from "@/app/sales/components/prospect-context";
 import {
@@ -25,15 +24,7 @@ import { Artifact } from "@/components/artifact";
 import { DataStreamHandler } from "@/components/data-stream-handler";
 import { useDataStream } from "@/components/data-stream-provider";
 import { Badge } from "@/components/ui/badge";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-// import { ScrollArea } from "@/components/ui/scroll-area";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Sidebar,
   SidebarContent,
@@ -54,54 +45,25 @@ type ChatMessage = {
   at: string;
 };
 
+const TOOL_KEYS = [
+  "getCompanyTechnology",
+  "getProspectBackground",
+  "generateTalkingPoints",
+  "generateEmail",
+] as const;
+type ToolKey = (typeof TOOL_KEYS)[number];
+
 export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
-  const router = useRouter();
   const { selectedProspect, addInteraction } = useProspect();
   const [messages, setMessages] = React.useState<ChatMessage[]>([]);
   const [input, setInput] = React.useState("");
   // TODO: Wire to real chat id once Neon-backed chat store is in place
-  const initialId = React.useMemo(
+  const chatId = React.useMemo(
     () => chatIdProp ?? crypto.randomUUID(),
     [chatIdProp],
   );
-  const [sessionId, setSessionId] = React.useState<string>(initialId);
-  React.useEffect(() => {
-    setSessionId(initialId);
-  }, [initialId]);
   const { dataStream, setDataStream } = useDataStream();
   const [assistantStream, setAssistantStream] = React.useState("");
-
-  type ChatListEntry = { id: string; createdAt: number };
-  const [recentChats, setRecentChats] = React.useState<ChatListEntry[]>([]);
-  const refreshChats = React.useCallback(async () => {
-    try {
-      const res = await fetch("/api/chats", { method: "GET" });
-      const json = (await res.json()) as {
-        chats?: Array<{ id: string; createdAt: number }>;
-      };
-      setRecentChats(
-        (json.chats ?? []).map(({ id, createdAt }) => ({ id, createdAt })),
-      );
-    } catch {}
-  }, []);
-  React.useEffect(() => {
-    void refreshChats();
-  }, [refreshChats]);
-
-  async function createNewSession() {
-    try {
-      const res = await fetch("/api/chats", { method: "POST" });
-      const json = (await res.json()) as { id?: string };
-      if (json.id) {
-        setSessionId(json.id);
-        router.push(`/sales/research/${encodeURIComponent(json.id)}`);
-        setMessages([]);
-        setAssistantStream("");
-        setDataStream([] as unknown as StreamPart[]);
-        void refreshChats();
-      }
-    } catch {}
-  }
 
   type StreamPart = DataUIPart<CustomUIDataTypes>;
   type ResearchUpdatePart = Extract<
@@ -168,7 +130,7 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
     // Build a UIMessage payload for /api/chat
     const prospectPrompt = selectedProspect
       ? `Run prospect research for: ${selectedProspect.name}, ${selectedProspect.company}, ${selectedProspect.email}. Use the prospectResearch tool. ${uMsg.content}`
-      : `Use the prospectResearch tool. ${uMsg.content}`;
+      : uMsg.content;
 
     const uiMessage = {
       id: uMsg.id,
@@ -186,7 +148,7 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          id: sessionId,
+          id: chatId,
           message: uiMessage,
           trigger: "submit-message",
           messageId: undefined,
@@ -265,73 +227,13 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
       <SidebarHeader className="p-2" />
       <SidebarContent>
         <div className="flex flex-col gap-2 p-2">
-          {/* Session switcher */}
-          <div className="flex items-center justify-between">
-            <div className="text-muted-foreground text-xs">
-              Session: {sessionId.slice(0, 8)}
-            </div>
-            <div className="flex items-center gap-2">
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button
-                    type="button"
-                    className="rounded-md border px-2 py-1 text-xs hover:bg-muted"
-                  >
-                    Sessions
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-64">
-                  <DropdownMenuLabel className="text-xs">
-                    Recent Sessions
-                  </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  {recentChats.length === 0 ? (
-                    <div className="px-2 py-1 text-muted-foreground text-xs">
-                      No sessions
-                    </div>
-                  ) : (
-                    recentChats
-                      .slice()
-                      .reverse()
-                      .map((c) => (
-                        <DropdownMenuItem
-                          key={c.id}
-                          onClick={() => {
-                            setSessionId(c.id);
-                            router.push(
-                              `/sales/research/${encodeURIComponent(c.id)}`,
-                            );
-                            setMessages([]);
-                            setAssistantStream("");
-                            setDataStream([] as unknown as StreamPart[]);
-                          }}
-                          className="flex items-center justify-between"
-                        >
-                          <span className="truncate text-xs">{c.id}</span>
-                          <span className="ml-2 text-[10px] text-muted-foreground">
-                            {new Date(c.createdAt).toLocaleDateString()}
-                          </span>
-                        </DropdownMenuItem>
-                      ))
-                  )}
-                </DropdownMenuContent>
-              </DropdownMenu>
-              <button
-                type="button"
-                onClick={createNewSession}
-                className="rounded-md border px-2 py-1 text-xs hover:bg-muted"
-              >
-                New
-              </button>
-            </div>
-          </div>
           {/* Research progress chips */}
           <Task defaultOpen={true}>
             <TaskTrigger title="Research Progress" />
             <TaskContent>
               <div className="flex flex-wrap gap-2">
                 {researchUpdates.length === 0 ? (
-                  <span className="text-muted-foreground text-xs">
+                  <span className="text-xs text-muted-foreground">
                     No updates yet
                   </span>
                 ) : (
@@ -427,7 +329,7 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
         </PromptInput>
       </SidebarFooter>
       {/* Consume data stream for artifact updates */}
-      <DataStreamHandler id={sessionId} />
+      <DataStreamHandler id={chatId} />
     </Sidebar>
   );
 }

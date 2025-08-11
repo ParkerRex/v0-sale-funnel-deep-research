@@ -11,7 +11,7 @@ import { ProspectInputSchema } from "./state";
 export const prospectResearch = ({
   dataStream,
   messageId,
-  messages,
+  messages = [],
 }: {
   dataStream: StreamWriter;
   messageId: string;

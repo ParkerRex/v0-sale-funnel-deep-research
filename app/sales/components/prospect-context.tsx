@@ -1,10 +1,8 @@
 "use client";
 
 import React from "react";
-import {
-  type Prospect,
-  prospects as seedProspects,
-} from "@/app/sales/data/prospects";
+import type { Prospect } from "@/app/sales/data/prospects";
+import type { Prospect as DBProspect } from "@/lib/db/schema";
 
 export type Interaction = {
   id: string;
@@ -17,6 +15,7 @@ export type Interaction = {
 type State = {
   selectedId: string | null;
   selectedProspect: Prospect | null;
+  prospects: Prospect[];
   setSelectedId: (id: string) => void;
   addInteraction: (prospectId: string, interaction: Interaction) => void;
   interactionsByProspect: Record<string, Interaction[]>;
@@ -30,37 +29,50 @@ type State = {
 const ProspectCtx = React.createContext<State | null>(null);
 
 export function ProspectProvider({ children }: { children: React.ReactNode }) {
-  const [selectedId, setSelectedId] = React.useState<string | null>(
-    seedProspects[0]?.id ?? null,
-  );
+  const [selectedId, setSelectedId] = React.useState<string | null>(null);
+  const [prospects, setProspects] = React.useState<Prospect[]>([]);
   const [globalQuery, setGlobalQuery] = React.useState<string>("");
 
   const [interactionsByProspect, setInteractions] = React.useState<
     Record<string, Interaction[]>
-  >(() => {
-    const initial: Record<string, Interaction[]> = {};
-    for (const p of seedProspects) {
-      initial[p.id] = [
-        {
-          id: crypto.randomUUID(),
-          type: "email",
-          summary: "Opened product overview email",
-          timestamp: new Date(Date.now() - 1000 * 60 * 60 * 22).toISOString(),
-          details: "Clicked the 'Case Studies' link.",
-        },
-        {
-          id: crypto.randomUUID(),
-          type: "meeting",
-          summary: "Attended webinar: Scaling with Edge",
-          timestamp: new Date(Date.now() - 1000 * 60 * 60 * 48).toISOString(),
-        },
-      ];
-    }
-    return initial;
-  });
+  >({});
   const [notesByProspect, setNotes] = React.useState<Record<string, string>>(
     {},
   );
+
+  React.useEffect(() => {
+    let abort = false;
+    async function load() {
+      try {
+        const res = await fetch(`/api/prospects?limit=100`);
+        const json = (await res.json()) as { prospects?: DBProspect[] };
+        const rows = json.prospects ?? [];
+        const mapped: Prospect[] = rows.map((r) => ({
+          id: r.id,
+          name: r.fullName,
+          company: r.companyName,
+          title: "",
+          email: r.workEmail,
+          phone: "",
+          lastContacted:
+            (r.createdAt instanceof Date
+              ? r.createdAt.toISOString()
+              : (r.createdAt as unknown as string)) ?? new Date().toISOString(),
+          avatarUrl: "/placeholder.svg?height=64&width=64&query=avatar",
+        }));
+        if (!abort) {
+          setProspects(mapped);
+          if (!selectedId && mapped[0]) setSelectedId(mapped[0].id);
+        }
+      } catch {
+        // no-op
+      }
+    }
+    void load();
+    return () => {
+      abort = true;
+    };
+  }, [selectedId]);
 
   function addInteraction(prospectId: string, interaction: Interaction) {
     setInteractions((prev) => ({
@@ -83,13 +95,14 @@ export function ProspectProvider({ children }: { children: React.ReactNode }) {
   }
 
   const selectedProspect = React.useMemo(
-    () => seedProspects.find((p) => p.id === selectedId) || null,
-    [selectedId],
+    () => prospects.find((p) => p.id === selectedId) || null,
+    [prospects, selectedId],
   );
 
   const value: State = {
     selectedId,
     selectedProspect,
+    prospects,
     setSelectedId,
     addInteraction,
     interactionsByProspect,

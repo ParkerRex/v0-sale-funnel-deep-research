@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { findOrCreateProspect } from "@/lib/db/queries";
+import { findOrCreateProspect, listProspects } from "@/lib/db/queries";
 
 export const runtime = "nodejs";
 
@@ -39,6 +39,31 @@ export async function POST(req: Request) {
         { status: 409 },
       );
     }
+    return NextResponse.json(
+      { error: "Unexpected server error" },
+      { status: 500 },
+    );
+  }
+}
+
+export async function GET(req: Request) {
+  try {
+    const url = new URL(req.url);
+    const search = url.searchParams.get("search") ?? undefined;
+    const limitParam = url.searchParams.get("limit");
+    const offsetParam = url.searchParams.get("offset");
+    const limit = limitParam
+      ? Math.min(Math.max(parseInt(limitParam, 10), 1), 200)
+      : 50;
+    const offset = offsetParam ? Math.max(parseInt(offsetParam, 10), 0) : 0;
+
+    const rows = await listProspects({
+      search: search || undefined,
+      limit,
+      offset,
+    });
+    return NextResponse.json({ prospects: rows }, { status: 200 });
+  } catch (_err) {
     return NextResponse.json(
       { error: "Unexpected server error" },
       { status: 500 },

@@ -23,14 +23,14 @@ export async function POST(req: Request) {
     trigger,
     messageId: userMessageId,
   }: {
-    message: ChatMessage | undefined;
+    message: any | undefined;
     id: string;
     trigger: "submit-message" | "regenerate-message";
     messageId: string | undefined;
   } = await req.json();
 
   const chat = await readChat(id);
-  let currentMessages: ChatMessage[] = chat.messages;
+  let currentMessages: any[] = chat?.messages || [];
 
   if (trigger === "submit-message") {
     if (userMessageId != null) {
@@ -74,16 +74,41 @@ export async function POST(req: Request) {
 
   // save the user message
   saveChat({ id, messages: currentMessages, activeStreamId: null });
+
+  // Ensure messages are properly formatted for conversion
+  const validMessages = currentMessages.filter(
+    (msg) => msg && msg.role && msg.content,
+  );
+  let modelMessages: any[] = [];
+  try {
+    if (validMessages.length > 0) {
+      // Try to convert with proper structure
+      const messagesWithParts = validMessages.map((msg) => ({
+        ...msg,
+        parts:
+          msg.parts ||
+          (msg.content ? [{ type: "text", text: msg.content }] : []),
+      }));
+      modelMessages = convertToModelMessages(messagesWithParts);
+    }
+  } catch (error) {
+    // Fallback to simple format
+    modelMessages = validMessages.map((msg) => ({
+      role: msg.role,
+      content: msg.content,
+    }));
+  }
+
   const stream = createUIMessageStream<ChatMessage>({
     execute: ({ writer: dataStream }) => {
       const result = streamText({
         model: openai("gpt-5-mini"),
         system: systemPrompt(),
-        messages: convertToModelMessages(currentMessages),
+        messages: modelMessages,
         tools: getTools({
           dataStream,
           messageId,
-          contextForLLM: convertToModelMessages(currentMessages),
+          contextForLLM: modelMessages,
         }),
         stopWhen: [
           stepCountIs(5),
@@ -117,13 +142,15 @@ export async function POST(req: Request) {
       );
     },
     onFinish: ({ messages }) => {
-      console.log("onFinish assistant messages");
-      console.dir(messages, { depth: null });
-      saveChat({
-        id,
-        messages: [...currentMessages, ...messages],
-        activeStreamId: null,
-      });
+      // Filter out empty messages before saving
+      const validMessages = messages.filter((msg) => msg && msg.role);
+      if (validMessages.length > 0) {
+        saveChat({
+          id,
+          messages: [...currentMessages, ...validMessages],
+          activeStreamId: null,
+        });
+      }
     },
     generateId: () => messageId,
   });
