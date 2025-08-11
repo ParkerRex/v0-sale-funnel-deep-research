@@ -1,9 +1,16 @@
+import fs from "node:fs";
+import path from "node:path";
 import { config } from "dotenv";
 import { defineConfig } from "drizzle-kit";
 
-config({
-  path: ".env.local",
-});
+// Load .env.local if present, else fall back to default .env
+try {
+  if (fs.existsSync(path.resolve(process.cwd(), ".env.local"))) {
+    config({ path: ".env.local" });
+  } else {
+    config();
+  }
+} catch {}
 
 export default defineConfig({
   schema: "./lib/db/schema.ts",
