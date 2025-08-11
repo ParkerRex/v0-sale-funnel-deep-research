@@ -32,7 +32,6 @@ export async function POST(req: Request) {
       typeof err === "object" &&
       err !== null &&
       "code" in err &&
-      // @ts-expect-error runtime property access
       (err as { code?: string }).code === "23505"
     ) {
       return NextResponse.json(

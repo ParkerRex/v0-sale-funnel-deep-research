@@ -5,8 +5,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 
 export default function ProspectLobby() {
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(
@@ -48,6 +47,7 @@ export default function ProspectLobby() {
             className="absolute inset-0 w-full h-full opacity-30"
             xmlns="http://www.w3.org/2000/svg"
             aria-label="Background pattern"
+            role="presentation"
           >
             <defs>
               <pattern
@@ -171,7 +171,7 @@ export default function ProspectLobby() {
             <div className="grid grid-cols-7 gap-1">
               {/* Empty cells for start of month */}
               {[...Array(0)].map((_, i) => (
-                <div key={`empty-${i}`} className="p-2" />
+                <div key={`empty-${timeSlots[i]}`} className="p-2" />
               ))}
 
               {/* Date cells */}

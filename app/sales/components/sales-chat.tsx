@@ -1,5 +1,6 @@
 "use client";
 
+import type { DataUIPart } from "ai";
 import { Check, ChevronUp, Paperclip, Sparkles, Wrench } from "lucide-react";
 import Image from "next/image";
 import React from "react";
@@ -25,6 +26,8 @@ import {
   SidebarHeader,
 } from "@/components/ui/sidebar";
 import { Textarea } from "@/components/ui/textarea";
+import type { ResearchUpdate } from "@/lib/ai/tools/research-updates-schema";
+import type { CustomUIDataTypes } from "@/lib/ai/types";
 
 type ChatMessage = {
   id: string;
@@ -63,12 +66,27 @@ export function AppRightSidebar() {
   const chatId = React.useMemo(() => crypto.randomUUID(), []);
   const { dataStream, setDataStream } = useDataStream();
 
+  type StreamPart = DataUIPart<CustomUIDataTypes>;
+  type ResearchUpdatePart = Extract<
+    StreamPart,
+    { type: "data-researchUpdate" }
+  >;
+
+  const isStreamPart = (value: unknown): value is StreamPart => {
+    return (
+      typeof value === "object" &&
+      value !== null &&
+      "type" in (value as Record<string, unknown>) &&
+      "data" in (value as Record<string, unknown>)
+    );
+  };
+
   const researchUpdates = React.useMemo(() => {
-    return (dataStream as any[])
-      .filter((p) => p?.type === "data-researchUpdate")
+    return dataStream
+      .filter((p): p is ResearchUpdatePart => p.type === "data-researchUpdate")
       .map((p, idx) => ({
-        id: (p as any).id ?? `u-${idx}`,
-        ...(p as any).data,
+        id: p.id ?? `u-${idx}`,
+        ...(p.data as ResearchUpdate),
       }));
   }, [dataStream]);
 
@@ -78,7 +96,7 @@ export function AppRightSidebar() {
     );
   }
 
-  function simulateAssistantResponse(userText: string) {
+  function simulateAssistantResponse(_userText: string) {
     const now = new Date();
     const artifactTitle = tools.includes("generateEmail")
       ? "Email Draft: Intro Outreach"
@@ -171,8 +189,10 @@ export function AppRightSidebar() {
             if (line.startsWith("data: ")) {
               const json = line.slice(6);
               try {
-                const part = JSON.parse(json);
-                setDataStream((prev: any) => [...prev, part]);
+                const parsed = JSON.parse(json);
+                if (isStreamPart(parsed)) {
+                  setDataStream((prev: StreamPart[]) => [...prev, parsed]);
+                }
               } catch {
                 // ignore malformed chunks
               }
