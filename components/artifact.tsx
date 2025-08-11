@@ -28,42 +28,39 @@ export function Artifact({ parts }: { parts: ChatMessage["parts"] }) {
   let artifactGenerating: boolean = false;
   for (const part of parts) {
     if (
-      (part.type === "tool-deepResearch" ||
-        part.type === "tool-prospectResearch") &&
+      part.type === "tool-prospectResearch" &&
       part.state === "input-available"
     ) {
       artifactGenerating = true;
     }
 
-    if (
-      part.type === "tool-deepResearch" &&
-      part.state === "output-available" &&
-      part.output.format === "report"
-    ) {
-      artifactOutput = part.output;
-    }
+    // deepResearch is currently excluded from build; ignore its outputs here
 
     if (
       part.type === "tool-prospectResearch" &&
       part.state === "output-available" &&
       part.output.format === "prospect_report"
     ) {
+      // Prefer streamed artifact content for prospect research; do not override with JSON
       artifactOutput = {
         title: "Prospect Research Report",
         kind: "text" as ArtifactKind,
-        content: JSON.stringify(part.output),
+        content: "",
       };
     }
   }
 
-  const artifactContent = artifactOutput?.content || streamedArtifact.content;
+  // Prefer streamed artifact content/title over static tool output
+  const artifactContent =
+    streamedArtifact.content || artifactOutput?.content || "";
   const artifact: UIArtifact = {
     content: artifactContent,
     isVisible:
-      Boolean(artifactOutput) || (artifactGenerating && artifactContent !== ""),
-    status: artifactOutput ? "idle" : streamedArtifact.status,
-    title: artifactOutput?.title || streamedArtifact.title,
-    kind: artifactOutput?.kind || streamedArtifact.kind,
+      artifactContent !== "" || artifactGenerating || Boolean(artifactOutput),
+    status: streamedArtifact.status,
+    title: streamedArtifact.title || artifactOutput?.title || "",
+    kind:
+      streamedArtifact.kind || artifactOutput?.kind || ("text" as ArtifactKind),
     documentId: "", // use document id for more than 1 artifact per message
     messageId: "", // use message id for more than 1 artifact per message
   };

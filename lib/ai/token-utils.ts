@@ -1,9 +1,9 @@
-import { RecursiveCharacterTextSplitter } from './text-splitter';
-import { getEncoding } from 'js-tiktoken';
-import type { ModelMessage } from 'ai';
+import type { ModelMessage } from "ai";
+import { getEncoding } from "js-tiktoken";
+import { RecursiveCharacterTextSplitter } from "./text-splitter";
 
 const MinChunkSize = 140;
-const encoder = getEncoding('o200k_base');
+const encoder = getEncoding("o200k_base");
 
 // Calculate total tokens from messages
 export function calculateMessagesTokens(messages: ModelMessage[]): number {
@@ -14,11 +14,11 @@ export function calculateMessagesTokens(messages: ModelMessage[]): number {
     totalTokens += encoder.encode(message.role).length;
 
     // Count tokens for content - handle both string and array formats
-    if (typeof message.content === 'string') {
+    if (typeof message.content === "string") {
       totalTokens += encoder.encode(message.content).length;
     } else if (Array.isArray(message.content)) {
       for (const part of message.content) {
-        if (part.type === 'text') {
+        if (part.type === "text") {
           totalTokens += encoder.encode(part.text).length;
         }
         // Add overhead for other part types (image, file, etc.)
@@ -42,7 +42,7 @@ export function trimPrompt(
   contextSize = Number(process.env.CONTEXT_SIZE) || 128_000,
 ) {
   if (!prompt) {
-    return '';
+    return "";
   }
 
   const length = encoder.encode(prompt).length;
@@ -61,7 +61,7 @@ export function trimPrompt(
     chunkSize,
     chunkOverlap: 0,
   });
-  const trimmedPrompt = splitter.splitText(prompt)[0] ?? '';
+  const trimmedPrompt = splitter.splitText(prompt)[0] ?? "";
 
   // last catch, there's a chance that the trimmed prompt is same length as the original prompt, due to how tokens are split & innerworkings of the splitter, handle this case by just doing a hard cut
   if (trimmedPrompt.length === prompt.length) {
@@ -82,7 +82,7 @@ export function truncateMessages(
 
   // Always preserve system message if requested
   const systemMessage =
-    preserveSystemMessage && messages[0]?.role === 'system'
+    preserveSystemMessage && messages[0]?.role === "system"
       ? messages[0]
       : null;
   const otherMessages = systemMessage ? messages.slice(1) : messages;
@@ -95,7 +95,7 @@ export function truncateMessages(
 
   if (availableTokens <= 0) {
     // If system message itself exceeds limit, truncate it
-    if (systemMessage && typeof systemMessage.content === 'string') {
+    if (systemMessage && typeof systemMessage.content === "string") {
       return [
         {
           ...systemMessage,
@@ -119,8 +119,8 @@ export function truncateMessages(
   if (currentTokens > availableTokens && truncatedMessages.length > 0) {
     const lastMessage = truncatedMessages[truncatedMessages.length - 1];
     if (
-      typeof lastMessage.content === 'string' &&
-      lastMessage.role !== 'tool'
+      typeof lastMessage.content === "string" &&
+      lastMessage.role !== "tool"
     ) {
       const tokensToRemove = currentTokens - availableTokens;
       const charsToRemove = tokensToRemove * 4; // rough estimate
@@ -132,7 +132,7 @@ export function truncateMessages(
       };
     } else if (
       Array.isArray(lastMessage.content) &&
-      lastMessage.role === 'tool'
+      lastMessage.role === "tool"
     ) {
       // Handle tool messages with array content
       const content = [...lastMessage.content];
@@ -143,11 +143,11 @@ export function truncateMessages(
       for (let i = content.length - 1; i >= 0 && tokensToRemove > 0; i--) {
         const part = content[i];
         if (
-          part.type === 'tool-result' &&
+          part.type === "tool-result" &&
           part.output &&
-          typeof part.output === 'object' &&
-          'value' in part.output &&
-          typeof part.output.value === 'string'
+          typeof part.output === "object" &&
+          "value" in part.output &&
+          typeof part.output.value === "string"
         ) {
           const partTokens = encoder.encode(part.output.value).length;
           if (partTokens > 0) {
@@ -156,7 +156,7 @@ export function truncateMessages(
             content[i] = {
               ...part,
               output: {
-                type: 'text' as const,
+                type: "text" as const,
                 value: trimPrompt(part.output.value, targetTokens),
               },
             };

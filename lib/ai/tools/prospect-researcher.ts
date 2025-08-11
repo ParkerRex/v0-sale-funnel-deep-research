@@ -1,10 +1,8 @@
 // Main orchestrator (like deep-researcher.ts)
 
-import { generateObject, generateText, type ModelMessage } from "ai";
-import { z } from "zod";
+import { generateObject, type ModelMessage } from "ai";
 import type { ModelId } from "@/lib/ai/model-id";
 import { getLanguageModel } from "@/lib/ai/providers";
-import { truncateMessages } from "@/lib/ai/token-utils";
 import { generateUUID } from "@/lib/utils";
 import type { StreamWriter } from "../types";
 import type { ProspectResearchConfig } from "./configuration";
@@ -15,10 +13,7 @@ import {
   OutreachEmailSchema,
   type ProfessionalSummary,
   ProfessionalSummarySchema,
-  type ProspectAgentState,
   type ProspectInput,
-  type ProspectInputState,
-  type ProspectResearchResult,
   type TalkingPoints,
   TalkingPointsSchema,
 } from "./state";
@@ -46,15 +41,16 @@ class LinkedInAgent extends Agent {
     // Start progress update
     this.dataStream.write({
       id: updateId,
-      type: "data-prospectUpdate",
+      type: "data-researchUpdate",
       data: {
-        type: "linkedin",
+        type: "started",
         title: "Researching LinkedIn Profile",
-        status: "running",
+        timestamp: Date.now(),
       },
     });
 
     // Step 1: Search LinkedIn (mock implementation for now)
+    // todo: call apify & phantombuster
     const linkedinData = await this.searchLinkedIn(
       prospect.fullName,
       prospect.companyName,
@@ -84,7 +80,6 @@ Focus on:
 - Recent posts, articles, or professional activity`,
         },
       ],
-      maxOutputTokens: this.config.research_model_max_tokens,
       experimental_telemetry: {
         isEnabled: true,
         functionId: "getProfessionalSummary",
@@ -98,12 +93,11 @@ Focus on:
     // Complete progress update
     this.dataStream.write({
       id: updateId,
-      type: "data-prospectUpdate",
+      type: "data-researchUpdate",
       data: {
-        type: "linkedin",
+        type: "completed",
         title: "LinkedIn Research Complete",
-        status: "completed",
-        result: result.object,
+        timestamp: Date.now(),
       },
     });
 
@@ -113,9 +107,15 @@ Focus on:
   private async searchLinkedIn(
     fullName: string,
     companyName: string,
-  ): Promise<any> {
-    // Mock LinkedIn search - replace with actual API integration
-    // This would use Apify, Phantombuster, or manual scraping
+  ): Promise<{
+    name: string;
+    company: string;
+    title: string;
+    experience: string;
+    recentPosts: string;
+    profile_summary: string;
+  }> {
+    // todo: use apify, phantombuster, or manual scraping
     return {
       name: fullName,
       company: companyName,
@@ -132,21 +132,21 @@ Focus on:
 class ConnectionsAgent extends Agent {
   async findInternalConnections(
     prospect: ProspectInput,
-    requestId: string,
+    _requestId: string,
   ): Promise<InternalConnections> {
     const updateId = generateUUID();
 
     this.dataStream.write({
       id: updateId,
-      type: "data-prospectUpdate",
+      type: "data-researchUpdate",
       data: {
-        type: "connections",
+        type: "started",
         title: "Searching Internal Network",
-        status: "running",
+        timestamp: Date.now(),
       },
     });
 
-    // Mock network search - replace with CRM integration
+    // todo: replace with CRM integration
     const networkData = await this.searchInternalNetwork(prospect);
 
     const result = await generateObject({
@@ -167,17 +167,15 @@ Network search results: ${JSON.stringify(networkData)}
 Determine if there are any warm connections and provide specific details about how they're connected.`,
         },
       ],
-      maxOutputTokens: this.config.research_model_max_tokens,
     });
 
     this.dataStream.write({
       id: updateId,
-      type: "data-prospectUpdate",
+      type: "data-researchUpdate",
       data: {
-        type: "connections",
+        type: "completed",
         title: "Network Search Complete",
-        status: "completed",
-        result: result.object,
+        timestamp: Date.now(),
       },
     });
 
@@ -185,7 +183,7 @@ Determine if there are any warm connections and provide specific details about h
   }
 
   private async searchInternalNetwork(prospect: ProspectInput): Promise<any> {
-    // Mock network search - replace with CRM/LinkedIn Sales Navigator integration
+    // todo: replace with CRM/LinkedIn Sales Navigator integration
     return {
       connections_found: false,
       search_results: "No direct connections found in current network",
@@ -199,17 +197,17 @@ class OutreachAgent extends Agent {
     prospect: ProspectInput,
     professionalSummary: ProfessionalSummary,
     internalConnections: InternalConnections,
-    requestId: string,
+    _requestId: string,
   ): Promise<OutreachEmail> {
     const updateId = generateUUID();
 
     this.dataStream.write({
       id: updateId,
-      type: "data-prospectUpdate",
+      type: "data-researchUpdate",
       data: {
-        type: "outreach",
+        type: "started",
         title: "Generating Outreach Email",
-        status: "running",
+        timestamp: Date.now(),
       },
     });
 
@@ -249,17 +247,15 @@ Create a subject line and email body that:
 5. Keeps professional tone and reasonable length`,
         },
       ],
-      maxOutputTokens: this.config.email_generation_model_max_tokens,
     });
 
     this.dataStream.write({
       id: updateId,
-      type: "data-prospectUpdate",
+      type: "data-researchUpdate",
       data: {
-        type: "outreach",
+        type: "completed",
         title: "Outreach Email Generated",
-        status: "completed",
-        result: result.object,
+        timestamp: Date.now(),
       },
     });
 
@@ -273,17 +269,17 @@ class TalkingPointsAgent extends Agent {
     prospect: ProspectInput,
     professionalSummary: ProfessionalSummary,
     internalConnections: InternalConnections,
-    requestId: string,
+    _requestId: string,
   ): Promise<TalkingPoints> {
     const updateId = generateUUID();
 
     this.dataStream.write({
       id: updateId,
-      type: "data-prospectUpdate",
+      type: "data-researchUpdate",
       data: {
-        type: "talking_points",
+        type: "started",
         title: "Creating Talking Points",
-        status: "running",
+        timestamp: Date.now(),
       },
     });
 
@@ -317,17 +313,15 @@ Create talking points in these categories:
 Each talking point should be specific, actionable, and directly relevant to their role and company.`,
         },
       ],
-      maxOutputTokens: this.config.talking_points_model_max_tokens,
     });
 
     this.dataStream.write({
       id: updateId,
-      type: "data-prospectUpdate",
+      type: "data-researchUpdate",
       data: {
-        type: "talking_points",
+        type: "completed",
         title: "Talking Points Created",
-        status: "completed",
-        result: result.object,
+        timestamp: Date.now(),
       },
     });
 
@@ -337,10 +331,25 @@ Each talking point should be specific, actionable, and directly relevant to thei
 
 // Main orchestrator function
 export async function runProspectResearcher(
-  input: ProspectInputState,
+  input: {
+    requestId: string;
+    messages: ModelMessage[];
+    prospect: ProspectInput;
+  },
   config: ProspectResearchConfig,
   dataStream: StreamWriter,
-): Promise<ProspectResearchResult> {
+): Promise<
+  | {
+      type: "prospect_report";
+      data: {
+        professionalSummary: ProfessionalSummary;
+        internalConnections: InternalConnections;
+        outreachEmail: OutreachEmail;
+        talkingPoints: TalkingPoints;
+      };
+    }
+  | never
+> {
   // Initialize agents
   const linkedinAgent = new LinkedInAgent(config, dataStream);
   const connectionsAgent = new ConnectionsAgent(config, dataStream);

@@ -7,7 +7,7 @@ import type { UIArtifact } from "./artifact";
 interface ArtifactContent<M = any> {
   content: string;
 }
-
+// todo: fix these types
 type ArtifactConfig<T extends string, M = any> = {
   kind: T;
   description: string;

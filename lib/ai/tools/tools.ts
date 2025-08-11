@@ -1,5 +1,3 @@
-// lib/ai/tools/tools.ts
-
 import type { ModelMessage } from "ai";
 import { prospectResearch } from "@/lib/ai/tools/prospect-research";
 import type { StreamWriter } from "../types";
@@ -18,6 +16,6 @@ export function getTools({
       dataStream,
       messageId,
       messages: contextForLLM,
-    }), // NEW
+    }),
   };
 }

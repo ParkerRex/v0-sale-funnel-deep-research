@@ -4,8 +4,10 @@ import { Check, ChevronUp, Paperclip, Sparkles, Wrench } from "lucide-react";
 import Image from "next/image";
 import React from "react";
 import { useProspect } from "@/app/sales/components/prospect-context";
+import { Task, TaskContent, TaskTrigger } from "@/components/ai-elements/task";
 import { DataStreamHandler } from "@/components/data-stream-handler";
 import { useDataStream } from "@/components/data-stream-provider";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -59,7 +61,16 @@ export function AppRightSidebar() {
   );
   // TODO: Wire to real chat id once Neon-backed chat store is in place
   const chatId = React.useMemo(() => crypto.randomUUID(), []);
-  const { setDataStream } = useDataStream();
+  const { dataStream, setDataStream } = useDataStream();
+
+  const researchUpdates = React.useMemo(() => {
+    return (dataStream as any[])
+      .filter((p) => p?.type === "data-researchUpdate")
+      .map((p, idx) => ({
+        id: (p as any).id ?? `u-${idx}`,
+        ...(p as any).data,
+      }));
+  }, [dataStream]);
 
   function toggleTool(k: ToolKey) {
     setTools((prev) =>
@@ -185,6 +196,30 @@ export function AppRightSidebar() {
       <SidebarHeader className="p-2" />
       <SidebarContent>
         <div className="flex flex-col gap-2 p-2">
+          {/* Research progress chips */}
+          <Task defaultOpen={true}>
+            <TaskTrigger title="Research Progress" />
+            <TaskContent>
+              <div className="flex flex-wrap gap-2">
+                {researchUpdates.length === 0 ? (
+                  <span className="text-xs text-muted-foreground">
+                    No updates yet
+                  </span>
+                ) : (
+                  researchUpdates.map((u) => (
+                    <Badge
+                      key={u.id}
+                      variant={u.type === "completed" ? "default" : "secondary"}
+                      className="inline-flex items-center gap-1"
+                    >
+                      {u.type === "completed" ? "✓" : "•"} {u.title}
+                    </Badge>
+                  ))
+                )}
+              </div>
+            </TaskContent>
+          </Task>
+
           {/* Chat transcript */}
           <ScrollArea className="h-[calc(100svh-200px)] rounded-md border">
             <div className="space-y-4 p-3">
