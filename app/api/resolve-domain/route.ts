@@ -1,5 +1,5 @@
-import { getCompanyBrand } from "@/app/actions/prospect/get-brand";
 import type { NextRequest } from "next/server";
+import { getCompanyBrand } from "@/app/actions/prospect/get-brand";
 
 function looksLikeDomain(s: string) {
   const val = s

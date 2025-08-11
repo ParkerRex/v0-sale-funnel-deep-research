@@ -1,20 +1,34 @@
 "use client";
 
 import type { DataUIPart } from "ai";
-import { Check, ChevronUp, Paperclip, Sparkles, Wrench } from "lucide-react";
-import Image from "next/image";
+import { useRouter } from "next/navigation";
 import React from "react";
 import { useProspect } from "@/app/sales/components/prospect-context";
+import {
+  Conversation,
+  ConversationContent,
+} from "@/components/ai-elements/conversation";
+import {
+  Message as AIMessage,
+  MessageContent as AIMessageContent,
+  MessageAvatar,
+} from "@/components/ai-elements/message";
+import {
+  PromptInput,
+  PromptInputSubmit,
+  PromptInputTextarea,
+  PromptInputToolbar,
+} from "@/components/ai-elements/prompt-input";
+import { Suggestion, Suggestions } from "@/components/ai-elements/suggestion";
 import { Task, TaskContent, TaskTrigger } from "@/components/ai-elements/task";
 import { Artifact } from "@/components/artifact";
 import { DataStreamHandler } from "@/components/data-stream-handler";
 import { useDataStream } from "@/components/data-stream-provider";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
-  DropdownMenuCheckboxItem,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
@@ -26,7 +40,7 @@ import {
   SidebarFooter,
   SidebarHeader,
 } from "@/components/ui/sidebar";
-import { Textarea } from "@/components/ui/textarea";
+// replaced textarea/button footer with ai-elements PromptInput
 import type { ResearchUpdate } from "@/lib/ai/tools/research-updates-schema";
 import type {
   CustomUIDataTypes,
@@ -40,39 +54,54 @@ type ChatMessage = {
   at: string;
 };
 
-const TOOL_KEYS = [
-  "getCompanyTechnology",
-  "getProspectBackground",
-  "generateTalkingPoints",
-  "generateEmail",
-] as const;
-type ToolKey = (typeof TOOL_KEYS)[number];
-
 export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
+  const router = useRouter();
   const { selectedProspect, addInteraction } = useProspect();
-  const [tools, setTools] = React.useState<ToolKey[]>([
-    "getCompanyTechnology",
-    "generateTalkingPoints",
-  ]);
-  const [messages, setMessages] = React.useState<ChatMessage[]>([
-    {
-      id: "m1",
-      role: "assistant",
-      content:
-        "Hi! I can research prospects, generate talking points, and draft outreach emails. Select tools below and tell me what you need.",
-      at: new Date().toISOString(),
-    },
-  ]);
-  const [input, setInput] = React.useState(
-    "Draft me a short intro email and key talking points.",
-  );
+  const [messages, setMessages] = React.useState<ChatMessage[]>([]);
+  const [input, setInput] = React.useState("");
   // TODO: Wire to real chat id once Neon-backed chat store is in place
-  const chatId = React.useMemo(
+  const initialId = React.useMemo(
     () => chatIdProp ?? crypto.randomUUID(),
     [chatIdProp],
   );
+  const [sessionId, setSessionId] = React.useState<string>(initialId);
+  React.useEffect(() => {
+    setSessionId(initialId);
+  }, [initialId]);
   const { dataStream, setDataStream } = useDataStream();
   const [assistantStream, setAssistantStream] = React.useState("");
+
+  type ChatListEntry = { id: string; createdAt: number };
+  const [recentChats, setRecentChats] = React.useState<ChatListEntry[]>([]);
+  const refreshChats = React.useCallback(async () => {
+    try {
+      const res = await fetch("/api/chats", { method: "GET" });
+      const json = (await res.json()) as {
+        chats?: Array<{ id: string; createdAt: number }>;
+      };
+      setRecentChats(
+        (json.chats ?? []).map(({ id, createdAt }) => ({ id, createdAt })),
+      );
+    } catch {}
+  }, []);
+  React.useEffect(() => {
+    void refreshChats();
+  }, [refreshChats]);
+
+  async function createNewSession() {
+    try {
+      const res = await fetch("/api/chats", { method: "POST" });
+      const json = (await res.json()) as { id?: string };
+      if (json.id) {
+        setSessionId(json.id);
+        router.push(`/sales/research/${encodeURIComponent(json.id)}`);
+        setMessages([]);
+        setAssistantStream("");
+        setDataStream([] as unknown as StreamPart[]);
+        void refreshChats();
+      }
+    } catch {}
+  }
 
   type StreamPart = DataUIPart<CustomUIDataTypes>;
   type ResearchUpdatePart = Extract<
@@ -98,27 +127,11 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
       }));
   }, [dataStream]);
 
-  function toggleTool(k: ToolKey) {
-    setTools((prev) =>
-      prev.includes(k) ? prev.filter((t) => t !== k) : [...prev, k],
-    );
-  }
-
   function simulateAssistantResponse(_userText: string) {
     const now = new Date();
-    const artifactTitle = tools.includes("generateEmail")
-      ? "Email Draft: Intro Outreach"
-      : tools.includes("generateTalkingPoints")
-        ? "Talking Points"
-        : "Prospect Research Summary";
-
-    const artifactBody = tools.includes("generateEmail")
-      ? `Subject: Quick intro\n\nHi ${selectedProspect?.name?.split(" ")?.[0] || "there"},\n\nNoticed ${selectedProspect?.company} is scaling...`
-      : tools.includes("generateTalkingPoints")
-        ? `- Align on ${selectedProspect?.company}'s roadmap\n- Reference recent initiative\n- Propose a 15-min call`
-        : `Company tech stack appears to include: React, Next.js, and a modern CI/CD pipeline.`;
-
-    const assistantText = `Used tools: ${tools.join(", ")}.\n\n${artifactTitle}\n\n${artifactBody}`;
+    const artifactTitle = "Prospect Research Summary";
+    const artifactBody = `Company tech stack appears to include: React, Next.js, and a modern CI/CD pipeline.`;
+    const assistantText = `${artifactTitle}\n\n${artifactBody}`;
 
     // Log to chat
     const aMsg: ChatMessage = {
@@ -173,7 +186,7 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          id: chatId,
+          id: sessionId,
           message: uiMessage,
           trigger: "submit-message",
           messageId: undefined,
@@ -252,6 +265,66 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
       <SidebarHeader className="p-2" />
       <SidebarContent>
         <div className="flex flex-col gap-2 p-2">
+          {/* Session switcher */}
+          <div className="flex items-center justify-between">
+            <div className="text-xs text-muted-foreground">
+              Session: {sessionId.slice(0, 8)}
+            </div>
+            <div className="flex items-center gap-2">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    className="rounded-md border px-2 py-1 text-xs hover:bg-accent"
+                  >
+                    Sessions
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-64">
+                  <DropdownMenuLabel className="text-xs">
+                    Recent Sessions
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  {recentChats.length === 0 ? (
+                    <div className="px-2 py-1 text-xs text-muted-foreground">
+                      No sessions
+                    </div>
+                  ) : (
+                    recentChats
+                      .slice()
+                      .reverse()
+                      .map((c) => (
+                        <DropdownMenuItem
+                          key={c.id}
+                          onClick={() => {
+                            setSessionId(c.id);
+                            router.push(
+                              `/sales/research/${encodeURIComponent(c.id)}`,
+                            );
+                            setMessages([]);
+                            setAssistantStream("");
+                            setDataStream([] as unknown as StreamPart[]);
+                          }}
+                          className="flex items-center justify-between"
+                        >
+                          <span className="truncate text-xs">{c.id}</span>
+                          <span className="text-[10px] text-muted-foreground ml-2">
+                            {new Date(c.createdAt).toLocaleDateString()}
+                          </span>
+                        </DropdownMenuItem>
+                      ))
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <button
+                type="button"
+                onClick={createNewSession}
+                className="rounded-md border px-2 py-1 text-xs hover:bg-accent"
+              >
+                New
+              </button>
+            </div>
+          </div>
           {/* Research progress chips */}
           <Task defaultOpen={true}>
             <TaskTrigger title="Research Progress" />
@@ -276,168 +349,85 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
             </TaskContent>
           </Task>
 
-          {/* Chat transcript */}
-          <ScrollArea className="h-[calc(100svh-200px)] rounded-md border">
-            <div className="space-y-4 p-3">
-              {messages.map((m) => (
-                <div key={m.id} className="flex items-start gap-2">
-                  {m.role === "assistant" ? (
-                    <div className="relative mt-1 size-6 overflow-hidden rounded-[50%] bg-muted flex items-center justify-center">
-                      <Sparkles className="size-3.5" />
-                    </div>
-                  ) : (
-                    <div className="relative mt-1 size-6 overflow-hidden rounded-[50%]">
-                      <Image
-                        src={
-                          selectedProspect?.avatarUrl ||
-                          "/placeholder.svg?height=48&width=48&query=user%20avatar"
-                        }
-                        alt="You"
-                        fill
-                        sizes="24px"
-                      />
-                    </div>
-                  )}
-                  <div className="max-w-[80%] rounded-[var(--radius-md)] border bg-card p-2 text-sm">
-                    <pre className="whitespace-pre-wrap break-words font-sans text-[13px]">
-                      {m.content}
-                    </pre>
-                    {/* Render streamed artifact panel (driven by DataStreamHandler) */}
-                    {m.role === "assistant" && (
-                      <div className="mt-2">
-                        {(() => {
-                          const emptyParts: UIChatMessage["parts"] = [];
-                          return <Artifact parts={emptyParts} />;
-                        })()}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ))}
-              {/* Live assistant text stream while receiving tokens */}
-              {assistantStream && (
-                <div className="flex items-start gap-2">
-                  <div className="relative mt-1 size-6 overflow-hidden rounded-[50%] bg-muted flex items-center justify-center">
-                    <Sparkles className="size-3.5" />
-                  </div>
-                  <div className="max-w-[80%] rounded-[var(--radius-md)] border bg-card p-2 text-sm">
-                    <pre className="whitespace-pre-wrap break-words font-sans text-[13px]">
-                      {assistantStream}
-                    </pre>
-                  </div>
-                </div>
-              )}
-            </div>
-          </ScrollArea>
+          {/* Conversation using ai-elements */}
+          <div className="h-[calc(100svh-260px)] rounded-md border">
+            <Conversation>
+              <ConversationContent className="space-y-4 p-3">
+                {messages.map((m) => (
+                  <AIMessage key={m.id} from={m.role}>
+                    <MessageAvatar
+                      src={
+                        m.role === "assistant"
+                          ? "/sparkles.svg"
+                          : selectedProspect?.avatarUrl ||
+                            "/placeholder.svg?height=48&width=48&query=user%20avatar"
+                      }
+                      name={
+                        m.role === "assistant" ? "AI" : selectedProspect?.name
+                      }
+                    />
+                    <AIMessageContent>
+                      <pre className="whitespace-pre-wrap break-words font-sans text-[13px]">
+                        {m.content}
+                      </pre>
+                    </AIMessageContent>
+                  </AIMessage>
+                ))}
+                {assistantStream && (
+                  <AIMessage from="assistant">
+                    <MessageAvatar src="/sparkles.svg" name="AI" />
+                    <AIMessageContent>
+                      <pre className="whitespace-pre-wrap break-words font-sans text-[13px]">
+                        {assistantStream}
+                      </pre>
+                    </AIMessageContent>
+                  </AIMessage>
+                )}
+              </ConversationContent>
+            </Conversation>
+          </div>
+
+          {/* Artifact dock (driven by streamed events) */}
+          <div className="mt-3">
+            {(() => {
+              const emptyParts: UIChatMessage["parts"] = [];
+              return <Artifact parts={emptyParts} />;
+            })()}
+          </div>
         </div>
       </SidebarContent>
       <SidebarFooter className="p-3">
-        <div className="flex flex-col gap-2">
-          <div className="relative flex items-center gap-2 rounded-2xl border bg-muted/30 p-1.5">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-8 gap-1.5 rounded-xl border bg-background px-3 hover:bg-muted ml-1"
-                >
-                  <Wrench className="size-3.5" />
-                  <span className="text-xs font-medium">
-                    {tools.length > 0
-                      ? `${tools.length} tool${tools.length > 1 ? "s" : ""}`
-                      : "Select tools"}
-                  </span>
-                  <ChevronUp className="size-3 opacity-50" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                align="start"
-                side="top"
-                sideOffset={8}
-                className="w-64"
-              >
-                <DropdownMenuLabel className="text-xs font-medium">
-                  Available Tools
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                {TOOL_KEYS.map((k) => {
-                  const isChecked = tools.includes(k);
-                  const toolLabels: Record<ToolKey, string> = {
-                    getCompanyTechnology: "Company Technology",
-                    getProspectBackground: "Prospect Background",
-                    generateTalkingPoints: "Talking Points",
-                    generateEmail: "Email Generator",
-                  };
-                  return (
-                    <DropdownMenuCheckboxItem
-                      key={k}
-                      checked={isChecked}
-                      onCheckedChange={() => toggleTool(k)}
-                      className="text-sm hover:bg-accent/50 focus:bg-accent/50 data-[state=checked]:bg-transparent"
-                    >
-                      <div className="flex items-center justify-between w-full">
-                        <span className={isChecked ? "font-medium" : ""}>
-                          {toolLabels[k]}
-                        </span>
-                        {isChecked && (
-                          <Check className="size-3.5 ml-2 text-foreground" />
-                        )}
-                      </div>
-                    </DropdownMenuCheckboxItem>
-                  );
-                })}
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-            <div className="flex-1 flex items-center">
-              <Textarea
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder="Research prospects, generate talking points, draft emails..."
-                className="min-h-[32px] max-h-[120px] resize-none border-0 bg-transparent pl-3 pr-1 py-1.5 text-sm shadow-none focus-visible:outline-none focus-visible:ring-0 placeholder:text-muted-foreground/60"
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.shiftKey) {
-                    e.preventDefault();
-                    onSend();
-                  }
-                }}
-              />
-            </div>
-
-            <div className="flex items-center gap-1 mr-1">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-7 w-7 rounded-lg hover:bg-accent"
-                type="button"
-              >
-                <Paperclip className="size-3.5" />
-              </Button>
-              <Button
-                onClick={onSend}
-                size="icon"
-                variant={input.trim() ? "default" : "ghost"}
-                className={`h-7 w-7 rounded-lg transition-all ${
-                  input.trim()
-                    ? "bg-foreground hover:bg-foreground/90"
-                    : "opacity-30 cursor-not-allowed"
-                }`}
-                disabled={!input.trim()}
-              >
-                <Image
-                  src="/arrow-up.svg"
-                  alt="Send"
-                  width={14}
-                  height={14}
-                  className={input.trim() ? "invert" : ""}
-                />
-              </Button>
-            </div>
+        <PromptInput
+          onSubmit={(e) => {
+            e.preventDefault();
+            void onSend();
+          }}
+        >
+          <PromptInputToolbar>
+            <Suggestions>
+              {[
+                "Research this prospect and draft an outreach email",
+                "Generate talking points for my next call with the prospect",
+                "Summarize this person's role and recent activity",
+              ].map((s) => (
+                <Suggestion key={s} suggestion={s} onClick={setInput} />
+              ))}
+            </Suggestions>
+          </PromptInputToolbar>
+          <PromptInputTextarea
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="Ask me to research a prospect, generate talking points, or draft an email..."
+            minHeight={48}
+            maxHeight={160}
+          />
+          <div className="flex items-center justify-end p-1">
+            <PromptInputSubmit aria-label="Send" />
           </div>
-        </div>
+        </PromptInput>
       </SidebarFooter>
       {/* Consume data stream for artifact updates */}
-      <DataStreamHandler id={chatId} />
+      <DataStreamHandler id={sessionId} />
     </Sidebar>
   );
 }
