@@ -188,15 +188,27 @@ export async function POST(req: Request) {
         throw error;
       }
     },
-    onFinish: ({ messages }) => {
+    onFinish: async ({ messages }) => {
       // Filter out empty messages before saving
       const validMessages = messages.filter((msg) => msg && msg.role);
+      console.log('[Chat API] onFinish - Saving messages:', {
+        chatId: id,
+        previousCount: currentMessages.length,
+        newCount: validMessages.length,
+        totalCount: currentMessages.length + validMessages.length
+      });
+      
       if (validMessages.length > 0) {
-        saveChat({
-          id,
-          messages: [...currentMessages, ...validMessages],
-          activeStreamId: null,
-        });
+        try {
+          await saveChat({
+            id,
+            messages: [...currentMessages, ...validMessages],
+            activeStreamId: null,
+          });
+          console.log('[Chat API] Messages saved successfully to Redis');
+        } catch (error) {
+          console.error('[Chat API] Failed to save messages:', error);
+        }
       }
     },
     generateId: () => messageId,

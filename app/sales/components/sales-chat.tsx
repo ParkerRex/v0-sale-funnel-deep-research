@@ -124,6 +124,36 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
     void initChat();
   }, [chatIdProp]);
 
+  // Create new chat session when selected prospect changes
+  React.useEffect(() => {
+    if (selectedProspect) {
+      // Reset chat state for new prospect
+      setMessages([]);
+      setInput("");
+      setAssistantStream("");
+      setDataStream([]);
+      
+      // Create new chat session
+      async function createNewChat() {
+        try {
+          const response = await fetch('/api/chat/create', {
+            method: 'POST',
+          });
+          if (response.ok) {
+            const { id } = await response.json();
+            setChatId(id);
+            console.log('[Sales Chat] Created new chat session for prospect:', selectedProspect.name);
+          }
+        } catch (error) {
+          console.error('Failed to create new chat for prospect change:', error);
+          setChatId(crypto.randomUUID());
+        }
+      }
+      
+      void createNewChat();
+    }
+  }, [selectedProspect, setDataStream]); // Watch for prospect changes
+
   type StreamPart = DataUIPart<CustomUIDataTypes>;
   type ResearchUpdatePart = Extract<
     StreamPart,
