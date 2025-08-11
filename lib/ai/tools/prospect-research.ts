@@ -2,7 +2,6 @@
 // main tool entry point
 
 import { type ModelMessage, tool } from "ai";
-import { z } from "zod";
 import type { StreamWriter } from "../types";
 import type { ProspectResearchConfig } from "./configuration";
 import { createProspectResearchConfig } from "./configuration";
@@ -43,6 +42,48 @@ Use this when you need to research a specific prospect for sales outreach purpos
           config,
           dataStream,
         );
+
+        // Stream artifact to client (text kind)
+        dataStream.write({
+          type: "data-title",
+          data: "Prospect Research Report",
+        });
+        dataStream.write({ type: "data-kind", data: "text" });
+        dataStream.write({ type: "data-clear", data: null });
+
+        const {
+          professionalSummary,
+          internalConnections,
+          outreachEmail,
+          talkingPoints,
+        } = researchResult.data;
+
+        const sections: string[] = [];
+        sections.push(`# Prospect Research Report\n`);
+        sections.push(
+          `## Professional Summary\n- Title: ${professionalSummary.currentTitle}\n- Time in Role: ${professionalSummary.timeInRole}\n- Key Responsibilities: ${professionalSummary.keyResponsibilities.join(", ")}\n- Recent Activity: ${professionalSummary.recentActivity}\n`,
+        );
+        sections.push(
+          `\n## Internal Connections\n- Has Connection: ${internalConnections.hasConnection ? "Yes" : "No"}\n- Details: ${internalConnections.connectionDetails ?? "N/A"}\n`,
+        );
+        sections.push(
+          `\n## Outreach Email\n**Subject:** ${outreachEmail.subjectLine}\n\n${outreachEmail.emailBody}\n`,
+        );
+        sections.push(
+          `\n## Talking Points\n${talkingPoints.talkingPoints
+            .map(
+              (tp: { category: string; point: string }) =>
+                `- **${tp.category}**: ${tp.point}`,
+            )
+            .join("\n")}\n`,
+        );
+
+        const content = sections.join("\n");
+        const chunks = content.match(/(.|\n){1,500}/g) ?? [content];
+        for (const chunk of chunks) {
+          dataStream.write({ type: "data-textDelta", data: chunk });
+        }
+        dataStream.write({ type: "data-finish", data: null });
 
         return {
           ...researchResult.data,
