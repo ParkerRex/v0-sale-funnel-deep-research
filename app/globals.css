@@ -182,6 +182,10 @@
   [role="button"]:not(:disabled) {
     @apply cursor-pointer;
   }
+  /* Apply default styles to all Next.js Link components */
+  a {
+    @apply text-sm text-muted-foreground hover:text-foreground transition-colors;
+  }
 }
 
 @layer utilities {
@@ -203,7 +207,7 @@
   .prose-sm h6 {
     @apply text-sm font-semibold tracking-tight;
   }
-  
+
   .text-heading-72 {
     @apply text-7xl font-bold tracking-tight;
   }
