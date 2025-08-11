@@ -101,7 +101,7 @@ export async function getAllTools(
   config: DeepResearchConfig,
   dataStream: StreamWriter,
   id?: string,
-): Promise<McpToolSet | (McpToolSet & { webSearch: ReturnType<typeof getSearchTool> })> {
+): Promise<McpToolSet | Record<string, any>> {
   if (config.search_api === 'none') {
     const mcpTools = await loadMcpTools(config, new Set<string>());
     return mcpTools;
@@ -112,7 +112,6 @@ export async function getAllTools(
 
   const mcpTools = await loadMcpTools(config, existingToolNames);
 
-  // @ts-expect-error - TODO: fix this
   return { ...mcpTools, ...searchTools };
 }
 

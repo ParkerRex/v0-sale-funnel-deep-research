@@ -72,7 +72,7 @@ export default function Page() {
     {
       category: "Sales Operations",
       items: [
-        "HubSpot/Salesforce integration",
+        "Salesforce integration",
         "Calendar scheduling for demos",
         "Lead routing by region",
         "Attribution tracking",

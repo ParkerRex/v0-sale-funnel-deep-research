@@ -1,12 +1,12 @@
-import type { ToolCall } from '@ai-sdk/provider-utils';
+import type { ToolCall } from "@ai-sdk/provider-utils";
 import {
-  tool,
-  type ModelMessage,
   type AssistantModelMessage,
+  type ModelMessage,
   type ToolModelMessage,
-} from 'ai';
-import { z } from 'zod';
-import type { ArtifactToolResult } from '../artifact-tool-result';
+  tool,
+} from "ai";
+import { z } from "zod";
+import type { ArtifactToolResult } from "../artifact-tool-result";
 
 //##################
 // Structured Outputs (Zod Schemas)
@@ -19,7 +19,7 @@ export const ConductResearchSchema = z.object({
   research_topic: z
     .string()
     .describe(
-      'The topic to research. Should be a single topic, and should be described in high detail (at least a paragraph).',
+      "The topic to research. Should be a single topic, and should be described in high detail (at least a paragraph).",
     ),
 });
 
@@ -37,22 +37,22 @@ export const SummarySchema = z.object({
 export const ClarifyWithUserSchema = z.object({
   need_clarification: z
     .boolean()
-    .describe('Whether the user needs to be asked a clarifying question.'),
+    .describe("Whether the user needs to be asked a clarifying question."),
   question: z
     .string()
-    .describe('A question to ask the user to clarify the report scope'),
+    .describe("A question to ask the user to clarify the report scope"),
   verification: z
     .string()
     .describe(
-      'Verify message that we will start research after the user has provided the necessary information.',
+      "Verify message that we will start research after the user has provided the necessary information.",
     ),
 });
 
 export const ResearchQuestionSchema = z.object({
   research_brief: z
     .string()
-    .describe('A research question that will be used to guide the research.'),
-  title: z.string().describe('The title of the research report.'),
+    .describe("A research question that will be used to guide the research."),
+  title: z.string().describe("The title of the research report."),
 });
 
 export type ConductResearch = z.infer<typeof ConductResearchSchema>;
@@ -84,11 +84,11 @@ export interface AgentState {
 
 export type DeepResearchResult =
   | {
-      type: 'clarifying_question';
+      type: "clarifying_question";
       data: string;
     }
   | {
-      type: 'report';
+      type: "report";
       data: ArtifactToolResult;
     };
 
@@ -96,12 +96,12 @@ export type ResponseMessage = AssistantModelMessage | ToolModelMessage;
 
 export const leadResearcherTools = {
   conductResearch: tool({
-    description: 'Call this tool to conduct research on a specific topic.',
+    description: "Call this tool to conduct research on a specific topic.",
     inputSchema: ConductResearchSchema,
     // No execute function - will be handled with custom execution
   }),
   researchComplete: tool({
-    description: 'Call this tool to indicate that the research is complete.',
+    description: "Call this tool to indicate that the research is complete.",
     inputSchema: ResearchCompleteSchema,
     // No execute function - will be handled with custom execution
   }),
@@ -200,11 +200,11 @@ export interface CompressResearchInput {
 
 export type EndState =
   | {
-      end_type: 'clarification_needed';
+      end_type: "clarification_needed";
       messages: ModelMessage[];
     }
   | {
-      end_type: 'research_complete';
+      end_type: "research_complete";
       notes: string[];
       research_brief: string;
     };

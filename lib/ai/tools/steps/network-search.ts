@@ -2,7 +2,7 @@
 
 import type { StreamWriter } from "../../types";
 
-export type CRMProvider = "salesforce" | "hubspot" | "none";
+export type CRMProvider = "salesforce" | "none";
 
 export type NetworkSearchOptions = {
   crmProvider: CRMProvider;
@@ -61,14 +61,6 @@ export async function networkSearchStep({
           options,
         );
         break;
-      case "hubspot":
-        result = await searchHubSpot(
-          prospectName,
-          companyName,
-          prospectEmail,
-          options,
-        );
-        break;
       case "none":
         result = await searchWithoutCRM(
           prospectName,
@@ -110,91 +102,111 @@ async function searchSalesforce(
   prospectEmail: string,
   options: NetworkSearchOptions,
 ): Promise<NetworkSearchResult> {
-  // TODO: Implement Salesforce API integration
-
+  // Mock Salesforce API integration
+  // In production, this would use Salesforce REST API or SOQL queries
+  
+  // For mock purposes, skip credential check to allow testing
   const salesforceApiKey = process.env.SALESFORCE_API_KEY;
   const salesforceInstanceUrl = process.env.SALESFORCE_INSTANCE_URL;
-
-  if (!salesforceApiKey || !salesforceInstanceUrl) {
-    throw new Error(
-      "Salesforce API credentials are required for Salesforce network search",
-    );
-  }
-
+  
   console.log(
-    `Searching Salesforce for connections to ${prospectName} at ${companyName}`,
+    `[MOCK] Searching Salesforce for connections to ${prospectName} at ${companyName}`,
   );
 
-  // In a real implementation, you would:
-  // 1. Query Salesforce for contacts at the same company
-  // 2. Search for contacts with similar email domains
-  // 3. Look for opportunities or cases involving the company
-  // 4. Check for mutual connections through account relationships
-
-  // Mock implementation
-  const mockConnections: NetworkConnection[] = [
-    {
+  // Mock implementation simulating Salesforce data
+  // In real implementation, you would:
+  // 1. Use SOQL to query Contact object: SELECT Id, Name, Title, Account.Name FROM Contact WHERE Account.Name LIKE '%{companyName}%'
+  // 2. Query Lead object for potential connections: SELECT Id, Name, Title, Company FROM Lead WHERE Company = '{companyName}'
+  // 3. Check Opportunity object for deals: SELECT Id, Account.Name, ContactId FROM Opportunity WHERE Account.Name = '{companyName}'
+  // 4. Look up AccountContactRelation for indirect connections
+  // 5. Query Activity/Task objects for recent interactions
+  
+  const mockConnections: NetworkConnection[] = [];
+  
+  // Simulate finding connections based on search depth
+  if (options.searchDepth === "detailed") {
+    // Direct contacts from Account
+    mockConnections.push({
       connectionType: "1st",
       contactName: "Sarah Johnson",
       contactTitle: "VP of Engineering",
       contactCompany: companyName,
       relationshipStrength: "strong",
       lastInteraction: "2 weeks ago",
-      connectionPath: "Direct contact in Salesforce",
-      notes: "Had a successful demo with their team last quarter",
-    },
-  ];
-
-  return {
-    hasConnections: mockConnections.length > 0,
-    connections: mockConnections,
-    totalConnections: mockConnections.length,
-    strongConnections: mockConnections.filter(
-      (c) => c.relationshipStrength === "strong",
-    ).length,
-    companyConnections: mockConnections.filter(
-      (c) => c.connectionType === "company",
-    ).length,
-  };
-}
-
-async function searchHubSpot(
-  prospectName: string,
-  companyName: string,
-  prospectEmail: string,
-  options: NetworkSearchOptions,
-): Promise<NetworkSearchResult> {
-  // TODO: Implement HubSpot API integration
-
-  const hubspotApiKey = process.env.HUBSPOT_API_KEY;
-
-  if (!hubspotApiKey) {
-    throw new Error("HubSpot API key is required for HubSpot network search");
-  }
-
-  console.log(
-    `Searching HubSpot for connections to ${prospectName} at ${companyName}`,
-  );
-
-  // In a real implementation, you would:
-  // 1. Search HubSpot contacts by company
-  // 2. Look for deals or tickets involving the company
-  // 3. Check for email interactions with company domain
-  // 4. Find mutual connections through contact associations
-
-  // Mock implementation
-  const mockConnections: NetworkConnection[] = [
-    {
-      connectionType: "2nd",
-      contactName: "Mike Chen",
-      contactTitle: "CTO",
+      connectionPath: "Account Contact - Active Opportunity Owner",
+      notes: "Open opportunity: Enterprise License Deal ($250K) - Stage: Negotiation",
+    });
+    
+    // Contact from related opportunities
+    mockConnections.push({
+      connectionType: "1st",
+      contactName: "Michael Chen",
+      contactTitle: "Director of Product",
       contactCompany: companyName,
       relationshipStrength: "medium",
       lastInteraction: "1 month ago",
-      connectionPath: "Connected through John Smith (mutual contact)",
-      notes: "Attended our webinar on AI integration",
-    },
-  ];
+      connectionPath: "Opportunity Contact Role - Decision Maker",
+      notes: "Involved in Q3 2024 evaluation process, key technical stakeholder",
+    });
+    
+    if (options.includeSecondDegree) {
+      // Second-degree through account relationships
+      mockConnections.push({
+        connectionType: "2nd",
+        contactName: "Lisa Martinez",
+        contactTitle: "CTO",
+        contactCompany: companyName,
+        relationshipStrength: "weak",
+        lastInteraction: "3 months ago",
+        connectionPath: "Connected via Partner Account: TechVentures Inc",
+        notes: "Mutual partner connection, attended same Dreamforce session",
+      });
+    }
+    
+    if (options.includeCompanyConnections) {
+      // Company-level connection through campaign
+      mockConnections.push({
+        connectionType: "company",
+        contactName: "David Kim",
+        contactTitle: "Solutions Architect",
+        contactCompany: companyName,
+        relationshipStrength: "medium",
+        lastInteraction: "2 weeks ago",
+        connectionPath: "Campaign Member - Product Launch Webinar",
+        notes: "Engaged with marketing campaign, downloaded whitepaper",
+      });
+      
+      // Historical deal connection
+      mockConnections.push({
+        connectionType: "company",
+        contactName: "Jennifer Walsh",
+        contactTitle: "Procurement Manager",
+        contactCompany: companyName,
+        relationshipStrength: "strong",
+        lastInteraction: "6 months ago",
+        connectionPath: "Closed Won Opportunity - Renewal Contact",
+        notes: "Successfully closed $150K deal last year, upcoming renewal in Q2",
+      });
+    }
+  } else {
+    // Basic search - just primary contacts
+    mockConnections.push({
+      connectionType: "1st",
+      contactName: "Sarah Johnson",
+      contactTitle: "VP of Engineering",
+      contactCompany: companyName,
+      relationshipStrength: "strong",
+      lastInteraction: "2 weeks ago",
+      connectionPath: "Direct Salesforce Contact",
+      notes: "Active opportunity in pipeline",
+    });
+  }
+  
+  // Add email domain matching (mock)
+  const emailDomain = prospectEmail.split('@')[1];
+  if (emailDomain && mockConnections.length > 0) {
+    console.log(`[MOCK] Found ${mockConnections.length} connections with ${emailDomain} domain`);
+  }
 
   return {
     hasConnections: mockConnections.length > 0,
@@ -208,6 +220,7 @@ async function searchHubSpot(
     ).length,
   };
 }
+
 
 async function searchWithoutCRM(
   prospectName: string,

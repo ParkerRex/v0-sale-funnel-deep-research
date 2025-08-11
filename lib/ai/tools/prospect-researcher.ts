@@ -26,6 +26,10 @@ import {
   type NetworkSearchResult,
   networkSearchStep,
 } from "./steps/network-search";
+import {
+  generateEmailPrompt,
+  type CompanyResearch,
+} from "./steps/email-generation";
 
 // Agent base class
 abstract class Agent {
@@ -224,40 +228,34 @@ class OutreachAgent extends Agent {
       },
     });
 
+    // TODO: Extract company research data from earlier steps if available
+    const companyResearch: CompanyResearch = {
+      // This could be populated from earlier research steps
+      industry: undefined,
+      employeeCount: undefined,
+      recentNews: [],
+      currentChallenges: [],
+    };
+
+    const emailPrompt = generateEmailPrompt(
+      prospect,
+      professionalSummary,
+      companyResearch,
+      [], // techStack - could be extracted from research
+      [], // recentInitiatives - could be extracted from research
+    );
+
     const result = await generateObject({
       model: getLanguageModel(this.config.email_generation_model as ModelId),
       schema: OutreachEmailSchema,
       messages: [
         {
           role: "system",
-          content: `You are an expert sales copywriter creating personalized outreach emails.
-          Use the prospect's professional information and any internal connections to create a compelling, personalized email.
-          Keep it concise, professional, and focused on value proposition.`,
+          content: "You are an expert enterprise sales specialist for Vercel. Generate personalized follow-up emails based on the provided instructions.",
         },
         {
           role: "user",
-          content: `Create a personalized outreach email for:
-
-Prospect: ${prospect.fullName}
-Company: ${prospect.companyName}
-Email: ${prospect.workEmail}
-
-Professional Summary:
-- Title: ${professionalSummary.currentTitle}
-- Time in Role: ${professionalSummary.timeInRole}
-- Key Responsibilities: ${professionalSummary.keyResponsibilities.join(", ")}
-- Recent Activity: ${professionalSummary.recentActivity}
-
-Internal Connections:
-- Has Connection: ${internalConnections.hasConnection}
-- Connection Details: ${internalConnections.connectionDetails || "None"}
-
-Create a subject line and email body that:
-1. References specific details from their profile
-2. Mentions any mutual connections if available
-3. Provides clear value proposition
-4. Includes a soft call-to-action
-5. Keeps professional tone and reasonable length`,
+          content: emailPrompt,
         },
       ],
     });

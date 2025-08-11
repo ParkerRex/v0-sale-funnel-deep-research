@@ -11,7 +11,7 @@ export const ProspectResearchConfigSchema = z.object({
   linkedin_search_depth: z.enum(["basic", "detailed"]).default("detailed"),
 
   // Network Search Configuration
-  crm_integration: z.enum(["salesforce", "hubspot", "none"]).default("none"),
+  crm_integration: z.enum(["salesforce", "none"]).default("none"),
 
   // Model Configuration
   research_model: z.string().default("gpt-4o-mini"),

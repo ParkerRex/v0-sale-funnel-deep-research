@@ -1,331 +1,97 @@
-// Email generation utilities and templates
+// Email generation utilities for Vercel enterprise sales
 
-import type {
-  InternalConnections,
-  ProfessionalSummary,
-  ProspectInput,
-} from "../state";
+import type { ProfessionalSummary, ProspectInput } from "../state";
 
-export type EmailTemplate = {
-  name: string;
-  description: string;
-  subjectTemplate: string;
-  bodyTemplate: string;
-  variables: string[];
+export type CompanyResearch = {
+  industry?: string;
+  employeeCount?: number;
+  recentNews?: string[];
+  currentChallenges?: string[];
+  growthMetrics?: {
+    revenue?: string;
+    userGrowth?: string;
+    marketShare?: string;
+  };
 };
 
-export type EmailPersonalization = {
-  personalDetails: string[];
-  companyDetails: string[];
-  roleSpecificPoints: string[];
-  connectionMentions: string[];
-  valuePropositions: string[];
-};
-
-export type EmailTone = "professional" | "friendly" | "casual" | "formal";
-export type EmailLength = "short" | "medium" | "long";
-
-export type EmailGenerationOptions = {
-  tone: EmailTone;
-  length: EmailLength;
-  includeConnectionMention: boolean;
-  includeRecentActivity: boolean;
-  includeValueProp: boolean;
-  templateName?: string;
-};
-
-// TODO: actually write these templates.
-export const EMAIL_TEMPLATES: Record<string, EmailTemplate> = {
-  introduction: {
-    name: "Introduction",
-    description: "Basic introduction email for new prospects",
-    subjectTemplate: "Quick question about {companyName}'s {relevantArea}",
-    bodyTemplate: `Hi {firstName},
-
-I noticed {personalDetail} and thought you might be interested in {valueProposition}.
-
-{connectionMention}
-
-{callToAction}
-
-Best regards,
-{senderName}`,
-    variables: [
-      "firstName",
-      "personalDetail",
-      "valueProposition",
-      "connectionMention",
-      "callToAction",
-      "senderName",
-    ],
-  },
-
-  referral: {
-    name: "Referral",
-    description: "Email mentioning mutual connections",
-    subjectTemplate: "{connectionName} suggested I reach out",
-    bodyTemplate: `Hi {firstName},
-
-{connectionName} mentioned that you're working on {relevantProject} at {companyName} and suggested I reach out.
-
-{personalDetail}
-
-{valueProposition}
-
-Would you be open to a brief 15-minute call to discuss how we might be able to help?
-
-Best,
-{senderName}`,
-    variables: [
-      "firstName",
-      "connectionName",
-      "relevantProject",
-      "companyName",
-      "personalDetail",
-      "valueProposition",
-      "senderName",
-    ],
-  },
-
-  recentActivity: {
-    name: "Recent Activity",
-    description: "Email referencing prospect's recent posts or activity",
-    subjectTemplate: "Loved your recent post about {activityTopic}",
-    bodyTemplate: `Hi {firstName},
-
-I saw your recent {activityType} about {activityTopic} and completely agree with your perspective on {specificPoint}.
-
-{personalConnection}
-
-{valueProposition}
-
-{callToAction}
-
-Cheers,
-{senderName}`,
-    variables: [
-      "firstName",
-      "activityType",
-      "activityTopic",
-      "specificPoint",
-      "personalConnection",
-      "valueProposition",
-      "callToAction",
-      "senderName",
-    ],
-  },
-
-  problemSolution: {
-    name: "Problem-Solution",
-    description: "Email focusing on specific problems and solutions",
-    subjectTemplate: "Solving {specificProblem} at {companyName}",
-    bodyTemplate: `Hi {firstName},
-
-As a {title} at {companyName}, I imagine you're dealing with {specificProblem}.
-
-{problemContext}
-
-{solutionPreview}
-
-{socialProof}
-
-Would you be interested in a quick call to see how we've helped similar companies?
-
-Best,
-{senderName}`,
-    variables: [
-      "firstName",
-      "title",
-      "companyName",
-      "specificProblem",
-      "problemContext",
-      "solutionPreview",
-      "socialProof",
-      "senderName",
-    ],
-  },
-};
-
-// Helper function to extract personalization elements
-export function extractPersonalizationElements(
+export function generateEmailPrompt(
   prospect: ProspectInput,
   professionalSummary: ProfessionalSummary,
-  internalConnections: InternalConnections,
-): EmailPersonalization {
-  const personalDetails = [
-    `you've been in your role as ${professionalSummary.currentTitle} for ${professionalSummary.timeInRole}`,
-    professionalSummary.recentActivity,
-  ].filter(Boolean);
+  companyResearch?: CompanyResearch,
+  techStack?: string[],
+  recentInitiatives?: string[],
+) {
+  // Parse the full name to get first name for personalization
+  const nameParts = prospect.fullName.trim().split(" ");
+  const firstName = nameParts[0] || prospect.fullName;
 
-  const companyDetails = [
-    `${prospect.companyName}`,
-    `your work at ${prospect.companyName}`,
-  ];
+  return `You are the world's best enterprise sales specialist and email copywriter. You have a team of 10 SDRs, GTM Engineers, and AI Engineers at your disposal to help you research companies and craft highly personalized messaging for enterprise prospects.
 
-  const roleSpecificPoints = professionalSummary.keyResponsibilities.map(
-    (responsibility: string) => `your focus on ${responsibility.toLowerCase()}`,
-  );
+Your Ideal Customer Profile is enterprises looking to modernize their web infrastructure and accelerate development velocity. You're selling Vercel's enterprise platform - the frontend cloud that provides the developer experience teams love with the scale and reliability enterprises need. Your objective is to craft insightful, valuable, and personalized follow-up emails to decision makers who have already expressed interest in Vercel.
 
-  const connectionMentions =
-    internalConnections.hasConnection && internalConnections.connectionDetails
-      ? [internalConnections.connectionDetails]
-      : [];
-  // todo: make these not dumb as hell
-  const valuePropositions = [
-    "streamline your workflow",
-    "improve team efficiency",
-    "reduce manual processes",
-    "enhance data visibility",
-  ];
-
-  return {
-    personalDetails,
-    companyDetails,
-    roleSpecificPoints,
-    connectionMentions,
-    valuePropositions,
-  };
+PROSPECT INFORMATION:
+- Name: ${prospect.fullName}
+- Email: ${prospect.workEmail}
+- Company: ${prospect.companyName}
+- Current Role: ${professionalSummary.currentTitle}
+- Time in Role: ${professionalSummary.timeInRole}
+- Key Responsibilities: ${professionalSummary.keyResponsibilities.join(", ")}
+- Recent Activity: ${professionalSummary.recentActivity || "No recent activity found"}
+- Tech Stack: ${techStack?.join(", ") || "Unknown"}
+- Recent Company Initiatives: ${recentInitiatives?.join(", ") || "No recent initiatives found"}
+${
+  companyResearch
+    ? `- Industry: ${companyResearch.industry || "Unknown"}
+- Employee Count: ${companyResearch.employeeCount || "Unknown"}
+- Recent News: ${companyResearch.recentNews?.join(", ") || "None"}
+- Current Challenges: ${companyResearch.currentChallenges?.join(", ") || "Unknown"}`
+    : ""
 }
 
-// Helper function to select appropriate template
-export function selectEmailTemplate(
-  internalConnections: InternalConnections,
-  professionalSummary: ProfessionalSummary,
-  options: EmailGenerationOptions,
-): EmailTemplate {
-  if (options.templateName && EMAIL_TEMPLATES[options.templateName]) {
-    return EMAIL_TEMPLATES[options.templateName];
-  }
+Context: This prospect has already reached out to us, so they have initial interest. Your goal is to move them forward in the sales process by demonstrating deep understanding of their specific needs and how Vercel solves them.
 
-  // Auto-select based on available data
-  if (internalConnections.hasConnection) {
-    return EMAIL_TEMPLATES.referral;
-  }
+Follow These Steps:
+• Work backwards from what an excellent follow-up email would look like for ${firstName} at ${prospect.companyName}. Use the business intelligence provided above about their tech stack, recent initiatives, and role.
 
-  if (professionalSummary.recentActivity && options.includeRecentActivity) {
-    return EMAIL_TEMPLATES.recentActivity;
-  }
+• Identify specific Vercel use cases relevant to ${prospect.companyName}'s business:
+  - Global edge performance optimization
+  - Developer productivity and velocity improvements  
+  - CI/CD pipeline modernization
+  - Headless commerce implementations
+  - Jamstack architecture migration
+  - Enterprise-grade security and compliance
+  - Multi-team collaboration and governance
 
-  return EMAIL_TEMPLATES.introduction;
-}
+• Research their current pain points that Vercel addresses based on their role as ${professionalSummary.currentTitle}:
+  - Slow deployment cycles
+  - Poor Core Web Vitals scores
+  - Complex infrastructure management
+  - Developer experience friction
+  - Scaling challenges with traffic spikes
+  - Multi-region performance issues
 
-// Helper function to generate subject line variations
-export function generateSubjectLineVariations(baseSubject: string): string[] {
-  const variations = [baseSubject];
+• Make your emails extremely specific to ${prospect.companyName}. Include exact implementation details relevant to their industry, current tech stack (${techStack?.join(", ") || "their stack"}), and business model. Reference specific features like Edge Functions, Incremental Static Regeneration, or Analytics that would benefit their use case.
 
-  // Add question variations
-  if (!baseSubject.includes("?")) {
-    variations.push(`${baseSubject}?`);
-  }
+• Provide 3 short follow-up email variations that include:
+  - Specific business insights or performance metrics relevant to ${prospect.companyName}
+  - Tailored Vercel implementation scenarios for their exact business
+  - ROI projections or velocity improvements they could expect
+  - References to similar enterprises in their space using Vercel
+  - Clear next steps focused on technical discovery or proof of concept
 
-  // Add time-sensitive variations
-  variations.push(`Quick ${baseSubject.toLowerCase()}`);
-  variations.push(`Brief ${baseSubject.toLowerCase()}`);
+• Personalize based on ${firstName}'s responsibilities: ${professionalSummary.keyResponsibilities.join(", ")}
 
-  // Add personal variations
-  variations.push(`Re: ${baseSubject}`);
+• Think through this with the context that ${firstName} has already shown interest. Don't sell them on why they need a solution - show them why Vercel is the right solution for ${prospect.companyName}'s specific needs. Focus on technical fit, implementation approach, and business outcomes.
 
-  return variations.slice(0, 3); // Return top 3 variations
-}
-
-// Helper function to validate email content
-export function validateEmailContent(
-  subject: string,
-  body: string,
-): {
-  isValid: boolean;
-  issues: string[];
-  suggestions: string[];
-} {
-  const issues: string[] = [];
-  const suggestions: string[] = [];
-
-  // Subject line validation
-  if (subject.length > 50) {
-    issues.push("Subject line is too long (over 50 characters)");
-    suggestions.push("Shorten subject line for better mobile display");
-  }
-
-  if (subject.length < 10) {
-    issues.push("Subject line is too short");
-    suggestions.push("Add more context to subject line");
-  }
-
-  // Body validation
-  if (body.length > 1000) {
-    issues.push("Email body is too long");
-    suggestions.push("Consider shortening the email for better engagement");
-  }
-
-  if (body.length < 50) {
-    issues.push("Email body is too short");
-    suggestions.push("Add more context and value proposition");
-  }
-
-  // Content validation
-  if (!body.includes("?")) {
-    suggestions.push("Consider adding a question to encourage response");
-  }
-
-  if (body.split("\n\n").length < 2) {
-    suggestions.push("Break up text into shorter paragraphs");
-  }
-
-  // Personalization check
-  if (
-    !body.toLowerCase().includes("you") &&
-    !body.toLowerCase().includes("your")
-  ) {
-    issues.push("Email lacks personalization");
-    suggestions.push("Add more personal references to the prospect");
-  }
-
-  return {
-    isValid: issues.length === 0,
-    issues,
-    suggestions,
-  };
-}
-
-// Helper function to calculate email engagement score
-export function calculateEngagementScore(
-  subject: string,
-  body: string,
-  personalization: EmailPersonalization,
-): number {
-  let score = 0;
-
-  // Subject line scoring
-  if (subject.length >= 10 && subject.length <= 50) score += 10;
-  if (subject.includes("?")) score += 5;
-  if (
-    personalization.personalDetails.some((detail) =>
-      subject.toLowerCase().includes(detail.toLowerCase()),
-    )
-  )
-    score += 10;
-
-  // Body length scoring
-  if (body.length >= 100 && body.length <= 500) score += 15;
-  else if (body.length >= 50 && body.length <= 800) score += 10;
-
-  // Personalization scoring
-  score += personalization.personalDetails.length * 5;
-  score += personalization.connectionMentions.length * 10;
-  score += personalization.roleSpecificPoints.length * 3;
-
-  // Structure scoring
-  const paragraphs = body.split("\n\n").length;
-  if (paragraphs >= 2 && paragraphs <= 4) score += 10;
-
-  // Call-to-action scoring
-  if (
-    body.includes("call") ||
-    body.includes("chat") ||
-    body.includes("meeting")
-  )
-    score += 5;
-  if (body.includes("?")) score += 5;
-
-  return Math.min(score, 100); // Cap at 100
+Return the emails in JSON format:
+{
+  "emails": [
+    {
+      "subject": "Subject line",
+      "body": "Email body",
+      "personalizationScore": 0-100,
+      "keyValueProps": ["prop1", "prop2"]
+    }
+  ]
+}`;
 }

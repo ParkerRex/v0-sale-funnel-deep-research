@@ -1,5 +1,5 @@
-import { createClient } from "redis";
 import { generateId } from "ai";
+import { createClient } from "redis";
 import type { ChatMessage } from "@/lib/ai/types";
 
 type ChatData = {
@@ -44,7 +44,7 @@ export async function saveChat({
 }): Promise<void> {
   const client = await getRedisClient();
   const existingStr = await client.get(CHAT_KEY(id));
-  const existing = existingStr ? JSON.parse(existingStr) as ChatData : null;
+  const existing = existingStr ? (JSON.parse(existingStr) as ChatData) : null;
   const base: ChatData = existing ?? {
     id,
     messages: [],
@@ -100,7 +100,7 @@ export async function readAllChats(): Promise<ChatData[]> {
   const results = await Promise.all(
     ids.map(async (id: string) => {
       const dataStr = await client.get(CHAT_KEY(id));
-      return dataStr ? JSON.parse(dataStr) as ChatData : null;
+      return dataStr ? (JSON.parse(dataStr) as ChatData) : null;
     }),
   );
   return results.filter((x: ChatData | null): x is ChatData => x != null);

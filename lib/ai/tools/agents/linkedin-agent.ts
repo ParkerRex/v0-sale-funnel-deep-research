@@ -1,6 +1,3 @@
-// getProfessionalSummary
-// getProfessionalSummary
-
 import { generateObject } from "ai";
 import type { ModelId } from "@/lib/ai/model-id";
 import { getLanguageModel } from "@/lib/ai/providers";
@@ -9,6 +6,7 @@ import type { StreamWriter } from "../../types";
 import type { ProspectResearchConfig } from "../configuration";
 import type { ProfessionalSummary, ProspectInput } from "../state";
 import { ProfessionalSummarySchema } from "../state";
+import { linkedInSearchStep, type LinkedInSearchOptions } from "../steps/linkedin-search";
 
 export class LinkedInAgent {
   private agentId: string;
@@ -120,113 +118,49 @@ If specific information is missing, make educated inferences based on typical re
     skills?: string[];
     education?: string;
   }> {
-    // Implementation depends on configured LinkedIn API
-    switch (this.config.linkedin_api) {
-      case "apify":
-        return this.searchWithApify(fullName, companyName);
-      case "phantombuster":
-        return this.searchWithPhantombuster(fullName, companyName);
-      case "manual":
-        return this.searchManually(fullName, companyName);
-      default:
-        throw new Error(
-          `Unsupported LinkedIn API: ${this.config.linkedin_api}`,
-        );
+    // Use the real LinkedIn search implementation
+    const options: LinkedInSearchOptions = {
+      provider: this.config.linkedin_api as "apify" | "phantombuster" | "manual",
+      searchDepth: "detailed",
+      includeRecentActivity: true,
+      includeSkills: true,
+      includeEducation: true,
+    };
+
+    const response = await linkedInSearchStep({
+      fullName,
+      companyName,
+      options,
+      dataStream: this.dataStream,
+    });
+
+    if (!response.result) {
+      // Return a basic structure if search fails
+      return {
+        name: fullName,
+        company: companyName,
+        title: "Not available",
+        experience: "Unable to retrieve",
+        recentPosts: "No recent activity found",
+        profile_summary: `Unable to retrieve LinkedIn profile for ${fullName}`,
+        skills: [],
+        education: undefined,
+      };
     }
-  }
 
-  private async searchWithApify(
-    fullName: string,
-    companyName: string,
-  ): Promise<{
-    name: string;
-    company: string;
-    title: string;
-    experience: string;
-    recentPosts: string;
-    profile_summary: string;
-    skills?: string[];
-    education?: string;
-  }> {
-    // TODO: Implement Apify LinkedIn scraping
-    // This would use the Apify LinkedIn Profile Scraper
-    console.log(
-      `Searching LinkedIn via Apify for ${fullName} at ${companyName}`,
-    );
-
-    // Mock response for now
+    // Map the result to the expected format
     return {
-      name: fullName,
-      company: companyName,
-      title: "Senior Software Engineer",
-      experience: "3+ years in current role",
-      recentPosts: "Recently shared article about AI in software development",
-      profile_summary:
-        "Experienced software engineer with focus on full-stack development and AI integration",
-      skills: ["JavaScript", "React", "Node.js", "AI/ML"],
-      education: "Computer Science degree",
+      name: response.result.name,
+      company: response.result.company,
+      title: response.result.title,
+      experience: response.result.experience || "Not specified",
+      recentPosts: response.result.recentPosts || "No recent posts",
+      profile_summary: response.result.profileSummary || "No summary available",
+      skills: response.result.skills,
+      education: response.result.education,
     };
   }
 
-  private async searchWithPhantombuster(
-    fullName: string,
-    companyName: string,
-  ): Promise<{
-    name: string;
-    company: string;
-    title: string;
-    experience: string;
-    recentPosts: string;
-    profile_summary: string;
-    skills?: string[];
-    education?: string;
-  }> {
-    // TODO: Implement Phantombuster LinkedIn scraping
-    console.log(
-      `Searching LinkedIn via Phantombuster for ${fullName} at ${companyName}`,
-    );
-
-    // Mock response for now
-    return {
-      name: fullName,
-      company: companyName,
-      title: "Product Manager",
-      experience: "2+ years in current role",
-      recentPosts: "Recently posted about product strategy and user experience",
-      profile_summary:
-        "Product manager focused on user-centric design and growth strategies",
-      skills: ["Product Management", "Analytics", "User Research"],
-      education: "MBA",
-    };
-  }
-
-  private async searchManually(
-    fullName: string,
-    companyName: string,
-  ): Promise<{
-    name: string;
-    company: string;
-    title: string;
-    experience: string;
-    recentPosts: string;
-    profile_summary: string;
-    skills?: string[];
-    education?: string;
-  }> {
-    // Manual search would involve web scraping or API calls
-    console.log(`Manual LinkedIn search for ${fullName} at ${companyName}`);
-
-    // Mock response for now - in reality this would scrape LinkedIn
-    return {
-      name: fullName,
-      company: companyName,
-      title: "Marketing Director",
-      experience: "1+ years in current role",
-      recentPosts: "Recently shared insights about digital marketing trends",
-      profile_summary:
-        "Marketing professional with expertise in digital campaigns and brand strategy",
-      skills: ["Digital Marketing", "Brand Strategy", "Analytics"],
-      education: "Marketing degree",
-    };
-  }
+  // The individual search methods are no longer needed
+  // as we're using the real implementation from linkedin-search.ts
 }

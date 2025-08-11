@@ -1,5 +1,5 @@
-import { getCompanyStack } from "@/app/actions/prospect/get-stack";
 import type { NextRequest } from "next/server";
+import { getCompanyStack } from "@/app/actions/prospect/get-stack";
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);

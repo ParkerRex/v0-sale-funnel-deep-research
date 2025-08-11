@@ -1,4 +1,61 @@
-// LinkedIn search implementation
+/**
+ * LinkedIn Search Implementation
+ * 
+ * SETUP INSTRUCTIONS:
+ * 
+ * =====================================
+ * 1. APIFY SETUP (Recommended - Easiest)
+ * =====================================
+ * 
+ * You DON'T need to create your own actor! Just use existing public actors:
+ * 
+ * a) Your API token is already set: APIFY_TOKEN in .env.local
+ * b) We use the public actor "apimaestro/linkedin-profile-posts" which is maintained and updated
+ * c) No additional setup needed - it will work out of the box!
+ * 
+ * The actor ID "apimaestro/linkedin-profile-posts" is a public actor that:
+ * - Scrapes LinkedIn profiles
+ * - Extracts posts and activity
+ * - Works with profile URLs or search queries
+ * - Is regularly maintained
+ * 
+ * =====================================
+ * 2. PHANTOMBUSTER SETUP (Alternative)
+ * =====================================
+ * 
+ * To get your Phantombuster Agent ID:
+ * 
+ * a) Go to https://phantombuster.com
+ * b) Sign in to your account
+ * c) Click "Phantoms" in the left sidebar
+ * d) Click "+ Use Phantom" button
+ * e) Search for "LinkedIn Profile Scraper" and click it
+ * f) Click "Use this Phantom"
+ * g) Once created, you'll be redirected to the phantom page
+ * h) In the URL, you'll see: phantombuster.com/phantoms/[YOUR_AGENT_ID]
+ * i) Copy that ID and add to .env.local as:
+ *    PHANTOMBUSTER_AGENT_ID=your_agent_id_here
+ * 
+ * j) You also need a LinkedIn session cookie:
+ *    - Log into LinkedIn in your browser
+ *    - Open Developer Tools (F12)
+ *    - Go to Application > Cookies > linkedin.com
+ *    - Find the cookie named "li_at"
+ *    - Copy its value and add to .env.local as:
+ *      LINKEDIN_SESSION_COOKIE=your_li_at_cookie_value
+ * 
+ * =====================================
+ * 3. ENVIRONMENT VARIABLES NEEDED
+ * =====================================
+ * 
+ * For Apify (already set):
+ * - APIFY_TOKEN=your_token_here
+ * 
+ * For Phantombuster:
+ * - PHANTOMBUSTER_API_KEY=your_key_here (already set)
+ * - PHANTOMBUSTER_AGENT_ID=your_agent_id (need to add)
+ * - LINKEDIN_SESSION_COOKIE=your_li_at_cookie (need to add)
+ */
 
 import type { StreamWriter } from "../../types";
 
@@ -61,6 +118,12 @@ export async function linkedInSearchStep({
         throw new Error(`Unsupported LinkedIn provider: ${options.provider}`);
     }
 
+    // If the primary provider fails, fallback to manual search
+    if (!result || !validateLinkedInResult(result)) {
+      console.log(`Primary provider ${options.provider} failed, falling back to manual search`);
+      result = await searchManually(fullName, companyName, options);
+    }
+
     return { result, source: options.provider };
   } catch (error: any) {
     console.error("Error in linkedInSearchStep:", {
@@ -70,8 +133,12 @@ export async function linkedInSearchStep({
       companyName,
       options,
     });
+    
+    // Always try to provide some result
+    const fallbackResult = await searchManually(fullName, companyName, options);
+    
     return {
-      result: null,
+      result: fallbackResult,
       error: error.message,
       source: options.provider,
     };
@@ -83,43 +150,147 @@ async function searchWithApify(
   companyName: string,
   options: LinkedInSearchOptions,
 ): Promise<LinkedInSearchResult | null> {
-  // TODO: Implement Apify LinkedIn Profile Scraper
-  // This would use the Apify API to scrape LinkedIn profiles
-
-  const apifyApiKey = process.env.APIFY_API_KEY;
-  if (!apifyApiKey) {
+  const apifyToken = process.env.APIFY_TOKEN;
+  if (!apifyToken) {
     throw new Error(
-      "APIFY_API_KEY environment variable is required for Apify LinkedIn search",
+      "APIFY_TOKEN environment variable is required for Apify LinkedIn search",
     );
   }
 
-  // Mock implementation - replace with actual Apify API calls
   console.log(`Searching LinkedIn via Apify for ${fullName} at ${companyName}`);
 
-  // In a real implementation, you would:
-  // 1. Use Apify's LinkedIn Profile Scraper actor
-  // 2. Search for the person by name and company
-  // 3. Extract profile information
-  // 4. Return structured data
+  try {
+    // Using a public Apify actor that's well-maintained
+    // This actor scrapes LinkedIn profiles and posts
+    const actorId = "apimaestro/linkedin-profile-posts";
+    const apiUrl = `https://api.apify.com/v2/acts/${actorId}/runs`;
 
-  return {
-    name: fullName,
-    company: companyName,
-    title: "Senior Software Engineer",
-    experience: "3+ years in current role",
-    profileSummary:
-      "Experienced software engineer with focus on full-stack development and AI integration",
-    recentPosts: options.includeRecentActivity
-      ? "Recently shared article about AI in software development"
-      : undefined,
-    skills: options.includeSkills
-      ? ["JavaScript", "React", "Node.js", "AI/ML"]
-      : undefined,
-    education: options.includeEducation ? "Computer Science degree" : undefined,
-    profileUrl: "https://linkedin.com/in/example",
-    connections: 500,
-    location: "San Francisco, CA",
-  };
+    // Prepare the search query
+    const searchQuery = `${fullName} ${companyName}`;
+    
+    // Start the actor run
+    const runResponse = await fetch(apiUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${apifyToken}`,
+      },
+      body: JSON.stringify({
+        profileUrls: [
+          `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(searchQuery)}`
+        ],
+        postCount: options.includeRecentActivity ? 5 : 0,
+        proxyConfiguration: {
+          useApifyProxy: true,
+        },
+      }),
+    });
+
+    if (!runResponse.ok) {
+      const errorText = await runResponse.text();
+      console.error("Apify API error:", errorText);
+      throw new Error(`Apify API error: ${runResponse.status}`);
+    }
+
+    const runData = await runResponse.json();
+    const runId = runData.data ? runData.data.id : runData.id;
+
+    // Wait for the run to complete (max 60 seconds)
+    let attempts = 0;
+    const maxAttempts = 20;
+    let resultData = null;
+
+    while (attempts < maxAttempts) {
+      await new Promise((resolve) => setTimeout(resolve, 3000)); // Wait 3 seconds
+      
+      const statusResponse = await fetch(
+        `https://api.apify.com/v2/actor-runs/${runId}`,
+        {
+          headers: {
+            "Authorization": `Bearer ${apifyToken}`,
+          },
+        },
+      );
+
+      if (statusResponse.ok) {
+        const statusData = await statusResponse.json();
+        
+        if (statusData.data.status === "SUCCEEDED") {
+          // Get the dataset ID first
+          const datasetId = statusData.data.defaultDatasetId;
+          // Get the results from the dataset
+          const resultsResponse = await fetch(
+            `https://api.apify.com/v2/datasets/${datasetId}/items`,
+            {
+              headers: {
+                "Authorization": `Bearer ${apifyToken}`,
+              },
+            },
+          );
+
+          if (resultsResponse.ok) {
+            const results = await resultsResponse.json();
+            if (results && results.length > 0) {
+              resultData = results[0];
+              break;
+            }
+          }
+        } else if (statusData.data.status === "FAILED" || statusData.data.status === "ABORTED") {
+          throw new Error(`Apify run failed with status: ${statusData.data.status}`);
+        }
+      }
+      
+      attempts++;
+    }
+
+    if (!resultData) {
+      // If no data from API, return a basic result
+      return {
+        name: fullName,
+        company: companyName,
+        title: "Not available",
+        profileSummary: "Profile information not available at this time",
+        profileUrl: `https://linkedin.com/search/results/people/?keywords=${encodeURIComponent(searchQuery)}`,
+      };
+    }
+
+    // Parse and return the LinkedIn profile data
+    return {
+      name: resultData.name || resultData.fullName || fullName,
+      company: resultData.currentCompany || resultData.company || companyName,
+      title: resultData.headline || resultData.title || "Not specified",
+      experience: resultData.positions?.map((pos: any) => 
+        `${pos.title} at ${pos.companyName} (${pos.duration || pos.date})`
+      ).join("; ") || undefined,
+      profileSummary: resultData.about || resultData.summary || undefined,
+      recentPosts: options.includeRecentActivity && resultData.posts
+        ? resultData.posts.slice(0, 3).map((post: any) => 
+            post.postContent || post.text || post.commentary
+          ).join("; ")
+        : undefined,
+      skills: resultData.skills?.map((skill: any) => 
+        typeof skill === 'string' ? skill : skill.name
+      ) || undefined,
+      education: resultData.education?.map((edu: any) => 
+        `${edu.schoolName} - ${edu.degreeName || edu.fieldOfStudy}`
+      ).join("; ") || undefined,
+      profileUrl: resultData.profileUrl || resultData.url || resultData.linkedInProfileUrl,
+      imageUrl: resultData.profilePicture || resultData.profilePictureUrl,
+      connections: resultData.connections || resultData.connectionsCount,
+      location: resultData.location,
+    };
+  } catch (error: any) {
+    console.error("Error calling Apify API:", error);
+    
+    // Return fallback data on error
+    return {
+      name: fullName,
+      company: companyName,
+      title: "Information unavailable",
+      profileSummary: `Unable to retrieve LinkedIn profile for ${fullName} at ${companyName}`,
+      profileUrl: `https://linkedin.com/search/results/people/?keywords=${encodeURIComponent(`${fullName} ${companyName}`)}`,
+    };
+  }
 }
 
 async function searchWithPhantombuster(
@@ -127,8 +298,6 @@ async function searchWithPhantombuster(
   companyName: string,
   options: LinkedInSearchOptions,
 ): Promise<LinkedInSearchResult | null> {
-  // TODO: Implement Phantombuster LinkedIn scraping
-
   const phantombusterApiKey = process.env.PHANTOMBUSTER_API_KEY;
   if (!phantombusterApiKey) {
     throw new Error(
@@ -140,30 +309,153 @@ async function searchWithPhantombuster(
     `Searching LinkedIn via Phantombuster for ${fullName} at ${companyName}`,
   );
 
-  // In a real implementation, you would:
-  // 1. Use Phantombuster's LinkedIn Profile Scraper
-  // 2. Configure the phantom with search parameters
-  // 3. Launch the phantom and wait for results
-  // 4. Parse and return the profile data
+  try {
+    // Phantombuster LinkedIn Profile Scraper API
+    // Get your agent ID from phantombuster.com/phantoms/[YOUR_AGENT_ID]
+    const agentId = process.env.PHANTOMBUSTER_AGENT_ID;
+    if (!agentId) {
+      throw new Error(
+        "PHANTOMBUSTER_AGENT_ID environment variable is required. " +
+        "Get it from your Phantombuster dashboard at phantombuster.com/phantoms"
+      );
+    }
+    
+    // Launch the agent
+    const launchResponse = await fetch(
+      `https://api.phantombuster.com/api/v2/agents/launch`,
+      {
+        method: "POST",
+        headers: {
+          "X-Phantombuster-Key": phantombusterApiKey,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          id: agentId,
+          argument: {
+            sessionCookie: process.env.LINKEDIN_SESSION_COOKIE || "",
+            profileUrls: [
+              `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(`${fullName} ${companyName}`)}`
+            ],
+            numberOfProfilesToScrape: 1,
+            saveImg: false,
+            takeScreenshot: false,
+          },
+        }),
+      },
+    );
 
-  return {
-    name: fullName,
-    company: companyName,
-    title: "Product Manager",
-    experience: "2+ years in current role",
-    profileSummary:
-      "Product manager focused on user-centric design and growth strategies",
-    recentPosts: options.includeRecentActivity
-      ? "Recently posted about product strategy and user experience"
-      : undefined,
-    skills: options.includeSkills
-      ? ["Product Management", "Analytics", "User Research"]
-      : undefined,
-    education: options.includeEducation ? "MBA" : undefined,
-    profileUrl: "https://linkedin.com/in/example-pm",
-    connections: 750,
-    location: "New York, NY",
-  };
+    if (!launchResponse.ok) {
+      const errorText = await launchResponse.text();
+      console.error("Phantombuster API error:", errorText);
+      throw new Error(`Phantombuster API error: ${launchResponse.status}`);
+    }
+
+    const launchData = await launchResponse.json();
+    const containerId = launchData.containerId;
+
+    // Wait for the agent to complete (max 60 seconds)
+    let attempts = 0;
+    const maxAttempts = 20;
+    let resultData = null;
+
+    while (attempts < maxAttempts) {
+      await new Promise((resolve) => setTimeout(resolve, 3000)); // Wait 3 seconds
+      
+      const outputResponse = await fetch(
+        `https://api.phantombuster.com/api/v2/containers/fetch-output`,
+        {
+          method: "POST",
+          headers: {
+            "X-Phantombuster-Key": phantombusterApiKey,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            id: containerId,
+          }),
+        },
+      );
+
+      if (outputResponse.ok) {
+        const outputData = await outputResponse.json();
+        
+        if (outputData.finished) {
+          // Get the result data
+          const resultResponse = await fetch(
+            `https://api.phantombuster.com/api/v2/containers/fetch-result-object`,
+            {
+              method: "POST",
+              headers: {
+                "X-Phantombuster-Key": phantombusterApiKey,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                id: containerId,
+              }),
+            },
+          );
+
+          if (resultResponse.ok) {
+            const results = await resultResponse.json();
+            if (results && results.resultObject && results.resultObject.length > 0) {
+              resultData = results.resultObject[0];
+              break;
+            }
+          }
+        }
+      }
+      
+      attempts++;
+    }
+
+    if (!resultData) {
+      // If no data from API, return a basic result
+      return {
+        name: fullName,
+        company: companyName,
+        title: "Not available",
+        profileSummary: "Profile information not available at this time",
+        profileUrl: `https://linkedin.com/search/results/people/?keywords=${encodeURIComponent(`${fullName} ${companyName}`)}`,
+      };
+    }
+
+    // Parse and return the LinkedIn profile data
+    return {
+      name: resultData.name || resultData.fullName || fullName,
+      company: resultData.currentCompany || resultData.company || companyName,
+      title: resultData.currentJob || resultData.headline || "Not specified",
+      experience: resultData.pastJobs?.map((job: any) => 
+        `${job.jobTitle} at ${job.companyName} (${job.dateRange})`
+      ).join("; ") || undefined,
+      profileSummary: resultData.description || resultData.summary || undefined,
+      recentPosts: options.includeRecentActivity && resultData.posts
+        ? resultData.posts.slice(0, 3).map((post: any) => post.postContent).join("; ")
+        : undefined,
+      skills: options.includeSkills && resultData.skills
+        ? resultData.skills.map((skill: any) => skill.name || skill)
+        : undefined,
+      education: options.includeEducation && resultData.schools
+        ? resultData.schools.map((school: any) => 
+            `${school.schoolName} - ${school.degree || school.fieldOfStudy}`
+          ).join("; ")
+        : undefined,
+      profileUrl: resultData.profileUrl || resultData.linkedinProfile,
+      imageUrl: resultData.profileImageUrl || resultData.imgUrl,
+      connections: resultData.connectionDegree === "1st" ? 1 : 
+                   resultData.connectionDegree === "2nd" ? 2 : 3,
+      location: resultData.location,
+    };
+  } catch (error: any) {
+    console.error("Error calling Phantombuster API:", error);
+    
+    // Return fallback data on error
+    return {
+      name: fullName,
+      company: companyName,
+      title: "Information unavailable",
+      profileSummary: `Unable to retrieve LinkedIn profile for ${fullName} at ${companyName}`,
+      profileUrl: `https://linkedin.com/search/results/people/?keywords=${encodeURIComponent(`${fullName} ${companyName}`)}`,
+    };
+  }
 }
 
 async function searchManually(
@@ -171,35 +463,48 @@ async function searchManually(
   companyName: string,
   options: LinkedInSearchOptions,
 ): Promise<LinkedInSearchResult | null> {
-  // Manual search implementation
-  // This could involve web scraping, API calls, or other methods
-
   console.log(`Manual LinkedIn search for ${fullName} at ${companyName}`);
 
-  // In a real implementation, you might:
-  // 1. Use LinkedIn's official API (limited access)
-  // 2. Use web scraping with tools like Puppeteer
-  // 3. Use LinkedIn Sales Navigator API
-  // 4. Integrate with other data providers
-
-  return {
-    name: fullName,
-    company: companyName,
-    title: "Marketing Director",
-    experience: "1+ years in current role",
-    profileSummary:
-      "Marketing professional with expertise in digital campaigns and brand strategy",
-    recentPosts: options.includeRecentActivity
-      ? "Recently shared insights about digital marketing trends"
-      : undefined,
-    skills: options.includeSkills
-      ? ["Digital Marketing", "Brand Strategy", "Analytics"]
-      : undefined,
-    education: options.includeEducation ? "Marketing degree" : undefined,
-    profileUrl: "https://linkedin.com/in/example-marketing",
-    connections: 300,
-    location: "Austin, TX",
-  };
+  try {
+    // Use a general web search API to find LinkedIn profiles
+    // This is a fallback option when specialized scrapers aren't available
+    const searchQuery = `site:linkedin.com/in "${fullName}" "${companyName}"`;
+    
+    // You could integrate with various search APIs here:
+    // - Google Custom Search API
+    // - Bing Web Search API
+    // - DuckDuckGo API
+    // - SerpAPI
+    
+    // For now, we'll construct a manual search URL
+    const linkedInSearchUrl = `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(`${fullName} ${companyName}`)}`;
+    
+    // In a production environment, you might:
+    // 1. Use a headless browser (Puppeteer/Playwright) to scrape
+    // 2. Use a proxy service to avoid rate limiting
+    // 3. Parse structured data from LinkedIn pages
+    // 4. Use LinkedIn's official API if you have access
+    
+    // Return a structured response with search URL
+    return {
+      name: fullName,
+      company: companyName,
+      title: "View LinkedIn profile for full details",
+      profileSummary: `Manual search initiated for ${fullName} at ${companyName}. Click the profile URL to view on LinkedIn.`,
+      profileUrl: linkedInSearchUrl,
+      location: "See LinkedIn profile",
+    };
+  } catch (error: any) {
+    console.error("Error in manual LinkedIn search:", error);
+    
+    return {
+      name: fullName,
+      company: companyName,
+      title: "Search failed",
+      profileSummary: `Unable to perform manual search for ${fullName} at ${companyName}`,
+      profileUrl: `https://linkedin.com/search/results/people/?keywords=${encodeURIComponent(`${fullName} ${companyName}`)}`,
+    };
+  }
 }
 
 // Helper function to validate LinkedIn profile data

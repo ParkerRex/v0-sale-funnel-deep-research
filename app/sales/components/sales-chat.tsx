@@ -57,13 +57,56 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
   const { selectedProspect, addInteraction } = useProspect();
   const [messages, setMessages] = React.useState<ChatMessage[]>([]);
   const [input, setInput] = React.useState("");
-  // TODO: Wire to real chat id once Neon-backed chat store is in place
-  const chatId = React.useMemo(
-    () => chatIdProp ?? crypto.randomUUID(),
-    [chatIdProp],
-  );
+  const [chatId, setChatId] = React.useState<string | null>(chatIdProp ?? null);
+  const [isLoadingChat, setIsLoadingChat] = React.useState(false);
   const { dataStream, setDataStream } = useDataStream();
   const [assistantStream, setAssistantStream] = React.useState("");
+
+  // Initialize or load chat from Redis
+  React.useEffect(() => {
+    async function initChat() {
+      if (chatIdProp) {
+        // Load existing chat
+        setIsLoadingChat(true);
+        try {
+          const response = await fetch(`/api/chat/${chatIdProp}`);
+          if (response.ok) {
+            const data = await response.json();
+            // Convert ChatMessage format from Redis to local format
+            const convertedMessages: ChatMessage[] = data.messages.map((msg: any) => ({
+              id: msg.id,
+              role: msg.role,
+              content: msg.parts?.find((p: any) => p.type === 'text')?.text || '',
+              at: msg.metadata?.createdAt || new Date().toISOString(),
+            }));
+            setMessages(convertedMessages);
+          }
+        } catch (error) {
+          console.error('Failed to load chat:', error);
+        } finally {
+          setIsLoadingChat(false);
+        }
+        setChatId(chatIdProp);
+      } else {
+        // Create new chat
+        try {
+          const response = await fetch('/api/chat/create', {
+            method: 'POST',
+          });
+          if (response.ok) {
+            const { id } = await response.json();
+            setChatId(id);
+          }
+        } catch (error) {
+          console.error('Failed to create chat:', error);
+          // Fallback to local ID
+          setChatId(crypto.randomUUID());
+        }
+      }
+    }
+    
+    void initChat();
+  }, [chatIdProp]);
 
   type StreamPart = DataUIPart<CustomUIDataTypes>;
   type ResearchUpdatePart = Extract<
@@ -117,7 +160,7 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
   }
 
   async function onSend() {
-    if (!input.trim()) return;
+    if (!input.trim() || !chatId) return;
     const uMsg: ChatMessage = {
       id: crypto.randomUUID(),
       role: "user",
@@ -329,7 +372,7 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
         </PromptInput>
       </SidebarFooter>
       {/* Consume data stream for artifact updates */}
-      <DataStreamHandler id={chatId} />
+      {chatId && <DataStreamHandler id={chatId} />}
     </Sidebar>
   );
 }

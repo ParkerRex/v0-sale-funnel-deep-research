@@ -1,7 +1,7 @@
 import { Artifact } from "@/components/create-artifact";
 import { Markdown } from "@/components/markdown";
 
-export const textArtifact = new Artifact<"text", {}>({
+export const textArtifact = new Artifact<"text">({
   kind: "text",
   description: "Useful for text content, like drafting essays and emails.",
   onStreamPart: ({ streamPart, setArtifact }) => {
