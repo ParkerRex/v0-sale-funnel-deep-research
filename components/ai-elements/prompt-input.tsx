@@ -246,7 +246,6 @@ export const PromptInputSubmit = ({
       )}
       size={size}
       type="submit"
-      variant="unstyled"
       disabled={isDisabled}
       {...props}
     >

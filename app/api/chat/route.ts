@@ -151,7 +151,7 @@ export async function POST(req: Request) {
             contextForLLM: modelMessages,
           }),
           onChunk: (chunk) => {
-            console.log('[Chat API] Chunk received:', chunk.type);
+            console.log('[Chat API] Chunk received:', chunk.chunk.type);
           },
           stopWhen: [
           stepCountIs(5),
@@ -182,7 +182,7 @@ export async function POST(req: Request) {
         });
         
         console.log('[Chat API] Merging UI stream');
-        return dataStream.merge(uiStream);
+        return dataStream.merge(uiStream as any);
       } catch (error) {
         console.error('[Chat API] Stream error:', error);
         throw error;

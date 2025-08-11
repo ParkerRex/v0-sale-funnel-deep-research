@@ -142,7 +142,7 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
           if (response.ok) {
             const { id } = await response.json();
             setChatId(id);
-            console.log('[Sales Chat] Created new chat session for prospect:', selectedProspect.name);
+            console.log('[Sales Chat] Created new chat session for prospect:', selectedProspect?.name);
           }
         } catch (error) {
           console.error('Failed to create new chat for prospect change:', error);
@@ -282,7 +282,15 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
                       setAssistantStream((prev) => prev + t);
                     }
                   }
-                  setDataStream((prev: StreamPart[]) => [...prev, parsed]);
+                  // Only add to dataStream if it doesn't already exist (for research updates)
+                  setDataStream((prev: StreamPart[]) => {
+                    // For research updates, check if this ID already exists
+                    if (parsed.type === "data-researchUpdate" && parsed.id) {
+                      const exists = prev.some(p => p.id === parsed.id);
+                      if (exists) return prev;
+                    }
+                    return [...prev, parsed];
+                  });
                 } else if (
                   typeof parsed === "object" &&
                   parsed !== null &&
@@ -396,9 +404,9 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
                     No updates yet
                   </span>
                 ) : (
-                  researchUpdates.map((u) => (
+                  researchUpdates.map((u, idx) => (
                     <Badge
-                      key={u.id}
+                      key={`${u.id}-${idx}`}
                       variant={u.type === "completed" ? "default" : "secondary"}
                       className="inline-flex items-center gap-1 text-xs"
                     >
