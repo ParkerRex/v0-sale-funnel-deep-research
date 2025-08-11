@@ -199,9 +199,15 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
       metadata: {
         createdAt: new Date(),
         parentMessageId: null,
-        selectedModel: "gpt-5-mini",
+        selectedModel: "gpt-4o-mini",
       },
     };
+
+    console.log('[Sales Chat] Sending message:', {
+      chatId,
+      messageText: contextualPrompt.substring(0, 100),
+      hasProspect: !!selectedProspect
+    });
 
     try {
       const response = await fetch("/api/chat", {
@@ -214,6 +220,8 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
           messageId: undefined,
         }),
       });
+
+      console.log('[Sales Chat] Response status:', response.status);
 
       if (!response.body) return;
 
@@ -234,6 +242,8 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
               const json = line.slice(6);
               try {
                 const parsed = JSON.parse(json);
+                console.log('[Sales Chat] Parsed event:', parsed.type || 'unknown type', parsed);
+                
                 if (isStreamPart(parsed)) {
                   if (parsed.type === "data-textDelta") {
                     const t = parsed.data as string;
@@ -248,14 +258,15 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
                   parsed !== null &&
                   (parsed as { type?: unknown }).type === "text-delta"
                 ) {
-                  const t = (parsed as { text?: unknown }).text;
+                  // The text-delta event has a 'delta' property, not 'text'
+                  const t = (parsed as { delta?: unknown }).delta;
                   if (typeof t === "string" && t.length) {
                     streamBuffer += t;
                     setAssistantStream((prev) => prev + t);
                   }
                 }
-              } catch {
-                // ignore malformed chunks
+              } catch (e) {
+                console.error('[Sales Chat] Failed to parse chunk:', json, e);
               }
             }
           }

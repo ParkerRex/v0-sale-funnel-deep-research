@@ -1,4 +1,5 @@
 import { openai } from "@ai-sdk/openai";
+import { anthropic } from "@ai-sdk/anthropic";
 import {
   convertToModelMessages,
   createUIMessageStream,
@@ -17,6 +18,15 @@ import { readChat, saveChat } from "@/util/chat-store";
 export const runtime = "nodejs";
 
 export async function POST(req: Request) {
+  const body = await req.json();
+  console.log('[Chat API] Received request:', {
+    id: body.id,
+    trigger: body.trigger,
+    hasMessage: !!body.message,
+    messageRole: body.message?.role,
+    messageContent: body.message?.parts?.[0]?.text?.substring(0, 100) + '...'
+  });
+
   const {
     message: prevMessages,
     id,
@@ -27,7 +37,7 @@ export async function POST(req: Request) {
     id: string;
     trigger: "submit-message" | "regenerate-message";
     messageId: string | undefined;
-  } = await req.json();
+  } = body;
 
   const chat = await readChat(id);
   let currentMessages: any[] = chat?.messages || [];
@@ -77,40 +87,73 @@ export async function POST(req: Request) {
 
   // Ensure messages are properly formatted for conversion
   const validMessages = currentMessages.filter(
-    (msg) => msg && msg.role && msg.content,
+    (msg) => msg && msg.role,
   );
   let modelMessages: any[] = [];
   try {
     if (validMessages.length > 0) {
-      // Try to convert with proper structure
-      const messagesWithParts = validMessages.map((msg) => ({
-        ...msg,
-        parts:
-          msg.parts ||
-          (msg.content ? [{ type: "text", text: msg.content }] : []),
-      }));
+      // Ensure all messages have the correct structure with parts
+      const messagesWithParts = validMessages.map((msg) => {
+        // If the message already has parts, use them
+        if (msg.parts && Array.isArray(msg.parts)) {
+          return msg;
+        }
+        // Otherwise, create parts from content
+        const textContent = msg.content || 
+          (msg.parts && msg.parts[0]?.text) || 
+          '';
+        return {
+          ...msg,
+          parts: [{ type: "text", text: textContent }],
+        };
+      });
       modelMessages = convertToModelMessages(messagesWithParts);
     }
   } catch (error) {
+    console.error('Error converting messages:', error);
     // Fallback to simple format
     modelMessages = validMessages.map((msg) => ({
       role: msg.role,
-      content: msg.content,
+      content: typeof msg.content === 'string' ? msg.content : 
+        (msg.parts && msg.parts[0]?.text) || '',
     }));
   }
 
+  console.log('[Chat API] Model messages:', {
+    count: modelMessages.length,
+    messages: modelMessages.map(m => ({ 
+      role: m.role, 
+      contentPreview: typeof m.content === 'string' 
+        ? m.content.substring(0, 50) 
+        : JSON.stringify(m.content).substring(0, 50)
+    }))
+  });
+
+  const tools = getTools({
+    dataStream: null as any, // for logging
+    messageId,
+    contextForLLM: modelMessages,
+  });
+  console.log('[Chat API] Available tools:', Object.keys(tools));
+
   const stream = createUIMessageStream<ChatMessage>({
-    execute: ({ writer: dataStream }) => {
-      const result = streamText({
-        model: openai("gpt-5-mini"),
-        system: systemPrompt(),
-        messages: modelMessages,
-        tools: getTools({
-          dataStream,
-          messageId,
-          contextForLLM: modelMessages,
-        }),
-        stopWhen: [
+    execute: async ({ writer: dataStream }) => {
+      console.log('[Chat API] Starting stream execution');
+      
+      try {
+        const result = await streamText({
+          model: openai("gpt-4o-mini"),
+          system: systemPrompt(),
+          messages: modelMessages,
+          tools: getTools({
+            dataStream,
+            messageId,
+            contextForLLM: modelMessages,
+          }),
+          onChunk: (chunk) => {
+            console.log('[Chat API] Chunk received:', chunk.type);
+          },
+          stopWhen: [
           stepCountIs(5),
           ({ steps }) => {
             return steps.some((step) => {
@@ -131,15 +174,19 @@ export async function POST(req: Request) {
             });
           },
         ],
-      });
+        });
 
-      result.consumeStream();
-
-      dataStream.merge(
-        result.toUIMessageStream({
+        // Don't consume the stream, merge it with the dataStream
+        const uiStream = result.toUIMessageStream({
           sendReasoning: true,
-        }),
-      );
+        });
+        
+        console.log('[Chat API] Merging UI stream');
+        return dataStream.merge(uiStream);
+      } catch (error) {
+        console.error('[Chat API] Stream error:', error);
+        throw error;
+      }
     },
     onFinish: ({ messages }) => {
       // Filter out empty messages before saving

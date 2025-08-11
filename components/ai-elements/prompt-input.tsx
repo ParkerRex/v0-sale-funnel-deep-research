@@ -221,8 +221,8 @@ export const PromptInputSubmit = ({
       className={cn(
         "transition-all",
         isDisabled 
-          ? "opacity-50" 
-          : "opacity-100 dark:invert"
+          ? "brightness-0 opacity-30" 
+          : "brightness-0 invert dark:brightness-100 dark:invert-0"
       )}
     />
   );
@@ -237,10 +237,16 @@ export const PromptInputSubmit = ({
 
   return (
     <Button
-      className={cn("h-8 w-8 rounded-full p-0", className)}
+      className={cn(
+        "h-8 w-8 rounded-full p-0 transition-colors",
+        isDisabled 
+          ? "bg-muted hover:bg-muted cursor-not-allowed" 
+          : "bg-foreground hover:bg-foreground dark:bg-background dark:hover:bg-background",
+        className
+      )}
       size={size}
       type="submit"
-      variant={variant}
+      variant="unstyled"
       disabled={isDisabled}
       {...props}
     >
