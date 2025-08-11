@@ -4,10 +4,10 @@ import { Artifact } from "@/components/artifact";
 import { DataStreamHandler } from "@/components/data-stream-handler";
 import { SidebarInset } from "@/components/ui/sidebar";
 
-export default function ResearchSessionPage(props: {
-  params: { researchId?: string };
-}) {
-  const researchId = props.params?.researchId;
+type PageProps = { params: Promise<{ researchId: string }> };
+
+export default async function ResearchSessionPage({ params }: PageProps) {
+  const { researchId } = await params;
   if (!researchId) return notFound();
 
   return (

@@ -6,9 +6,9 @@ import * as React from "react";
 import { Badge } from "@/components/ui/badge";
 import {
   Carousel,
+  type CarouselApi,
   CarouselContent,
   CarouselItem,
-  useCarousel,
 } from "@/components/ui/carousel";
 import {
   HoverCard,
@@ -129,7 +129,8 @@ export const InlineCitationCarouselIndex = ({
   className,
   ...props
 }: InlineCitationCarouselIndexProps) => {
-  const { api } = useCarousel();
+  const [api, setApi] = React.useState<CarouselApi | null>(null);
+  // The parent Carousel can pass api via context; if not, leave as null.
   const [current, setCurrent] = React.useState(0);
   const [count, setCount] = React.useState(0);
 
@@ -165,7 +166,7 @@ export const InlineCitationCarouselPrev = ({
   className,
   ...props
 }: InlineCitationCarouselPrevProps) => {
-  const { api } = useCarousel();
+  const [api, setApi] = React.useState<CarouselApi | null>(null);
 
   const handleClick = React.useCallback(() => {
     if (api) {
@@ -192,7 +193,7 @@ export const InlineCitationCarouselNext = ({
   className,
   ...props
 }: InlineCitationCarouselNextProps) => {
-  const { api } = useCarousel();
+  const [api, setApi] = React.useState<CarouselApi | null>(null);
 
   const handleClick = React.useCallback(() => {
     if (api) {

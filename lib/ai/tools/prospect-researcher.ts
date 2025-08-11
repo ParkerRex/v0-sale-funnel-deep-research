@@ -17,6 +17,15 @@ import {
   type TalkingPoints,
   TalkingPointsSchema,
 } from "./state";
+import {
+  type LinkedInSearchResult,
+  linkedInSearchStep,
+} from "./steps/linkedin-search";
+import {
+  formatConnectionDetails,
+  type NetworkSearchResult,
+  networkSearchStep,
+} from "./steps/network-search";
 
 // Agent base class
 abstract class Agent {
@@ -49,12 +58,20 @@ class LinkedInAgent extends Agent {
       },
     });
 
-    // Step 1: Search LinkedIn (mock implementation for now)
-    // todo: call apify & phantombuster
-    const linkedinData = await this.searchLinkedIn(
-      prospect.fullName,
-      prospect.companyName,
-    );
+    // Step 1: Search LinkedIn via configured provider
+    const liResponse = await linkedInSearchStep({
+      fullName: prospect.fullName,
+      companyName: prospect.companyName,
+      options: {
+        provider: this.config.linkedin_api,
+        searchDepth: this.config.linkedin_search_depth,
+        includeRecentActivity: true,
+        includeSkills: true,
+        includeEducation: true,
+      },
+      dataStream: this.dataStream,
+    });
+    const linkedinData: LinkedInSearchResult | null = liResponse.result;
 
     // Step 2: Use LLM to extract structured data
     const result = await generateObject({
@@ -104,28 +121,7 @@ Focus on:
     return result.object;
   }
 
-  private async searchLinkedIn(
-    fullName: string,
-    companyName: string,
-  ): Promise<{
-    name: string;
-    company: string;
-    title: string;
-    experience: string;
-    recentPosts: string;
-    profile_summary: string;
-  }> {
-    // todo: use apify, phantombuster, or manual scraping
-    return {
-      name: fullName,
-      company: companyName,
-      title: "Senior Software Engineer",
-      experience: "3+ years in current role",
-      recentPosts: "Recently shared article about AI in software development",
-      profile_summary:
-        "Experienced software engineer with focus on full-stack development and AI integration",
-    };
-  }
+  // LinkedIn search moved to step implementation
 }
 
 // Connections Agent
@@ -146,8 +142,20 @@ class ConnectionsAgent extends Agent {
       },
     });
 
-    // todo: replace with CRM integration
-    const networkData = await this.searchInternalNetwork(prospect);
+    // Search internal network via configured CRM provider
+    const netResponse = await networkSearchStep({
+      prospectName: prospect.fullName,
+      companyName: prospect.companyName,
+      prospectEmail: prospect.workEmail,
+      options: {
+        crmProvider: this.config.crm_integration,
+        searchDepth: "detailed",
+        includeSecondDegree: true,
+        includeCompanyConnections: true,
+      },
+      dataStream: this.dataStream,
+    });
+    const networkData: NetworkSearchResult = netResponse.result;
 
     const result = await generateObject({
       model: getLanguageModel(this.config.research_model as ModelId),
@@ -179,16 +187,21 @@ Determine if there are any warm connections and provide specific details about h
       },
     });
 
+    // If LLM output fails, fallback to deterministic mapping
+    if (!result.object) {
+      const has =
+        networkData.hasConnections && networkData.connections.length > 0;
+      return {
+        hasConnection: has,
+        connectionDetails: has
+          ? formatConnectionDetails(networkData.connections)
+          : undefined,
+      };
+    }
     return result.object;
   }
 
-  private async searchInternalNetwork(prospect: ProspectInput): Promise<any> {
-    // todo: replace with CRM/LinkedIn Sales Navigator integration
-    return {
-      connections_found: false,
-      search_results: "No direct connections found in current network",
-    };
-  }
+  // Network search moved to step implementation
 }
 
 // Outreach Agent

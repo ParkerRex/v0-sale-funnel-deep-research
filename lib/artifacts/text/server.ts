@@ -1,5 +1,9 @@
 import { smoothStream, streamText } from "ai";
-import { updateDocumentPrompt } from "@/lib/ai/prompts";
+
+// Fallback update prompt until a richer prompt is added
+const updateDocumentPrompt = (content: string, _kind: string) =>
+  `Refine and improve the following ${_kind} content. Keep the structure and voice consistent.\n\n---\n${content}\n---`;
+
 import { getLanguageModel } from "@/lib/ai/providers";
 import { createDocumentHandler } from "@/lib/artifacts/server";
 
@@ -53,7 +57,10 @@ export const textDocumentHandler = createDocumentHandler<"text">({
 
     const { fullStream } = streamText({
       model: getLanguageModel(selectedModel),
-      system: updateDocumentPrompt(document.content, "text"),
+      system: updateDocumentPrompt(
+        String((document as any).content ?? ""),
+        "text",
+      ),
       experimental_transform: smoothStream({ chunking: "word" }),
       prompt: description,
       experimental_telemetry: {
@@ -64,7 +71,7 @@ export const textDocumentHandler = createDocumentHandler<"text">({
         openai: {
           prediction: {
             type: "content",
-            content: document.content,
+            content: String((document as any).content ?? ""),
           },
         },
       },

@@ -1,6 +1,8 @@
-import type { CompanyBrand } from "@/app/actions/prospect/get-brand";
-import { BrandfetchSearchResponseSchema } from "@/lib/schemas";
 import { type NextRequest, NextResponse } from "next/server";
+import {
+  BrandfetchSearchResponseSchema,
+  HunterEmailFinderResponseSchema,
+} from "@/lib/schemas";
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
@@ -30,16 +32,27 @@ export async function GET(req: NextRequest) {
       return (b._score ?? 0) - (a._score ?? 0);
     });
 
-    const items: CompanyBrand[] = ranked.map((it) => ({
-      name: it.name ?? it.domain ?? undefined,
-      domain: it.domain ?? undefined,
-      icon: it.icon ?? undefined,
-    }));
-
-    const data = items[0];
-    const email = data?.email ?? null;
-    const score = data?.score ?? null;
-    const verificationStatus = data?.verification?.status ?? null;
+    // Use Hunter's email-finder for the top-ranked company
+    const top = ranked[0];
+    let email: string | null = null;
+    let score: number | null = null;
+    let verificationStatus: string | null = null;
+    if (top?.domain) {
+      try {
+        const r = await fetch(
+          `https://api.hunter.io/v2/email-finder?domain=${encodeURIComponent(top.domain)}&first_name=&last_name=&api_key=${encodeURIComponent(process.env.HUNTER_API_KEY || "")}`,
+        );
+        if (r.ok) {
+          const j = await r.json();
+          const hunter = HunterEmailFinderResponseSchema.safeParse(j);
+          if (hunter.success) {
+            email = hunter.data.data?.email ?? null;
+            score = hunter.data.data?.score ?? null;
+            verificationStatus = hunter.data.data?.verification?.status ?? null;
+          }
+        }
+      } catch {}
+    }
 
     return NextResponse.json({
       email,

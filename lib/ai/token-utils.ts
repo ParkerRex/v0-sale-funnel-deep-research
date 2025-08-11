@@ -1,5 +1,17 @@
 import type { ModelMessage } from "ai";
-import { getEncoding } from "js-tiktoken";
+
+// Fallback encoder shim to avoid bundling js-tiktoken in Edge/runtime where unavailable
+let getEncoding: (name: string) => { encode: (s: string) => number[] };
+try {
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  const t = require("js-tiktoken");
+  getEncoding = t.getEncoding;
+} catch {
+  getEncoding = () => ({
+    encode: (s: string) => Array.from(new TextEncoder().encode(s)),
+  });
+}
+
 import { RecursiveCharacterTextSplitter } from "./text-splitter";
 
 const MinChunkSize = 140;

@@ -33,7 +33,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ScrollArea } from "@/components/ui/scroll-area";
+// import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Sidebar,
   SidebarContent,
@@ -168,7 +168,7 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
     // Build a UIMessage payload for /api/chat
     const prospectPrompt = selectedProspect
       ? `Run prospect research for: ${selectedProspect.name}, ${selectedProspect.company}, ${selectedProspect.email}. Use the prospectResearch tool. ${uMsg.content}`
-      : uMsg.content;
+      : `Use the prospectResearch tool. ${uMsg.content}`;
 
     const uiMessage = {
       id: uMsg.id,
@@ -267,7 +267,7 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
         <div className="flex flex-col gap-2 p-2">
           {/* Session switcher */}
           <div className="flex items-center justify-between">
-            <div className="text-xs text-muted-foreground">
+            <div className="text-muted-foreground text-xs">
               Session: {sessionId.slice(0, 8)}
             </div>
             <div className="flex items-center gap-2">
@@ -275,7 +275,7 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
                 <DropdownMenuTrigger asChild>
                   <button
                     type="button"
-                    className="rounded-md border px-2 py-1 text-xs hover:bg-accent"
+                    className="rounded-md border px-2 py-1 text-xs hover:bg-muted"
                   >
                     Sessions
                   </button>
@@ -286,7 +286,7 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   {recentChats.length === 0 ? (
-                    <div className="px-2 py-1 text-xs text-muted-foreground">
+                    <div className="px-2 py-1 text-muted-foreground text-xs">
                       No sessions
                     </div>
                   ) : (
@@ -308,7 +308,7 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
                           className="flex items-center justify-between"
                         >
                           <span className="truncate text-xs">{c.id}</span>
-                          <span className="text-[10px] text-muted-foreground ml-2">
+                          <span className="ml-2 text-[10px] text-muted-foreground">
                             {new Date(c.createdAt).toLocaleDateString()}
                           </span>
                         </DropdownMenuItem>
@@ -319,7 +319,7 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
               <button
                 type="button"
                 onClick={createNewSession}
-                className="rounded-md border px-2 py-1 text-xs hover:bg-accent"
+                className="rounded-md border px-2 py-1 text-xs hover:bg-muted"
               >
                 New
               </button>
@@ -331,7 +331,7 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
             <TaskContent>
               <div className="flex flex-wrap gap-2">
                 {researchUpdates.length === 0 ? (
-                  <span className="text-xs text-muted-foreground">
+                  <span className="text-muted-foreground text-xs">
                     No updates yet
                   </span>
                 ) : (

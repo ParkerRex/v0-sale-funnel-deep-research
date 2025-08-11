@@ -27,7 +27,7 @@ export function createProspectResearchConfig(
   input?: Partial<ProspectResearchConfig>,
 ): ProspectResearchConfig {
   // Prefer explicit input, else infer provider from envs
-  const hasApify = Boolean(process.env.APIFY_TOKEN);
+  const hasApify = Boolean(process.env.APIFY_API_KEY);
   const hasPhantom = Boolean(process.env.PHANTOMBUSTER_API_KEY);
   const linkedin_api = input?.linkedin_api
     ? input.linkedin_api
