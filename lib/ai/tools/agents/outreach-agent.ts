@@ -35,11 +35,11 @@ export class OutreachAgent {
 
     this.dataStream.write({
       id: updateId,
-      type: "data-prospectUpdate",
+      type: "data-researchUpdate",
       data: {
-        type: "outreach",
+        type: "started",
         title: "Generating Outreach Email",
-        status: "running",
+        timestamp: Date.now(),
       },
     });
 
@@ -92,7 +92,6 @@ Create a subject line and email body that:
 The email should feel like it was written specifically for them, not from a template.`,
           },
         ],
-        maxOutputTokens: this.config.email_generation_model_max_tokens,
         experimental_telemetry: {
           isEnabled: true,
           functionId: "generateOutreachEmail",
@@ -105,12 +104,11 @@ The email should feel like it was written specifically for them, not from a temp
 
       this.dataStream.write({
         id: updateId,
-        type: "data-prospectUpdate",
+        type: "data-researchUpdate",
         data: {
-          type: "outreach",
+          type: "completed",
           title: "Outreach Email Generated",
-          status: "completed",
-          result: result.object,
+          timestamp: Date.now(),
         },
       });
 
@@ -118,11 +116,11 @@ The email should feel like it was written specifically for them, not from a temp
     } catch (error) {
       this.dataStream.write({
         id: updateId,
-        type: "data-prospectUpdate",
+        type: "data-researchUpdate",
         data: {
-          type: "outreach",
+          type: "completed",
           title: "Outreach Email Generation Failed",
-          status: "completed",
+          timestamp: Date.now(),
         },
       });
       throw error;
@@ -157,7 +155,7 @@ The email should feel like it was written specifically for them, not from a temp
     prospect: ProspectInput,
     professionalSummary: ProfessionalSummary,
     originalEmail: OutreachEmail,
-    requestId: string,
+    _requestId: string,
   ): Promise<OutreachEmail> {
     const result = await generateObject({
       model: getLanguageModel(this.config.email_generation_model as ModelId),
@@ -188,7 +186,6 @@ Create a follow-up that:
 5. Has a clear but soft call-to-action`,
         },
       ],
-      maxOutputTokens: this.config.email_generation_model_max_tokens,
     });
 
     return result.object;

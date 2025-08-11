@@ -29,11 +29,11 @@ export class LinkedInAgent {
     // Start progress update
     this.dataStream.write({
       id: updateId,
-      type: "data-prospectUpdate",
+      type: "data-researchUpdate",
       data: {
-        type: "linkedin",
+        type: "started",
         title: "Researching LinkedIn Profile",
-        status: "running",
+        timestamp: Date.now(),
       },
     });
 
@@ -70,7 +70,6 @@ Focus on:
 If specific information is missing, make educated inferences based on typical responsibilities for their role and industry.`,
           },
         ],
-        maxOutputTokens: this.config.research_model_max_tokens,
         experimental_telemetry: {
           isEnabled: true,
           functionId: "getProfessionalSummary",
@@ -84,12 +83,11 @@ If specific information is missing, make educated inferences based on typical re
       // Complete progress update
       this.dataStream.write({
         id: updateId,
-        type: "data-prospectUpdate",
+        type: "data-researchUpdate",
         data: {
-          type: "linkedin",
+          type: "completed",
           title: "LinkedIn Research Complete",
-          status: "completed",
-          result: result.object,
+          timestamp: Date.now(),
         },
       });
 
@@ -98,11 +96,11 @@ If specific information is missing, make educated inferences based on typical re
       // Error progress update
       this.dataStream.write({
         id: updateId,
-        type: "data-prospectUpdate",
+        type: "data-researchUpdate",
         data: {
-          type: "linkedin",
+          type: "completed",
           title: "LinkedIn Research Failed",
-          status: "completed",
+          timestamp: Date.now(),
         },
       });
       throw error;
@@ -112,7 +110,16 @@ If specific information is missing, make educated inferences based on typical re
   private async searchLinkedIn(
     fullName: string,
     companyName: string,
-  ): Promise<any> {
+  ): Promise<{
+    name: string;
+    company: string;
+    title: string;
+    experience: string;
+    recentPosts: string;
+    profile_summary: string;
+    skills?: string[];
+    education?: string;
+  }> {
     // Implementation depends on configured LinkedIn API
     switch (this.config.linkedin_api) {
       case "apify":
@@ -131,7 +138,16 @@ If specific information is missing, make educated inferences based on typical re
   private async searchWithApify(
     fullName: string,
     companyName: string,
-  ): Promise<any> {
+  ): Promise<{
+    name: string;
+    company: string;
+    title: string;
+    experience: string;
+    recentPosts: string;
+    profile_summary: string;
+    skills?: string[];
+    education?: string;
+  }> {
     // TODO: Implement Apify LinkedIn scraping
     // This would use the Apify LinkedIn Profile Scraper
     console.log(
@@ -155,7 +171,16 @@ If specific information is missing, make educated inferences based on typical re
   private async searchWithPhantombuster(
     fullName: string,
     companyName: string,
-  ): Promise<any> {
+  ): Promise<{
+    name: string;
+    company: string;
+    title: string;
+    experience: string;
+    recentPosts: string;
+    profile_summary: string;
+    skills?: string[];
+    education?: string;
+  }> {
     // TODO: Implement Phantombuster LinkedIn scraping
     console.log(
       `Searching LinkedIn via Phantombuster for ${fullName} at ${companyName}`,
@@ -178,7 +203,16 @@ If specific information is missing, make educated inferences based on typical re
   private async searchManually(
     fullName: string,
     companyName: string,
-  ): Promise<any> {
+  ): Promise<{
+    name: string;
+    company: string;
+    title: string;
+    experience: string;
+    recentPosts: string;
+    profile_summary: string;
+    skills?: string[];
+    education?: string;
+  }> {
     // Manual search would involve web scraping or API calls
     console.log(`Manual LinkedIn search for ${fullName} at ${companyName}`);
 

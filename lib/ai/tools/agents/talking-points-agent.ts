@@ -35,11 +35,11 @@ export class TalkingPointsAgent {
 
     this.dataStream.write({
       id: updateId,
-      type: "data-prospectUpdate",
+      type: "data-researchUpdate",
       data: {
-        type: "talking_points",
+        type: "started",
         title: "Creating Talking Points",
-        status: "running",
+        timestamp: Date.now(),
       },
     });
 
@@ -99,7 +99,6 @@ COMPETITOR (Competitive advantages to highlight):
 Each talking point should be specific, actionable, and directly relevant to their role and company context.`,
           },
         ],
-        maxOutputTokens: this.config.talking_points_model_max_tokens,
         experimental_telemetry: {
           isEnabled: true,
           functionId: "createTalkingPoints",
@@ -112,12 +111,11 @@ Each talking point should be specific, actionable, and directly relevant to thei
 
       this.dataStream.write({
         id: updateId,
-        type: "data-prospectUpdate",
+        type: "data-researchUpdate",
         data: {
-          type: "talking_points",
+          type: "completed",
           title: "Talking Points Created",
-          status: "completed",
-          result: result.object,
+          timestamp: Date.now(),
         },
       });
 
@@ -125,11 +123,11 @@ Each talking point should be specific, actionable, and directly relevant to thei
     } catch (error) {
       this.dataStream.write({
         id: updateId,
-        type: "data-prospectUpdate",
+        type: "data-researchUpdate",
         data: {
-          type: "talking_points",
+          type: "completed",
           title: "Talking Points Creation Failed",
-          status: "completed",
+          timestamp: Date.now(),
         },
       });
       throw error;
@@ -141,7 +139,7 @@ Each talking point should be specific, actionable, and directly relevant to thei
     prospect: ProspectInput,
     professionalSummary: ProfessionalSummary,
     roleContext: string,
-    requestId: string,
+    _requestId: string,
   ): Promise<TalkingPoints> {
     const result = await generateObject({
       model: getLanguageModel(this.config.talking_points_model as ModelId),
@@ -163,7 +161,6 @@ Recent Activity: ${professionalSummary.recentActivity}
 Focus on challenges and solutions specific to their role and level of responsibility.`,
         },
       ],
-      maxOutputTokens: this.config.talking_points_model_max_tokens,
     });
 
     return result.object;
@@ -174,7 +171,7 @@ Focus on challenges and solutions specific to their role and level of responsibi
     prospect: ProspectInput,
     professionalSummary: ProfessionalSummary,
     industryContext: string,
-    requestId: string,
+    _requestId: string,
   ): Promise<TalkingPoints> {
     const result = await generateObject({
       model: getLanguageModel(this.config.talking_points_model as ModelId),
@@ -196,7 +193,6 @@ Recent Activity: ${professionalSummary.recentActivity}
 Focus on industry trends, regulatory challenges, and competitive pressures specific to their sector.`,
         },
       ],
-      maxOutputTokens: this.config.talking_points_model_max_tokens,
     });
 
     return result.object;

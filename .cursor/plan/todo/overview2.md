@@ -1,0 +1,51 @@
+- Final pass improvements (concise):
+  - Removed deepResearch usage; stopWhen and types now only include prospectResearch.
+  - Implemented artifact streaming in prospectResearch; text delta handler confirmed.
+  - Standardized agent progress events to data-researchUpdate.
+  - Replaced file-based chat store with Vercel KV (Redis) implementation.
+
+- What to tell the senior engineer
+  - Project status
+    - Core flow: Contact form persists Prospect; Sales chat kicks off prospectResearch via /api/chat; artifact streams to UI; progress updates standardized.
+    - Persistence: Drizzle + Vercel Postgres for Prospects/Chats schema; chat store switched to Vercel KV for Vercel compatibility.
+    - Tooling/types: Only prospectResearch is supported. Agents (LinkedIn, Outreach, Talking Points) emit data-researchUpdate.
+  - What’s done (key files)
+    - API and streaming
+      - app/api/prospects/route.ts: Node runtime; zod validate; lowercased unique workEmail; 409 handling.
+      - app/api/chat/route.ts: Node runtime; streams responses; stopWhen ends on prospectResearch format === 'prospect_report'.
+    - Prospect research
+      - lib/ai/tools/prospect-research.ts: runs runProspectResearcher, streams data-title/kind/clear/textDelta/finish; returns prospect_report.
+      - lib/ai/tools/agents/*: emit data-researchUpdate (started/completed) events.
+    - UI streaming and artifacts
+      - app/sales/layout.tsx: wrapped with DataStreamProvider + ArtifactProvider.
+      - app/sales/components/sales-chat.tsx: posts to /api/chat; parses SSE; feeds DataStreamProvider; shows transcript.
+      - components/artifact.tsx + lib/artifacts/text/client.tsx: renders streamed Prospect Research Report; data-textDelta appended to content.
+    - Storage
+      - util/chat-store.ts: Vercel KV-backed create/read/save/append/readAll; maintains sorted index of recents.
+    - DB
+      - lib/db/schema.ts + lib/db/migrations/*: Prospect table; Chat.prospectId; Chat.updatedAt.
+      - lib/db/queries.ts: findOrCreateProspect, listProspects; create/list/get session helpers.
+  - Remaining items before deploy (prioritized)
+    - Highest priority
+      - Exclude or fix legacy code causing build errors:
+        - Remove or tsconfig-exclude ‘lib/ai/tools/deep-research/**’ (not used; previously reported type errors).
+        - Fix missing imports under app/contact/lobby/** (prior tsc errors for components/ai-elements/*); either remove the unused route from build or correct imports.
+      - Verify Vercel KV binding in prod: link KV store in Vercel; locally, set KV_REST_API_URL and KV_REST_API_TOKEN if needed.
+    - Nice-to-have (post-deploy)
+      - Tailwind class order warnings in app/sales/components/sales-chat.tsx.
+      - Optional: move chat store to Drizzle/Neon later for unified persistence.
+  - Environment
+    - Required: POSTGRES_URL, OPENAI_API_KEY
+    - For KV (prod): link Vercel KV integration (no manual envs needed in Vercel functions)
+    - Local dev (if using REST client): KV_REST_API_URL, KV_REST_API_TOKEN
+  - Deploy checklist (Vercel)
+    - Ensure build script runs migrations: tsx lib/db/migrate && next build
+    - Set env vars above; link Vercel KV
+    - Deploy; open Sales route; select a prospect; send message prompting “Use the prospectResearch tool”; verify “Prospect Research Report” streams in and progress updates appear.
+  - Known risks
+    - Any residual deep-research files or contact/lobby imports can break the build if not excluded or fixed.
+    - Sales chat SSE parsing is intentionally simple; robust reconnection can be added later if needed.
+
+If helpful, I can:
+- Add tsconfig exclusion for ‘lib/ai/tools/deep-research/**’.
+- Remove or stub the unused contact lobby components to avoid build failures.
