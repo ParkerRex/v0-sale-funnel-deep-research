@@ -101,7 +101,7 @@
     "eslint-plugin-tailwindcss": "^3.17.5",
     "fuse.js": "^7.1.0",
     "geist": "^1.4.2",
-    "harden-react-markdown": "^1.0.3",
+    "harden-react-markdown": "^1.0.4",
     "input-otp": "^1.4.2",
     "katex": "^0.16.22",
     "lowlight": "^3.3.0",

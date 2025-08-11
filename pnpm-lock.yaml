@@ -249,8 +249,8 @@ importers:
         specifier: ^1.4.2
         version: 1.4.2(next@15.4.6(@opentelemetry/api@1.9.0)(react-dom@19.1.0(react@19.1.0))(react@19.1.0))
       harden-react-markdown:
-        specifier: ^1.0.3
-        version: 1.0.3(react-markdown@10.1.0(@types/react@19.1.9)(react@19.1.0))(react@19.1.0)
+        specifier: ^1.0.4
+        version: 1.0.4(react-markdown@10.1.0(@types/react@19.1.9)(react@19.1.0))(react@19.1.0)
       input-otp:
         specifier: ^1.4.2
         version: 1.4.2(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
@@ -3300,8 +3300,8 @@ packages:
   graphemer@1.4.0:
     resolution: {integrity: sha512-EtKwoO6kxCL9WO5xipiHTZlSzBm7WLT627TqC/uVRd0HKmq8NXyebnNYxDoBi7wt8eTWrUrKXCOVaFq9x1kgag==}
 
-  harden-react-markdown@1.0.3:
-    resolution: {integrity: sha512-Xu5QHbglClzg9BMLx4zjMBEzEW9LqpGOpfypnn6IPVH0gCvM7dRTdXE/CrDsL5sJykwZmn4RRGj+73jyvSDCvg==}
+  harden-react-markdown@1.0.4:
+    resolution: {integrity: sha512-F9JGhMEOPIQjRLL1iwznxXQuJnXuyyhudToQ1ZDFxWz21ZKo1NoD80ymWxAsgGp1RRWunChJQXd9qmp9OMp/yQ==}
     peerDependencies:
       react: '>=16.8.0'
       react-markdown: '>=9.0.0'
@@ -7694,7 +7694,7 @@ snapshots:
 
   graphemer@1.4.0: {}
 
-  harden-react-markdown@1.0.3(react-markdown@10.1.0(@types/react@19.1.9)(react@19.1.0))(react@19.1.0):
+  harden-react-markdown@1.0.4(react-markdown@10.1.0(@types/react@19.1.9)(react@19.1.0))(react@19.1.0):
     dependencies:
       react: 19.1.0
       react-markdown: 10.1.0(@types/react@19.1.9)(react@19.1.0)
