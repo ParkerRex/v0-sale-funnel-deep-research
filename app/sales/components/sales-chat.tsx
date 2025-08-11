@@ -6,6 +6,7 @@ import Image from "next/image";
 import React from "react";
 import { useProspect } from "@/app/sales/components/prospect-context";
 import { Task, TaskContent, TaskTrigger } from "@/components/ai-elements/task";
+import { Artifact } from "@/components/artifact";
 import { DataStreamHandler } from "@/components/data-stream-handler";
 import { useDataStream } from "@/components/data-stream-provider";
 import { Badge } from "@/components/ui/badge";
@@ -27,7 +28,10 @@ import {
 } from "@/components/ui/sidebar";
 import { Textarea } from "@/components/ui/textarea";
 import type { ResearchUpdate } from "@/lib/ai/tools/research-updates-schema";
-import type { CustomUIDataTypes } from "@/lib/ai/types";
+import type {
+  CustomUIDataTypes,
+  ChatMessage as UIChatMessage,
+} from "@/lib/ai/types";
 
 type ChatMessage = {
   id: string;
@@ -44,7 +48,7 @@ const TOOL_KEYS = [
 ] as const;
 type ToolKey = (typeof TOOL_KEYS)[number];
 
-export function AppRightSidebar() {
+export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
   const { selectedProspect, addInteraction } = useProspect();
   const [tools, setTools] = React.useState<ToolKey[]>([
     "getCompanyTechnology",
@@ -63,8 +67,12 @@ export function AppRightSidebar() {
     "Draft me a short intro email and key talking points.",
   );
   // TODO: Wire to real chat id once Neon-backed chat store is in place
-  const chatId = React.useMemo(() => crypto.randomUUID(), []);
+  const chatId = React.useMemo(
+    () => chatIdProp ?? crypto.randomUUID(),
+    [chatIdProp],
+  );
   const { dataStream, setDataStream } = useDataStream();
+  const [assistantStream, setAssistantStream] = React.useState("");
 
   type StreamPart = DataUIPart<CustomUIDataTypes>;
   type ResearchUpdatePart = Extract<
@@ -177,6 +185,7 @@ export function AppRightSidebar() {
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
       let buffer = "";
+      let streamBuffer = "";
       while (true) {
         const { value, done } = await reader.read();
         if (done) break;
@@ -191,7 +200,24 @@ export function AppRightSidebar() {
               try {
                 const parsed = JSON.parse(json);
                 if (isStreamPart(parsed)) {
+                  if (parsed.type === "data-textDelta") {
+                    const t = parsed.data as string;
+                    if (typeof t === "string" && t.length) {
+                      streamBuffer += t;
+                      setAssistantStream((prev) => prev + t);
+                    }
+                  }
                   setDataStream((prev: StreamPart[]) => [...prev, parsed]);
+                } else if (
+                  typeof parsed === "object" &&
+                  parsed !== null &&
+                  (parsed as { type?: unknown }).type === "text-delta"
+                ) {
+                  const t = (parsed as { text?: unknown }).text;
+                  if (typeof t === "string" && t.length) {
+                    streamBuffer += t;
+                    setAssistantStream((prev) => prev + t);
+                  }
                 }
               } catch {
                 // ignore malformed chunks
@@ -199,6 +225,16 @@ export function AppRightSidebar() {
             }
           }
         }
+      }
+      if (streamBuffer.trim().length > 0) {
+        const aMsg: ChatMessage = {
+          id: crypto.randomUUID(),
+          role: "assistant",
+          content: streamBuffer,
+          at: new Date().toISOString(),
+        };
+        setMessages((prev) => [...prev, aMsg]);
+        setAssistantStream("");
       }
     } catch {
       // As a fallback, simulate a response
@@ -266,9 +302,31 @@ export function AppRightSidebar() {
                     <pre className="whitespace-pre-wrap break-words font-sans text-[13px]">
                       {m.content}
                     </pre>
+                    {/* Render streamed artifact panel (driven by DataStreamHandler) */}
+                    {m.role === "assistant" && (
+                      <div className="mt-2">
+                        {(() => {
+                          const emptyParts: UIChatMessage["parts"] = [];
+                          return <Artifact parts={emptyParts} />;
+                        })()}
+                      </div>
+                    )}
                   </div>
                 </div>
               ))}
+              {/* Live assistant text stream while receiving tokens */}
+              {assistantStream && (
+                <div className="flex items-start gap-2">
+                  <div className="relative mt-1 size-6 overflow-hidden rounded-[50%] bg-muted flex items-center justify-center">
+                    <Sparkles className="size-3.5" />
+                  </div>
+                  <div className="max-w-[80%] rounded-[var(--radius-md)] border bg-card p-2 text-sm">
+                    <pre className="whitespace-pre-wrap break-words font-sans text-[13px]">
+                      {assistantStream}
+                    </pre>
+                  </div>
+                </div>
+              )}
             </div>
           </ScrollArea>
         </div>
