@@ -1,11 +1,12 @@
-import Link from "next/link";
-import { AppSidebar } from "@/components/sales-sidebar";
-
+import { Separator } from "@/components/ui/separator";
 import {
   SidebarInset,
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
+import { AppLeftSidebar } from "./components/app-left-sidebar";
+import { ProspectProvider } from "./components/prospect-context";
+import { AppRightSidebar } from "./components/sales-chat";
 
 export default function SalesLayout({
   children,
@@ -13,15 +14,43 @@ export default function SalesLayout({
   children: React.ReactNode;
 }) {
   return (
-    <SidebarProvider>
-      <SidebarInset>
-        <header className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
-          <Link href="/">Back home</Link>
-          <SidebarTrigger className="-mr-1 ml-auto rotate-180" />
-        </header>
-        {children}
-      </SidebarInset>
-      <AppSidebar side="right" />
-    </SidebarProvider>
+    <>
+      {/* Outer provider for the left sidebar (non-collapsible). Uses default width. */}
+      <SidebarProvider>
+        <ProspectProvider>
+          {/* Left: fixed, non-collapsible */}
+          <AppLeftSidebar />
+
+          {/* Inner provider controls the RIGHT sidebar and the main content.
+             We increase only the right sidebar width here. */}
+          <SidebarProvider
+            style={
+              {
+                "--sidebar-width": "26rem",
+              } as React.CSSProperties
+            }
+          >
+            {/* Main content that pairs with the RIGHT sidebar (variant='inset') */}
+            <SidebarInset>
+              <header className="flex h-12 items-center gap-2 border-b px-3">
+                <div className="text-sm font-medium text-foreground">
+                  Sales Dashboard
+                </div>
+                <Separator orientation="vertical" className="mx-2 h-4" />
+                {/* Push toggle to the right */}
+                <div className="ml-auto">
+                  {/* This trigger is bound to the INNER SidebarProvider (right sidebar). */}
+                  <SidebarTrigger />
+                </div>
+              </header>
+              <main className="flex-1 p-4">{children}</main>
+            </SidebarInset>
+
+            {/* Right: collapsible */}
+            <AppRightSidebar />
+          </SidebarProvider>
+        </ProspectProvider>
+      </SidebarProvider>
+    </>
   );
 }
