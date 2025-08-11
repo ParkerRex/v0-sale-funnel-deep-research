@@ -1,6 +1,29 @@
-# Todo
+good
+- `api/chat/route.ts` uses stopWhen on prospectResearch returning format === 'prospect_report'.
+- `api/prospects/route.ts` - validates body, normalizes email, and returns 409 on unique violation
+- `ai/tools/prospect-research.ts` - streams artifact events & returns prospect_report`
+- `sales/layout.tsx` - has sidebarprovider, datastreamprovider, artifact provider, 
+- `sales/components/sales-chat.tsx` posts to `api/chat`, parses sse, feeds datastreamprovider and datastreamhandler
+- `DataStreamHandler` forwards events to the text artifact which appends `data-textDelta` - `artifacts/text/client.tsx`
+- `db/schema` adds prospect, Chat.prospectId; checks for prospects & sessions
+- `util/chat-store.ts` uses Vercel KV
 
-
+not good
+- `prospect-researcher` and tools emit non-standard prog updates
+- not properly wired to orchestrator
+- company deep research files still around, causes build fails 
+- `app-left-sidebar` needs to call `listProspects()` 
+todo:
+Standardize event names in lib/ai/tools/prospect-researcher.ts:
+Replace all type: "data-prospectUpdate" with type: "data-researchUpdate".
+Prefer streamed artifact content in components/artifact.tsx:
+Use const artifactContent = streamedArtifact.content || artifactOutput?.content;
+For tool-prospectResearch branch, avoid JSON.stringify; rely on the streamed Markdown content.
+Exclude deep research (if you’re not ready to support it) to avoid build surprises:
+Add to tsconfig.json: "exclude": ["node_modules", "lib/ai/tools/deep-research/**"]
+Alternatively, ensure deep-research compiles cleanly.
+Optional: Show progress chips in Sales
+Add minimal handling for data-researchUpdate in a small status list component that subscribes to useDataStream() and renders the updates.
 
 --- 
 

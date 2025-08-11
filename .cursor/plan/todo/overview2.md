@@ -1,11 +1,4 @@
-- Final pass improvements (concise):
-  - Removed deepResearch usage; stopWhen and types now only include prospectResearch.
-  - Implemented artifact streaming in prospectResearch; text delta handler confirmed.
-  - Standardized agent progress events to data-researchUpdate.
-  - Replaced file-based chat store with Vercel KV (Redis) implementation.
-
-- What to tell the senior engineer
-  - Project status
+   Project status
     - Core flow: Contact form persists Prospect; Sales chat kicks off prospectResearch via /api/chat; artifact streams to UI; progress updates standardized.
     - Persistence: Drizzle + Vercel Postgres for Prospects/Chats schema; chat store switched to Vercel KV for Vercel compatibility.
     - Tooling/types: Only prospectResearch is supported. Agents (LinkedIn, Outreach, Talking Points) emit data-researchUpdate.
@@ -45,7 +38,3 @@
   - Known risks
     - Any residual deep-research files or contact/lobby imports can break the build if not excluded or fixed.
     - Sales chat SSE parsing is intentionally simple; robust reconnection can be added later if needed.
-
-If helpful, I can:
-- Add tsconfig exclusion for ‘lib/ai/tools/deep-research/**’.
-- Remove or stub the unused contact lobby components to avoid build failures.

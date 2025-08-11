@@ -47,6 +47,7 @@ export default function ProspectLobby() {
           <svg
             className="absolute inset-0 w-full h-full opacity-30"
             xmlns="http://www.w3.org/2000/svg"
+            aria-label="Background pattern"
           >
             <defs>
               <pattern
