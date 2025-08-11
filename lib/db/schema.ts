@@ -8,9 +8,31 @@ import {
   primaryKey,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
   varchar,
 } from "drizzle-orm/pg-core";
+
+// Prospect table
+export const prospect = pgTable(
+  "Prospect",
+  {
+    id: uuid("id").primaryKey().notNull().defaultRandom(),
+    createdAt: timestamp("createdAt").notNull().defaultNow(),
+    fullName: text("fullName").notNull(),
+    companyName: text("companyName").notNull(),
+    workEmail: varchar("workEmail", { length: 256 }).notNull(),
+  },
+  (table) => {
+    return {
+      workEmailUnique: uniqueIndex("Prospect_workEmail_unique").on(
+        table.workEmail,
+      ),
+    };
+  },
+);
+
+export type Prospect = InferSelectModel<typeof prospect>;
 
 export const user = pgTable("User", {
   id: uuid("id").primaryKey().notNull().defaultRandom(),
@@ -32,6 +54,7 @@ export const chat = pgTable("Chat", {
   userId: uuid("userId")
     .notNull()
     .references(() => user.id),
+  prospectId: uuid("prospectId").references(() => prospect.id),
   visibility: varchar("visibility", { enum: ["public", "private"] })
     .notNull()
     .default("private"),

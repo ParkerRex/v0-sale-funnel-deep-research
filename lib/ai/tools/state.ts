@@ -1,6 +1,6 @@
 // # Zod schemas & state definitions
 
-import z from "zod";
+import { z } from "zod";
 
 export const ProspectInputSchema = z.object({
   companyName: z.string(),
@@ -33,3 +33,10 @@ export const TalkingPointsSchema = z.object({
     }),
   ),
 });
+
+// Inferred TypeScript types from schemas
+export type ProspectInput = z.infer<typeof ProspectInputSchema>;
+export type ProfessionalSummary = z.infer<typeof ProfessionalSummarySchema>;
+export type InternalConnections = z.infer<typeof InternalConnectionsSchema>;
+export type OutreachEmail = z.infer<typeof OutreachEmailSchema>;
+export type TalkingPoints = z.infer<typeof TalkingPointsSchema>;

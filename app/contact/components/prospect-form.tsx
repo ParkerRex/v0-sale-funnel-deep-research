@@ -130,11 +130,23 @@ export default function SalesDemo() {
     if (index < steps.length - 1) {
       setIndex((i) => i + 1);
     } else {
-      // Navigate to lobby page with user data as query params
+      // Fire-and-forget: persist prospect, then navigate to lobby
+      const fullName = values.fullName.trim();
+      const companyName = values.company.trim();
+      const workEmail = values.email.trim().toLowerCase();
+
+      void fetch("/api/prospects", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fullName, companyName, workEmail }),
+      }).catch(() => {
+        // non-blocking
+      });
+
       const params = new URLSearchParams({
-        name: values.fullName,
-        email: values.email,
-        company: values.company,
+        name: fullName,
+        email: workEmail,
+        company: companyName,
       });
       toast.success("Thanks! We've saved your details.");
       router.push(`/contact/lobby?${params.toString()}`);
@@ -169,7 +181,7 @@ export default function SalesDemo() {
     }, 100);
 
     return () => clearTimeout(timer);
-  }, [index, current.key]);
+  }, [current.key]);
 
   useEffect(() => {
     if (index !== 2) {

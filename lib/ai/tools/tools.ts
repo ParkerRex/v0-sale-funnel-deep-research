@@ -1,11 +1,19 @@
 // lib/ai/tools/tools.ts
-export function getTools({ dataStream, messageId, contextForLLM }) {
+
+import type { ModelMessage } from "ai";
+import { prospectResearch } from "@/lib/ai/tools/prospect-research";
+import type { StreamWriter } from "../types";
+
+export function getTools({
+  dataStream,
+  messageId,
+  contextForLLM,
+}: {
+  dataStream: StreamWriter;
+  messageId: string;
+  contextForLLM: ModelMessage[];
+}) {
   return {
-    deepResearch: deepResearch({
-      dataStream,
-      messageId,
-      messages: contextForLLM,
-    }),
     prospectResearch: prospectResearch({
       dataStream,
       messageId,

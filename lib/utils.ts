@@ -42,7 +42,7 @@ export function findLastArtifact(
 
   messages.forEach((msg, messageIndex) => {
     msg.parts?.forEach((part) => {
-      if (part.type === "tool-deepResearch") {
+      if (part.type === "tool-prospectResearch") {
         if (part.state === "output-available") {
           allArtifacts.push({
             messageIndex,

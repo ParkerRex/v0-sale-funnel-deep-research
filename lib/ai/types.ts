@@ -1,45 +1,18 @@
 import type { InferUITool, UIMessage, UIMessageStreamWriter } from "ai";
 import { z } from "zod";
-import type { codeInterpreter } from "@/lib/ai/tools/code-interpreter";
-import type { deepResearch } from "@/lib/ai/tools/deep-research/deep-research";
-import type { generateImage } from "@/lib/ai/tools/generate-image";
-import type { getWeather } from "@/lib/ai/tools/get-weather";
-import type { readDocument } from "@/lib/ai/tools/read-document";
-import type { requestSuggestions } from "@/lib/ai/tools/request-suggestions";
-import type { retrieve } from "@/lib/ai/tools/retrieve";
-import type { stockChart } from "@/lib/ai/tools/stock-chart";
-import type { updateDocument } from "@/lib/ai/tools/update-document";
-import type { tavilyWebSearch } from "@/lib/ai/tools/web-search";
-import type { Suggestion } from "@/lib/db/schema";
+// deepResearch removed for now; focus on prospectResearch only
+import type { prospectResearch } from "@/lib/ai/tools/prospect-research";
 import type { ArtifactKind } from "../artifacts/artifact-kind";
 import type { ModelId } from "./model-id";
-import type { createDocumentTool as createDocument } from "./tools/create-document";
 import type { ResearchUpdate } from "./tools/research-updates-schema";
 
-export const toolNameSchema = z.enum([
-  "getWeather",
-  "createDocument",
-  "updateDocument",
-  "requestSuggestions",
-  "readDocument",
-  "retrieve",
-  "webSearch",
-  "stockChart",
-  "codeInterpreter",
-  "generateImage",
-  "deepResearch",
-]);
+export const toolNameSchema = z.enum(["prospectResearch"]);
 
 const _ = toolNameSchema.options satisfies ToolName[];
 
 type ToolNameInternal = z.infer<typeof toolNameSchema>;
 
-export const frontendToolsSchema = z.enum([
-  "webSearch",
-  "deepResearch",
-  "generateImage",
-  "createDocument",
-]);
+export const frontendToolsSchema = z.enum(["prospectResearch"]);
 
 const __ = frontendToolsSchema.options satisfies ToolNameInternal[];
 
@@ -54,41 +27,14 @@ export const messageMetadataSchema = z.object({
 
 export type MessageMetadata = z.infer<typeof messageMetadataSchema>;
 
-type weatherTool = InferUITool<typeof getWeather>;
-type createDocumentTool = InferUITool<ReturnType<typeof createDocument>>;
-type updateDocumentTool = InferUITool<ReturnType<typeof updateDocument>>;
-type requestSuggestionsTool = InferUITool<
-  ReturnType<typeof requestSuggestions>
->;
-type deepResearchTool = InferUITool<ReturnType<typeof deepResearch>>;
-type readDocumentTool = InferUITool<ReturnType<typeof readDocument>>;
-type generateImageTool = InferUITool<ReturnType<typeof generateImage>>;
-type webSearchTool = InferUITool<ReturnType<typeof tavilyWebSearch>>;
-type stockChartTool = InferUITool<typeof stockChart>;
-type codeInterpreterTool = InferUITool<typeof codeInterpreter>;
-type retrieveTool = InferUITool<typeof retrieve>;
+type prospectResearchTool = InferUITool<ReturnType<typeof prospectResearch>>;
 
 export type ChatTools = {
-  getWeather: weatherTool;
-  createDocument: createDocumentTool;
-  updateDocument: updateDocumentTool;
-  requestSuggestions: requestSuggestionsTool;
-  deepResearch: deepResearchTool;
-  readDocument: readDocumentTool;
-  generateImage: generateImageTool;
-  webSearch: webSearchTool;
-  stockChart: stockChartTool;
-  codeInterpreter: codeInterpreterTool;
-  retrieve: retrieveTool;
+  prospectResearch: prospectResearchTool;
 };
 
 export type CustomUIDataTypes = {
   textDelta: string;
-  imageDelta: string;
-  sheetDelta: string;
-  codeDelta: string;
-  suggestion: Suggestion;
-  appendMessage: string;
   id: string;
   messageId: string;
   title: string;

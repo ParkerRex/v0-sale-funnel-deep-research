@@ -1,10 +1,22 @@
 import { relations } from "drizzle-orm/relations";
-import { chat, document, message, suggestion, user, vote } from "./schema";
+import {
+  chat,
+  document,
+  message,
+  prospect,
+  suggestion,
+  user,
+  vote,
+} from "./schema";
 
 export const chatRelations = relations(chat, ({ one, many }) => ({
   user: one(user, {
     fields: [chat.userId],
     references: [user.id],
+  }),
+  prospect: one(prospect, {
+    fields: [chat.prospectId],
+    references: [prospect.id],
   }),
   messages: many(message),
   votes: many(vote),
@@ -14,6 +26,10 @@ export const userRelations = relations(user, ({ many }) => ({
   chats: many(chat),
   suggestions: many(suggestion),
   documents: many(document),
+}));
+
+export const prospectRelations = relations(prospect, ({ many }) => ({
+  chats: many(chat),
 }));
 
 export const messageRelations = relations(message, ({ one, many }) => ({

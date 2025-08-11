@@ -5,19 +5,19 @@ OPEN QUESTIONS (answered)
 
 TASK CHECKLIST
 - Phase 1 — Tooling/types wiring and lint fixes
-  ☐ Export inferred TS types from ``lib/ai/tools/state.ts`` and fix ``zod`` import
-  ☐ Make ``email-generation.ts`` map callback typed to avoid implicit any
-  ☐ Simplify ``lib/ai/types.ts`` to only export minimal ``StreamWriter``/``ChatMessage`` (remove broken imports)
-  ☐ Import and expose ``prospectResearch`` in ``lib/ai/tools/tools.ts``; extend tools typing (or keep permissive typing)
-  ☐ Default LinkedIn-related provider to ``"manual"`` in ``lib/ai/providers.ts`` unless required env vars exist
+  ☑ Export inferred TS types from ``lib/ai/tools/state.ts`` and fix ``zod`` import
+  ☑ Make ``email-generation.ts`` map callback typed to avoid implicit any
+  ☑ Simplify ``lib/ai/types.ts`` to only export minimal ``StreamWriter``/``ChatMessage`` (remove broken imports)
+  ☑ Import and expose ``prospectResearch`` in ``lib/ai/tools/tools.ts``; extend tools typing (or keep permissive typing)
+  ☑ Default LinkedIn-related provider to ``"manual"`` in ``lib/ai/providers.ts`` unless required env vars exist
 - Phase 2 — Drizzle + Vercel Postgres persistence + API
-  ☐ Implement ``Prospect`` table and add ``prospectId`` to ``Chat`` via migration
-  ☐ Implement ``POST /api/prospects`` to insert a record (validates body via zod)
-  ☐ Add queries: ``findOrCreateProspect``, ``listProspects``
+  ☑ Implement ``Prospect`` table and add ``prospectId`` to ``Chat`` via migration
+  ☑ Implement ``POST /api/prospects`` to insert a record (validates body via zod)
+  ☑ Add queries: ``findOrCreateProspect``, ``listProspects``
 - Phase 3 — Parallelize intake on Finish and kick off research stream
-  ☐ Update ``app/contact/components/prospect-form.tsx`` to POST to ``/api/prospects`` and navigate
-  ☐ In parallel, trigger research stream from lobby using ``/api/chat`` with a message that elicits ``prospectResearch`` tool call
-  ☐ Render minimal progress in lobby (append status list fed by stream updates)
+  ☑ Update ``app/contact/components/prospect-form.tsx`` to POST to ``/api/prospects`` and navigate
+  ☐ Sales route will host the chat client; initiate research stream from Sales UI, not contact lobby
+  ☑ Update ``app/api/chat/route.ts`` stopWhen to finish on ``prospectResearch`` prospect_report
 
 PHASE 1 — Tooling/types wiring and lint fixes
 Affected files
@@ -41,13 +41,13 @@ Edits
 - ``lib/ai/types.ts``
   - Align with our real toolset and remove broken imports:
     - Keep only imports from "ai" and zod schemas we actually use
-    - Set ``toolNameSchema`` and ``frontendToolsSchema`` to include just ``deepResearch`` and ``prospectResearch`` (and any other tools we truly ship)
-    - Define ``ChatTools`` with only those tools using ``InferUITool``
+    - Set ``toolNameSchema`` and ``frontendToolsSchema`` to include just ``prospectResearch`` (deepResearch removed for now)
+    - Define ``ChatTools`` with only ``prospectResearch`` using ``InferUITool``
     - Ensure ``CustomUIDataTypes`` retains ``textDelta``, ``id``, ``messageId``, ``title``, ``kind``, ``clear``, ``finish``, ``researchUpdate``
     - Export ``ChatMessage`` and ``StreamWriter`` accordingly (no references to non-existent tool modules)
 - ``lib/ai/tools/tools.ts``
-  - Import ``deepResearch`` (if present) and ``prospectResearch`` from ``@/lib/ai/tools/prospect-research``
-  - Export ``getTools`` returning both tools, tolerating loosened typing for now
+  - Import ``prospectResearch`` from ``@/lib/ai/tools/prospect-research`` (deepResearch removed)
+  - Export ``getTools`` returning only ``prospectResearch``
 
 Unit tests (lint-level)
 - Build succeeds with no unresolved imports in the touched files
@@ -79,7 +79,7 @@ Affected files
 - ``app/contact/components/prospect-form.tsx``: update final step handler
 - ``app/contact/lobby/components/prospect-lobby.tsx``: create/initiate research stream; render minimal progress
 - ``lib/ai/tools/tools.ts``: already exposes ``prospectResearch``
-- ``app/api/chat/route.ts``: update ``stopWhen`` to also end when ``prospectResearch`` returns ``format === 'prospect_report'``
+- ``app/api/chat/route.ts``: update ``stopWhen`` to end when ``prospectResearch`` returns ``format === 'prospect_report'`` (deepResearch branch removed)
 
 Edits
 - ``app/contact/components/prospect-form.tsx``
@@ -104,7 +104,7 @@ Affected files
 - ``app/sales/components/app-left-sidebar.tsx``: load customer/prospect records from Neon (``listProspects``), show recent activity
 - ``app/sales/layout.tsx``: wrap in ``DataStreamProvider`` and ``ArtifactProvider``; include recent conversations list via ``readAllChats``; wire right sidebar streaming
 - ``app/sales/page.tsx``: create a new chat session id with ``generateId()``; render Chat and ``DataStreamHandler``
-- ``components/artifact.tsx``: ensure rendering of streamed artifact remains; no change unless types require minimal tweak
+- ``components/artifact.tsx``: ensure rendering of streamed artifact remains; add support for ``tool-prospectResearch`` and prefer streamed artifact content/title
 - ``components/data-stream-provider.tsx``, ``components/data-stream-handler.tsx``: use as-is to connect stream events to UI
 
 Edits
@@ -118,6 +118,7 @@ Edits
   - Render list grouped by company as before, but from DB results instead of static seed
 - ``app/sales/layout.tsx``
   - Wrap children with ``<DataStreamProvider>`` and ``<ArtifactProvider>`` (see example)
+  - Status: ☑ done
   - Render conversations fetched via ``readAllChats()`` in a left nav (or keep current left sidebar UI but ensure providers are present)
 - ``app/sales/page.tsx``
   - Generate a ``chatId = generateId()`` and render a chat container that includes ``<DataStreamHandler id={chatId} />``
@@ -151,6 +152,17 @@ Edits
   - Extend detection to also read ``tool-prospectResearch`` parts similar to existing deepResearch logic (use ``part.type === 'tool-prospectResearch'`` and check ``output.format === 'prospect_report'``); if present, prefer the streamed artifact content and title
 - ``components/data-stream-handler.tsx`` (optional)
   - Add a branch to handle ``data-researchUpdate`` and forward to a small status list if we want status in the sales UI; otherwise keep for lobby only
+
+BEFORE VERCEL DEPLOY — Critical tasks to enable testing
+- Replace file-based chat store with Neon-backed Drizzle adapter (Vercel FS is read-only):
+  - ``util/chat-store.ts`` should use Drizzle to implement ``createChat``, ``readChat``, ``saveChat``, ``appendMessageToChat``, ``readAllChats``
+- Implement artifact streaming in ``lib/ai/tools/prospect-research.ts`` using ``data-title``, ``data-kind``, ``data-clear``, ``data-textDelta``, ``data-finish``
+- Standardize progress events to ``data-researchUpdate`` in agents (or handle both names in the UI consumer)
+- Confirm client artifact handler appends text deltas:
+  - ``lib/artifacts/text/client.tsx`` already appends on ``data-textDelta`` and toggles visibility
+- Ensure migrations/env are ready:
+  - Migrations define ``Prospect`` and ``Chat.prospectId``; build runs ``tsx lib/db/migrate && next build``
+  - Set env vars on Vercel: ``POSTGRES_URL``, ``OPENAI_API_KEY`` (optional ``REDIS_URL`` if later re-enabling resumable streams)
 
 Verification
 - Trigger ``prospectResearch`` from sales chat and see a "Prospect Research Report" artifact stream in, including the email and talking points

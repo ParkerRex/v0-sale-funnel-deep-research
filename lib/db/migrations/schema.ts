@@ -1,4 +1,3 @@
-import { sql } from "drizzle-orm";
 import {
   boolean,
   foreignKey,
@@ -8,17 +7,38 @@ import {
   primaryKey,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
   varchar,
 } from "drizzle-orm/pg-core";
+
+export const prospect = pgTable(
+  "Prospect",
+  {
+    id: uuid().defaultRandom().primaryKey().notNull(),
+    createdAt: timestamp({ mode: "string" }).notNull(),
+    fullName: text().notNull(),
+    companyName: text().notNull(),
+    workEmail: varchar({ length: 256 }).notNull(),
+  },
+  (table) => {
+    return {
+      Prospect_workEmail_unique: uniqueIndex("Prospect_workEmail_unique").on(
+        table.workEmail,
+      ),
+    };
+  },
+);
 
 export const chat = pgTable(
   "Chat",
   {
     id: uuid().defaultRandom().primaryKey().notNull(),
     createdAt: timestamp({ mode: "string" }).notNull(),
+    updatedAt: timestamp({ mode: "string" }).defaultNow().notNull(),
     userId: uuid().notNull(),
     title: text().notNull(),
+    prospectId: uuid(),
     visibility: varchar().default("private").notNull(),
     isPinned: boolean().default(false).notNull(),
   },
@@ -28,6 +48,11 @@ export const chat = pgTable(
         columns: [table.userId],
         foreignColumns: [user.id],
         name: "Chat_userId_User_id_fk",
+      }),
+      chatProspectIdProspectIdFk: foreignKey({
+        columns: [table.prospectId],
+        foreignColumns: [prospect.id],
+        name: "Chat_prospectId_Prospect_id_fk",
       }),
     };
   },

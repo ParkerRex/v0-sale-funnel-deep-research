@@ -34,7 +34,7 @@ export type EmailGenerationOptions = {
   templateName?: string;
 };
 
-// Pre-defined email templates
+// TODO: actually write these templates.
 export const EMAIL_TEMPLATES: Record<string, EmailTemplate> = {
   introduction: {
     name: "Introduction",
@@ -163,14 +163,14 @@ export function extractPersonalizationElements(
   ];
 
   const roleSpecificPoints = professionalSummary.keyResponsibilities.map(
-    (responsibility) => `your focus on ${responsibility.toLowerCase()}`,
+    (responsibility: string) => `your focus on ${responsibility.toLowerCase()}`,
   );
 
   const connectionMentions =
     internalConnections.hasConnection && internalConnections.connectionDetails
       ? [internalConnections.connectionDetails]
       : [];
-
+  // todo: make these not dumb as hell
   const valuePropositions = [
     "streamline your workflow",
     "improve team efficiency",

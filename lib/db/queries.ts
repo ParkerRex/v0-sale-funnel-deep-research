@@ -1,6 +1,6 @@
 import "server-only";
 import { del } from "@vercel/blob";
-import { and, asc, desc, eq, gt, gte, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, gt, gte, ilike, inArray, or } from "drizzle-orm";
 import type { Attachment } from "@/lib/ai/types";
 import type { ArtifactKind } from "../artifacts/artifact-kind";
 import { db } from "./client";
@@ -9,6 +9,7 @@ import {
   type DBMessage,
   document,
   message,
+  prospect,
   type Suggestion,
   suggestion,
   type User,
@@ -21,6 +22,150 @@ export async function getUserByEmail(email: string): Promise<Array<User>> {
     return await db.select().from(user).where(eq(user.email, email));
   } catch (error) {
     console.error("Failed to get user from database");
+    throw error;
+  }
+}
+
+export async function findOrCreateProspect({
+  fullName,
+  companyName,
+  workEmail,
+}: {
+  fullName: string;
+  companyName: string;
+  workEmail: string;
+}): Promise<{ id: string } | null> {
+  const normalizedEmail = workEmail.trim().toLowerCase();
+  try {
+    const existing = await db
+      .select({ id: prospect.id })
+      .from(prospect)
+      .where(eq(prospect.workEmail, normalizedEmail))
+      .limit(1);
+    if (existing.length > 0) return { id: existing[0].id };
+
+    const inserted = await db
+      .insert(prospect)
+      .values({
+        fullName,
+        companyName,
+        workEmail: normalizedEmail,
+        createdAt: new Date(),
+      })
+      .returning({ id: prospect.id });
+    return inserted[0] ?? null;
+  } catch (error) {
+    console.error("Failed to findOrCreateProspect", error);
+    throw error;
+  }
+}
+
+export async function listProspects({
+  search,
+  limit = 50,
+  offset = 0,
+}: {
+  search?: string;
+  limit?: number;
+  offset?: number;
+}) {
+  try {
+    const where = search
+      ? or(
+          ilike(prospect.fullName, `%${search}%`),
+          ilike(prospect.companyName, `%${search}%`),
+          ilike(prospect.workEmail, `%${search}%`),
+        )
+      : undefined;
+
+    const query = db.select().from(prospect);
+    const rows = await (where ? query.where(where) : query)
+      .limit(limit)
+      .offset(offset)
+      .orderBy(desc(prospect.createdAt));
+    return rows;
+  } catch (error_) {
+    console.error("Failed to listProspects", error_);
+    throw error_;
+  }
+}
+
+export async function createResearchSession({
+  prospectId,
+  userId,
+  title,
+}: {
+  prospectId: string;
+  userId: string;
+  title: string;
+}) {
+  try {
+    const [row] = await db
+      .insert(chat)
+      .values({
+        id: crypto.randomUUID(),
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        userId,
+        title,
+        prospectId,
+        visibility: "private",
+        isPinned: false,
+      })
+      .returning({ id: chat.id });
+    return row;
+  } catch (error) {
+    console.error("Failed to create research session", error);
+    throw error;
+  }
+}
+
+export async function listResearchSessionsByProspect({
+  prospectId,
+  limit = 50,
+  offset = 0,
+}: {
+  prospectId: string;
+  limit?: number;
+  offset?: number;
+}) {
+  try {
+    return await db
+      .select()
+      .from(chat)
+      .where(eq(chat.prospectId, prospectId))
+      .orderBy(desc(chat.updatedAt))
+      .limit(limit)
+      .offset(offset);
+  } catch (error) {
+    console.error("Failed to list research sessions by prospect", error);
+    throw error;
+  }
+}
+
+export async function getResearchSession({ id }: { id: string }) {
+  try {
+    const rows = await db
+      .select({
+        id: chat.id,
+        createdAt: chat.createdAt,
+        updatedAt: chat.updatedAt,
+        title: chat.title,
+        userId: chat.userId,
+        prospectId: chat.prospectId,
+        visibility: chat.visibility,
+        isPinned: chat.isPinned,
+        prospectFullName: prospect.fullName,
+        prospectCompanyName: prospect.companyName,
+        prospectWorkEmail: prospect.workEmail,
+      })
+      .from(chat)
+      .leftJoin(prospect, eq(chat.prospectId, prospect.id))
+      .where(eq(chat.id, id))
+      .limit(1);
+    return rows[0] ?? null;
+  } catch (error) {
+    console.error("Failed to get research session", error);
     throw error;
   }
 }
@@ -106,7 +251,7 @@ export async function tryGetChatById({ id }: { id: string }) {
   try {
     const [selectedChat] = await db.select().from(chat).where(eq(chat.id, id));
     return selectedChat;
-  } catch (error) {
+  } catch (_error) {
     return null;
   }
 }

@@ -1,9 +1,11 @@
+import { DataStreamProvider } from "@/components/data-stream-provider";
 import { Separator } from "@/components/ui/separator";
 import {
   SidebarInset,
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
+import { ArtifactProvider } from "@/components/use-artifact";
 import { AppLeftSidebar } from "./components/app-left-sidebar";
 import { ProspectProvider } from "./components/prospect-context";
 import { AppRightSidebar } from "./components/sales-chat";
@@ -30,24 +32,28 @@ export default function SalesLayout({
               } as React.CSSProperties
             }
           >
-            {/* Main content that pairs with the RIGHT sidebar (variant='inset') */}
-            <SidebarInset>
-              <header className="flex h-12 items-center gap-2 border-b px-3">
-                <div className="text-sm font-medium text-foreground">
-                  Sales Dashboard
-                </div>
-                <Separator orientation="vertical" className="mx-2 h-4" />
-                {/* Push toggle to the right */}
-                <div className="ml-auto">
-                  {/* This trigger is bound to the INNER SidebarProvider (right sidebar). */}
-                  <SidebarTrigger />
-                </div>
-              </header>
-              <main className="flex-1 p-4">{children}</main>
-            </SidebarInset>
+            <DataStreamProvider>
+              <ArtifactProvider>
+                {/* Main content that pairs with the RIGHT sidebar (variant='inset') */}
+                <SidebarInset>
+                  <header className="flex h-12 items-center gap-2 border-b px-3">
+                    <div className="text-sm font-medium text-foreground">
+                      Sales Dashboard
+                    </div>
+                    <Separator orientation="vertical" className="mx-2 h-4" />
+                    {/* Push toggle to the right */}
+                    <div className="ml-auto">
+                      {/* This trigger is bound to the INNER SidebarProvider (right sidebar). */}
+                      <SidebarTrigger />
+                    </div>
+                  </header>
+                  <main className="flex-1 p-4">{children}</main>
+                </SidebarInset>
 
-            {/* Right: collapsible */}
-            <AppRightSidebar />
+                {/* Right: collapsible */}
+                <AppRightSidebar />
+              </ArtifactProvider>
+            </DataStreamProvider>
           </SidebarProvider>
         </ProspectProvider>
       </SidebarProvider>

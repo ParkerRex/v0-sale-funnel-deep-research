@@ -1,4 +1,4 @@
-import type { ChatMessage, DeepResearchReportOutput } from "@/lib/ai/types";
+import type { ChatMessage } from "@/lib/ai/types";
 import type { ArtifactKind } from "@/lib/artifacts/artifact-kind";
 import { textArtifact } from "@/lib/artifacts/text/client";
 import { ScrollArea } from "./ui/scroll-area";
@@ -19,11 +19,19 @@ export interface UIArtifact {
 export function Artifact({ parts }: { parts: ChatMessage["parts"] }) {
   const { artifact: streamedArtifact } = useArtifact();
 
-  // Assume 1 deep research call per message
-  let artifactOutput: DeepResearchReportOutput | null = null;
+  // Assume at most one artifact-producing tool output per message
+  let artifactOutput: {
+    title: string;
+    kind: ArtifactKind;
+    content: string;
+  } | null = null;
   let artifactGenerating: boolean = false;
   for (const part of parts) {
-    if (part.type === "tool-deepResearch" && part.state === "input-available") {
+    if (
+      (part.type === "tool-deepResearch" ||
+        part.type === "tool-prospectResearch") &&
+      part.state === "input-available"
+    ) {
       artifactGenerating = true;
     }
 
@@ -33,6 +41,18 @@ export function Artifact({ parts }: { parts: ChatMessage["parts"] }) {
       part.output.format === "report"
     ) {
       artifactOutput = part.output;
+    }
+
+    if (
+      part.type === "tool-prospectResearch" &&
+      part.state === "output-available" &&
+      part.output.format === "prospect_report"
+    ) {
+      artifactOutput = {
+        title: "Prospect Research Report",
+        kind: "text" as ArtifactKind,
+        content: JSON.stringify(part.output),
+      };
     }
   }
 

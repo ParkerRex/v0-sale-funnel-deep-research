@@ -1,16 +1,23 @@
+import { kv } from "@vercel/kv";
 import { generateId } from "ai";
-import { existsSync, mkdirSync } from "fs";
-import { readdir, readFile, writeFile } from "fs/promises";
-import path from "path";
-import type { ChatData, ChatMessage } from "@/lib/ai/types";
+import type { ChatMessage } from "@/lib/ai/types";
 
-// example implementation for demo purposes
-// in a real app, you would save the chat to a database
-// and use the id from the database entry
+type ChatData = {
+  id: string;
+  messages: ChatMessage[];
+  activeStreamId?: string | null;
+  createdAt: number;
+};
+
+const CHAT_KEY = (id: string) => `chat:${id}`;
+const CHAT_INDEX = "chat:index"; // sorted set by updatedAt
 
 export async function createChat(): Promise<string> {
   const id = generateId();
-  getChatFile(id);
+  const now = Date.now();
+  const data: ChatData = { id, messages: [], createdAt: now };
+  await kv.set(CHAT_KEY(id), data);
+  await kv.zadd(CHAT_INDEX, { score: now, member: id });
   return id;
 }
 
@@ -23,17 +30,19 @@ export async function saveChat({
   activeStreamId?: string | null;
   messages?: ChatMessage[];
 }): Promise<void> {
-  const chat = await readChat(id);
-
-  if (messages !== undefined) {
-    chat.messages = messages;
-  }
-
-  if (activeStreamId !== undefined) {
-    chat.activeStreamId = activeStreamId;
-  }
-
-  writeChat(chat);
+  const existing = await kv.get<ChatData>(CHAT_KEY(id));
+  const base: ChatData = existing ?? {
+    id,
+    messages: [],
+    createdAt: Date.now(),
+  };
+  const next: ChatData = {
+    ...base,
+    messages: messages ?? base.messages,
+    activeStreamId: activeStreamId ?? base.activeStreamId,
+  };
+  await kv.set(CHAT_KEY(id), next);
+  await kv.zadd(CHAT_INDEX, { score: Date.now(), member: id });
 }
 
 export async function appendMessageToChat({
@@ -45,41 +54,29 @@ export async function appendMessageToChat({
 }): Promise<void> {
   const chat = await readChat(id);
   chat.messages.push(message);
-  writeChat(chat);
+  await kv.set(CHAT_KEY(id), chat);
+  await kv.zadd(CHAT_INDEX, { score: Date.now(), member: id });
 }
 
-async function writeChat(chat: ChatData) {
-  await writeFile(await getChatFile(chat.id), JSON.stringify(chat, null, 2));
-}
-
-// TODO return null if the chat does not exist
 export async function readChat(id: string): Promise<ChatData> {
-  return JSON.parse(await readFile(await getChatFile(id), "utf8"));
+  const existing = await kv.get<ChatData>(CHAT_KEY(id));
+  if (existing) return existing;
+  // Auto-create if missing
+  const now = Date.now();
+  const data: ChatData = { id, messages: [], createdAt: now };
+  await kv.set(CHAT_KEY(id), data);
+  await kv.zadd(CHAT_INDEX, { score: now, member: id });
+  return data;
 }
 
 export async function readAllChats(): Promise<ChatData[]> {
-  const chatDir = path.join(process.cwd(), ".chats");
-  const files = await readdir(chatDir, { withFileTypes: true });
-  return Promise.all(
-    files
-      .filter((file) => file.isFile())
-      .map(async (file) => readChat(file.name.replace(".json", ""))),
+  // Read latest 50 chats by updated time
+  const ids = (await kv.zrange(CHAT_INDEX, -50, -1)) as string[];
+  if (ids.length === 0) return [];
+  const results = await Promise.all(
+    ids.map(
+      async (id: string) => (await kv.get<ChatData>(CHAT_KEY(id))) ?? null,
+    ),
   );
-}
-
-async function getChatFile(id: string): Promise<string> {
-  const chatDir = path.join(process.cwd(), ".chats");
-
-  if (!existsSync(chatDir)) mkdirSync(chatDir, { recursive: true });
-
-  const chatFile = path.join(chatDir, `${id}.json`);
-
-  if (!existsSync(chatFile)) {
-    await writeFile(
-      chatFile,
-      JSON.stringify({ id, messages: [], createdAt: Date.now() }, null, 2),
-    );
-  }
-
-  return chatFile;
+  return results.filter((x: ChatData | null): x is ChatData => x != null);
 }

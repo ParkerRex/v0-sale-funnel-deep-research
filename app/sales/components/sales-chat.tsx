@@ -4,6 +4,8 @@ import { Check, ChevronUp, Paperclip, Sparkles, Wrench } from "lucide-react";
 import Image from "next/image";
 import React from "react";
 import { useProspect } from "@/app/sales/components/prospect-context";
+import { DataStreamHandler } from "@/components/data-stream-handler";
+import { useDataStream } from "@/components/data-stream-provider";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -55,6 +57,9 @@ export function AppRightSidebar() {
   const [input, setInput] = React.useState(
     "Draft me a short intro email and key talking points.",
   );
+  // TODO: Wire to real chat id once Neon-backed chat store is in place
+  const chatId = React.useMemo(() => crypto.randomUUID(), []);
+  const { setDataStream } = useDataStream();
 
   function toggleTool(k: ToolKey) {
     setTools((prev) =>
@@ -99,7 +104,7 @@ export function AppRightSidebar() {
     }
   }
 
-  function onSend() {
+  async function onSend() {
     if (!input.trim()) return;
     const uMsg: ChatMessage = {
       id: crypto.randomUUID(),
@@ -109,8 +114,65 @@ export function AppRightSidebar() {
     };
     setMessages((prev) => [...prev, uMsg]);
     setInput("");
-    // Fake latency then respond
-    setTimeout(() => simulateAssistantResponse(uMsg.content), 800);
+
+    // Build a UIMessage payload for /api/chat
+    const prospectPrompt = selectedProspect
+      ? `Run prospect research for: ${selectedProspect.name}, ${selectedProspect.company}, ${selectedProspect.email}. Use the prospectResearch tool. ${uMsg.content}`
+      : uMsg.content;
+
+    const uiMessage = {
+      id: uMsg.id,
+      role: "user",
+      parts: [{ type: "text", text: prospectPrompt }],
+      metadata: {
+        createdAt: new Date(),
+        parentMessageId: null,
+        selectedModel: "gpt-5-mini",
+      },
+    };
+
+    try {
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: chatId,
+          message: uiMessage,
+          trigger: "submit-message",
+          messageId: undefined,
+        }),
+      });
+
+      if (!response.body) return;
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const events = buffer.split("\n\n");
+        buffer = events.pop() || "";
+        for (const evt of events) {
+          const lines = evt.split("\n");
+          for (const line of lines) {
+            if (line.startsWith("data: ")) {
+              const json = line.slice(6);
+              try {
+                const part = JSON.parse(json);
+                setDataStream((prev: any) => [...prev, part]);
+              } catch {
+                // ignore malformed chunks
+              }
+            }
+          }
+        }
+      }
+    } catch {
+      // As a fallback, simulate a response
+      setTimeout(() => simulateAssistantResponse(uMsg.content), 600);
+    }
   }
 
   return (
@@ -261,6 +323,8 @@ export function AppRightSidebar() {
           </div>
         </div>
       </SidebarFooter>
+      {/* Consume data stream for artifact updates */}
+      <DataStreamHandler id={chatId} />
     </Sidebar>
   );
 }

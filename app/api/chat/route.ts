@@ -1,5 +1,4 @@
 import { openai } from "@ai-sdk/openai";
-import { readChat, saveChat } from "@util/chat-store";
 import {
   convertToModelMessages,
   createUIMessageStream,
@@ -8,36 +7,14 @@ import {
   stepCountIs,
   streamText,
 } from "ai";
-import { after } from "next/server";
-import {
-  createResumableStreamContext,
-  type ResumableStreamContext,
-} from "resumable-stream";
 import { systemPrompt } from "@/lib/ai/prompts";
 import { getTools } from "@/lib/ai/tools/tools";
 import type { ChatMessage } from "@/lib/ai/types";
+import { readChat, saveChat } from "@/util/chat-store";
 
-let globalStreamContext: ResumableStreamContext | null = null;
+// Resumable streams optional: disabled by default (no-op)
 
-export function getStreamContext() {
-  if (!globalStreamContext) {
-    try {
-      globalStreamContext = createResumableStreamContext({
-        waitUntil: after,
-      });
-    } catch (error: any) {
-      if (error.message.includes("REDIS_URL")) {
-        console.log(
-          " > Resumable streams are disabled due to missing REDIS_URL",
-        );
-      } else {
-        console.error(error);
-      }
-    }
-  }
-
-  return globalStreamContext;
-}
+export const runtime = "nodejs";
 
 export async function POST(req: Request) {
   const {
@@ -66,9 +43,11 @@ export async function POST(req: Request) {
       }
 
       currentMessages = currentMessages.slice(0, messageIndex);
-      currentMessages.push(prevMessages!);
+      if (prevMessages) currentMessages.push(prevMessages);
     } else {
-      currentMessages = [...currentMessages, prevMessages!];
+      if (prevMessages) {
+        currentMessages = [...currentMessages, prevMessages];
+      }
     }
   } else if (trigger === "regenerate-message") {
     const messageIndex =
@@ -91,7 +70,7 @@ export async function POST(req: Request) {
 
   const messageId = generateId();
 
-  const streamId = generateId();
+  // const streamId = generateId(); // reserved for optional resumable streams
 
   // save the user message
   saveChat({ id, messages: currentMessages, activeStreamId: null });
@@ -111,14 +90,19 @@ export async function POST(req: Request) {
           ({ steps }) => {
             return steps.some((step) => {
               const toolResults = step.content;
-
-              // Don't stop if the tool result is a clarifying question
-              return toolResults.some(
-                (toolResult) =>
+              return toolResults.some((toolResult) => {
+                if (
                   toolResult.type === "tool-result" &&
-                  toolResult.toolName === "deepResearch" &&
-                  (toolResult.output as any).format === "report",
-              );
+                  toolResult.toolName === "prospectResearch" &&
+                  typeof toolResult.output === "object" &&
+                  toolResult.output !== null &&
+                  (toolResult.output as { format?: string }).format ===
+                    "prospect_report"
+                ) {
+                  return true;
+                }
+                return false;
+              });
             });
           },
         ],
@@ -143,16 +127,5 @@ export async function POST(req: Request) {
     },
     generateId: () => messageId,
   });
-  const streamContext = getStreamContext();
-
-  if (streamContext) {
-    console.log("RESPONSE > POST /api/chat: Returning resumable stream");
-    return new Response(
-      await streamContext.resumableStream(streamId, () =>
-        stream.pipeThrough(new JsonToSseTransformStream()),
-      ),
-    );
-  } else {
-    return new Response(stream.pipeThrough(new JsonToSseTransformStream()));
-  }
+  return new Response(stream.pipeThrough(new JsonToSseTransformStream()));
 }
