@@ -14,6 +14,7 @@ import { VercelLogo } from "@/lib/logos";
 export type VCardProps = {
   fullName?: string;
   company?: string;
+  companySize?: string; // e.g., "201-500 employees"
   email?: string;
   className?: string;
   size?: "sm" | "md" | "lg";
@@ -65,12 +66,8 @@ function useCompanyLogo(query: string | undefined, domain?: string) {
 function useUserPhoto(email?: string) {
   const [src, setSrc] = useState<string>("");
   useEffect(() => {
-    if (email?.trim()) {
-      const s = `https://unavatar.io/${encodeURIComponent(email.trim())}?fallback=false`;
-      setSrc(s);
-    } else {
-      setSrc(""); // show zebra pattern placeholder until we have an email
-    }
+    // Always use placeholder - no external avatar service
+    setSrc("/placeholder.svg?height=64&width=64&query=avatar");
   }, [email]);
 
   return { src, setSrc };
@@ -79,6 +76,7 @@ function useUserPhoto(email?: string) {
 export default function VCard({
   fullName = "",
   company = "",
+  companySize = "",
   email = "",
   className,
   size = "md",
@@ -164,18 +162,12 @@ export default function VCard({
             >
               {photoSrc ? (
                 <Image
-                  src={photoSrc || "/placeholder.svg"}
+                  src={photoSrc || "/banksy.jpg"}
                   alt={email ? `Photo of ${displayName}` : "Profile photo"}
                   width={sizes.photo * 2}
                   height={sizes.photo * 2}
                   className="h-full w-full object-cover"
-                  onError={() =>
-                    setPhotoSrc(
-                      `https://i.pravatar.cc/${Math.max(120, sizes.photo * 2)}?u=${encodeURIComponent(
-                        email || displayName,
-                      )}`,
-                    )
-                  }
+                  onError={() => setPhotoSrc("/banksy.jpg")}
                 />
               ) : (
                 <div className="relative h-full w-full">
@@ -226,7 +218,10 @@ export default function VCard({
               )}
             >
               <Building2 className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
-              {displayCompany}
+              <span className="truncate">
+                {displayCompany}
+                {companySize && <span className="text-xs text-muted-foreground ml-1.5">• {companySize}</span>}
+              </span>
             </div>
             <div
               className={cn(
@@ -255,7 +250,7 @@ export default function VCard({
             <div className="flex h-7 w-7 items-center justify-center overflow-hidden rounded bg-secondary ring-1 ring-border">
               {companyLogo ? (
                 <Image
-                  src={companyLogo || "/placeholder.svg"}
+                  src={companyLogo || "/banksy.jpg"}
                   alt={`${displayCompany} logo`}
                   width={28}
                   height={28}

@@ -27,12 +27,11 @@ export default function TeamBar({ members, className }: TeamBarProps) {
   return (
     <div className={cn("grid grid-cols-5 gap-3", className)}>
       {list.map((name, index) => {
-        const url = `https://i.pravatar.cc/64?u=${encodeURIComponent(`${name}-${index}`)}`;
         return (
           <div key={name} className="group flex flex-col items-center">
             <Avatar className="h-12 w-12 shadow-[0_6px_18px_rgba(0,0,0,0.15)] dark:shadow-[0_6px_18px_rgba(0,0,0,0.35)] ring-1 ring-border">
               <AvatarImage
-                src={url || "/placeholder.svg"}
+                src="/placeholder.svg?height=64&width=64&query=avatar"
                 alt={`${name} avatar`}
               />
               <AvatarFallback>{name[0]}</AvatarFallback>

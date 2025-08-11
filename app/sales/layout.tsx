@@ -6,9 +6,11 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { ArtifactProvider } from "@/components/use-artifact";
+import { AddTestAccountPopover } from "./components/add-test-account-popover";
 import { AppLeftSidebar } from "./components/app-left-sidebar";
-import { ProspectProvider } from "./components/prospect-context";
+import { ProspectProviderWithQuery } from "./components/prospect-context-with-query";
 import { AppRightSidebar } from "./components/sales-chat";
+import { ReactQueryProvider } from "./lib/query-client";
 
 export default function SalesLayout({
   children,
@@ -16,10 +18,10 @@ export default function SalesLayout({
   children: React.ReactNode;
 }) {
   return (
-    <>
+    <ReactQueryProvider>
       {/* Outer provider for the left sidebar (non-collapsible). Uses default width. */}
       <SidebarProvider>
-        <ProspectProvider>
+        <ProspectProviderWithQuery>
           {/* Left: fixed, non-collapsible */}
           <AppLeftSidebar />
 
@@ -40,6 +42,7 @@ export default function SalesLayout({
                     <div className="text-sm font-medium text-foreground">
                       Sales Dashboard
                     </div>
+                    <AddTestAccountPopover />
                     <Separator orientation="vertical" className="mx-2 h-4" />
                     {/* Push toggle to the right */}
                     <div className="ml-auto">
@@ -55,8 +58,8 @@ export default function SalesLayout({
               </ArtifactProvider>
             </DataStreamProvider>
           </SidebarProvider>
-        </ProspectProvider>
+        </ProspectProviderWithQuery>
       </SidebarProvider>
-    </>
+    </ReactQueryProvider>
   );
 }

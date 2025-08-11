@@ -82,6 +82,7 @@ export type LinkedInSearchResult = {
   imageUrl?: string;
   connections?: number;
   location?: string;
+  employeeCount?: string; // e.g., "10-50", "51-200", "201-500", "501-1000", "1001-5000", "5000+"
 };
 
 export type LinkedInSearchResponse = {
@@ -278,6 +279,7 @@ async function searchWithApify(
       imageUrl: resultData.profilePicture || resultData.profilePictureUrl,
       connections: resultData.connections || resultData.connectionsCount,
       location: resultData.location,
+      employeeCount: resultData.companySize || resultData.employeeCount || resultData.companyEmployeeCount || undefined,
     };
   } catch (error: any) {
     console.error("Error calling Apify API:", error);
@@ -443,6 +445,7 @@ async function searchWithPhantombuster(
       connections: resultData.connectionDegree === "1st" ? 1 : 
                    resultData.connectionDegree === "2nd" ? 2 : 3,
       location: resultData.location,
+      employeeCount: resultData.companySize || resultData.employeeCount || resultData.companyEmployeeCount || undefined,
     };
   } catch (error: any) {
     console.error("Error calling Phantombuster API:", error);

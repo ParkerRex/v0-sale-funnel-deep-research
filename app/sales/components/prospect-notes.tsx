@@ -1,9 +1,10 @@
 "use client";
 import { useState } from "react";
+import { useProspectWithQuery } from "@/app/sales/components/prospect-context-with-query";
+import { ProspectNotesSkeleton } from "./loading-states";
 import type { Editor, JSONContent } from "@/components/ui/kibo-ui/editor";
 import {
   EditorBubbleMenu,
-  EditorCharacterCount,
   EditorClearFormatting,
   EditorFloatingMenu,
   EditorFormatBold,
@@ -45,6 +46,7 @@ import {
 } from "@/components/ui/kibo-ui/editor";
 
 const ProspectNotes = () => {
+  const { isLoading, selectedProspect } = useProspectWithQuery();
   const [content, setContent] = useState<JSONContent>({
     type: "doc",
     content: [
@@ -322,9 +324,26 @@ const ProspectNotes = () => {
     setContent(json);
     console.log(JSON.stringify(json));
   };
+
+  // Show skeleton while loading
+  if (isLoading) {
+    return <ProspectNotesSkeleton />;
+  }
+
+  // Show placeholder when no prospect is selected
+  if (!selectedProspect) {
+    return (
+      <div className="min-h-[400px] min-w-[600px] overflow-y-auto rounded-lg border border-border bg-card p-4 shadow-sm">
+        <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
+          Select a prospect to view notes
+        </div>
+      </div>
+    );
+  }
+
   return (
     <EditorProvider
-      className="min-h-[400px] min-w-[600px] overflow-y-auto rounded-lg border border-border bg-card p-4 shadow-sm"
+      className="min-h-[400px] w-full overflow-y-auto rounded-lg border border-border bg-card p-4 shadow-sm"
       content={content}
       onUpdate={handleUpdate}
       placeholder="Start typing..."
@@ -380,9 +399,6 @@ const ProspectNotes = () => {
           <EditorTableFix />
         </EditorTableGlobalMenu>
       </EditorTableMenu>
-      <EditorCharacterCount.Words className="text-sm text-muted-foreground">
-        Words:
-      </EditorCharacterCount.Words>
     </EditorProvider>
   );
 };

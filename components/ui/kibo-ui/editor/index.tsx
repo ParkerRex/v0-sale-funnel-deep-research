@@ -658,13 +658,17 @@ export const EditorProvider = ({
       nested: true,
     }),
     TextStyle.configure({ mergeNestedSpanStyles: true }),
-    Link.configure({
+    Link.extend({
+      name: 'customLink',
+    }).configure({
       openOnClick: false,
       HTMLAttributes: {
         class: cn("text-primary underline"),
       },
     }),
-    Underline,
+    Underline.extend({
+      name: 'customUnderline',
+    }),
   ];
   return (
     <TooltipProvider>

@@ -50,7 +50,7 @@ export class LinkedInAgent {
           {
             role: "system",
             content: `You are a professional researcher extracting key information from LinkedIn profiles. 
-            Extract the current title, estimate time in role, infer key responsibilities, and summarize recent activity.
+            Extract the current title, estimate time in role, infer key responsibilities, summarize recent activity, and identify company size.
             Be specific and professional in your analysis. If information is not available, make reasonable inferences based on the role and company.`,
           },
           {
@@ -64,6 +64,7 @@ Focus on:
 - How long they've been in their current role (estimate if not explicit)
 - Key responsibilities you can infer from their profile and role
 - Recent posts, articles, or professional activity (summarize if available)
+- Company size (format as "X-Y employees" if available, e.g., "201-500 employees")
 
 If specific information is missing, make educated inferences based on typical responsibilities for their role and industry.`,
           },
@@ -117,6 +118,7 @@ If specific information is missing, make educated inferences based on typical re
     profile_summary: string;
     skills?: string[];
     education?: string;
+    employeeCount?: string;
   }> {
     // Use the real LinkedIn search implementation
     const options: LinkedInSearchOptions = {
@@ -158,6 +160,7 @@ If specific information is missing, make educated inferences based on typical re
       profile_summary: response.result.profileSummary || "No summary available",
       skills: response.result.skills,
       education: response.result.education,
+      employeeCount: response.result.employeeCount,
     };
   }
 

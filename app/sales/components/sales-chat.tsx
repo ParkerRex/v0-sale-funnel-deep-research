@@ -2,7 +2,7 @@
 
 import type { DataUIPart } from "ai";
 import React from "react";
-import { useProspect } from "@/app/sales/components/prospect-context";
+import { useProspectWithQuery } from "@/app/sales/components/prospect-context-with-query";
 import {
   Conversation,
   ConversationContent,
@@ -10,7 +10,6 @@ import {
 import {
   Message as AIMessage,
   MessageContent as AIMessageContent,
-  MessageAvatar,
 } from "@/components/ai-elements/message";
 import {
   PromptInput,
@@ -24,6 +23,7 @@ import { Artifact } from "@/components/artifact";
 import { DataStreamHandler } from "@/components/data-stream-handler";
 import { useDataStream } from "@/components/data-stream-provider";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Sidebar,
@@ -31,6 +31,7 @@ import {
   SidebarFooter,
   SidebarHeader,
 } from "@/components/ui/sidebar";
+import Image from "next/image";
 // replaced textarea/button footer with ai-elements PromptInput
 import type { ResearchUpdate } from "@/lib/ai/tools/research-updates-schema";
 import type {
@@ -54,7 +55,7 @@ const TOOL_KEYS = [
 type ToolKey = (typeof TOOL_KEYS)[number];
 
 export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
-  const { selectedProspect, addInteraction } = useProspect();
+  const { selectedProspect, addInteraction } = useProspectWithQuery();
   const [messages, setMessages] = React.useState<ChatMessage[]>([]);
   const [input, setInput] = React.useState("");
   const [chatId, setChatId] = React.useState<string | null>(chatIdProp ?? null);
@@ -265,16 +266,15 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
       side="right"
       variant="inset"
       collapsible="offcanvas"
-      className="border-l"
+      className="border-l flex flex-col h-full"
     >
-      <SidebarHeader className="p-2" />
-      <SidebarContent>
-        <div className="flex flex-col gap-2 p-2">
-          {/* Research progress chips */}
-          <Task defaultOpen={true}>
+      {/* Header section with research progress */}
+      <SidebarHeader className="flex-shrink-0 border-b">
+        <div className="p-3">
+          <Task defaultOpen={false}>
             <TaskTrigger title="Research Progress" />
             <TaskContent>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2 mt-2">
                 {researchUpdates.length === 0 ? (
                   <span className="text-xs text-muted-foreground">
                     No updates yet
@@ -284,7 +284,7 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
                     <Badge
                       key={u.id}
                       variant={u.type === "completed" ? "default" : "secondary"}
-                      className="inline-flex items-center gap-1"
+                      className="inline-flex items-center gap-1 text-xs"
                     >
                       {u.type === "completed" ? "✓" : "•"} {u.title}
                     </Badge>
@@ -293,72 +293,88 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
               </div>
             </TaskContent>
           </Task>
-
-          {/* Conversation using ai-elements */}
-          <div className="h-[calc(100svh-260px)] rounded-md border">
-            <Conversation>
-              <ConversationContent className="space-y-4 p-3">
-                {messages.map((m) => (
-                  <AIMessage key={m.id} from={m.role}>
-                    <MessageAvatar
-                      src={
-                        m.role === "assistant"
-                          ? "/sparkles.svg"
-                          : selectedProspect?.avatarUrl ||
-                            "/placeholder.svg?height=48&width=48&query=user%20avatar"
-                      }
-                      name={
-                        m.role === "assistant" ? "AI" : selectedProspect?.name
-                      }
-                    />
-                    <AIMessageContent>
-                      <pre className="whitespace-pre-wrap break-words font-sans text-[13px]">
-                        {m.content}
-                      </pre>
-                    </AIMessageContent>
-                  </AIMessage>
-                ))}
-                {assistantStream && (
-                  <AIMessage from="assistant">
-                    <MessageAvatar src="/sparkles.svg" name="AI" />
-                    <AIMessageContent>
-                      <pre className="whitespace-pre-wrap break-words font-sans text-[13px]">
-                        {assistantStream}
-                      </pre>
-                    </AIMessageContent>
-                  </AIMessage>
-                )}
-              </ConversationContent>
-            </Conversation>
-          </div>
-
-          {/* Artifact dock (driven by streamed events) */}
-          <div className="mt-3">
-            {(() => {
-              const emptyParts: UIChatMessage["parts"] = [];
-              return <Artifact parts={emptyParts} />;
-            })()}
-          </div>
         </div>
+      </SidebarHeader>
+      
+      {/* Main content area - scrollable messages */}
+      <SidebarContent className="flex-1 overflow-hidden p-0">
+        <Conversation className="h-full">
+          <ConversationContent className="px-4 py-4">
+            {messages.length === 0 && !assistantStream && (
+              <div className="flex flex-col items-center justify-center py-12 text-center">
+                <p className="text-sm text-muted-foreground">
+                  How can I help you with {selectedProspect?.name || "your prospects"}?
+                </p>
+              </div>
+            )}
+            <div className="space-y-4">
+              {messages.map((m) => (
+                <AIMessage key={m.id} from={m.role}>
+                  <AIMessageContent>
+                    <div className="whitespace-pre-wrap break-words text-sm">
+                      {m.content}
+                    </div>
+                  </AIMessageContent>
+                </AIMessage>
+              ))}
+              {assistantStream && (
+                <AIMessage from="assistant">
+                  <AIMessageContent>
+                    <div className="whitespace-pre-wrap break-words text-sm">
+                      {assistantStream}
+                    </div>
+                  </AIMessageContent>
+                </AIMessage>
+              )}
+            </div>
+          </ConversationContent>
+          <ConversationScrollButton />
+        </Conversation>
       </SidebarContent>
-      <SidebarFooter className="p-3">
+      
+      {/* Fixed footer with input */}
+      <SidebarFooter className="flex-shrink-0 border-t p-0">
+        {/* Quick action tags above the input field */}
+        {selectedProspect && (
+          <div className="flex flex-wrap gap-2 mb-3">
+            <button
+              onClick={() => {
+                const promptText = `Generate prospect report for ${selectedProspect.name}`;
+                setInput(promptText);
+                setTimeout(() => onSend(), 100);
+              }}
+              className="px-3 py-1.5 text-sm rounded-full border border-border bg-background hover:bg-accent transition-colors"
+            >
+              Generate prospect report for {selectedProspect.name}
+            </button>
+            <button
+              onClick={() => {
+                const promptText = `Research this prospect and draft an outreach email`;
+                setInput(promptText);
+                setTimeout(() => onSend(), 100);
+              }}
+              className="px-3 py-1.5 text-sm rounded-full border border-border bg-background hover:bg-accent transition-colors"
+            >
+              Research & draft email
+            </button>
+            <button
+              onClick={() => {
+                const promptText = `Generate talking points for my next call`;
+                setInput(promptText);
+                setTimeout(() => onSend(), 100);
+              }}
+              className="px-3 py-1.5 text-sm rounded-full border border-border bg-background hover:bg-accent transition-colors"
+            >
+              Generate talking points
+            </button>
+          </div>
+        )}
         <PromptInput
           onSubmit={(e) => {
             e.preventDefault();
             void onSend();
           }}
         >
-          <PromptInputToolbar>
-            <Suggestions>
-              {[
-                "Research this prospect and draft an outreach email",
-                "Generate talking points for my next call with the prospect",
-                "Summarize this person's role and recent activity",
-              ].map((s) => (
-                <Suggestion key={s} suggestion={s} onClick={setInput} />
-              ))}
-            </Suggestions>
-          </PromptInputToolbar>
           <PromptInputTextarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
@@ -367,7 +383,7 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
             maxHeight={160}
           />
           <div className="flex items-center justify-end p-1">
-            <PromptInputSubmit aria-label="Send" />
+            <PromptInputSubmit aria-label="Send" disabled={!input.trim()} />
           </div>
         </PromptInput>
       </SidebarFooter>

@@ -1,12 +1,19 @@
 "use client";
 
-import { Mail, Phone } from "lucide-react";
+import { Mail, Phone, Search, Share2 } from "lucide-react";
 import Image from "next/image";
 import React from "react";
-import { useProspect } from "@/app/sales/components/prospect-context";
+import { useProspectWithQuery } from "@/app/sales/components/prospect-context-with-query";
 import type { Prospect } from "@/app/sales/data/prospects";
 import { relativeTimeFromNow } from "@/app/sales/data/relative-time";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuSeparator,
+  ContextMenuTrigger,
+} from "@/components/ui/context-menu";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
@@ -57,8 +64,8 @@ function groupByCompany(list: Prospect[]): CompanyRow[] {
 }
 
 export function AppLeftSidebar() {
-  const { selectedId, setSelectedId, globalQuery, setGlobalQuery, prospects } =
-    useProspect();
+  const { selectedId, setSelectedId, globalQuery, setGlobalQuery, prospects, isLoading } =
+    useProspectWithQuery();
   const [view, setView] = React.useState<"people" | "companies">("people");
 
   const q = globalQuery.trim().toLowerCase();
@@ -102,6 +109,14 @@ export function AppLeftSidebar() {
     if (best) setSelectedId(best.id);
   }
 
+  // Handle context menu actions - all currently stub to select the record
+  function handleContextAction(action: string, targetId: string) {
+    // For now, all actions just select the record
+    setSelectedId(targetId);
+    // Future: Add specific logic per action type
+    // console.log(`Context action: ${action} for ${targetId}`);
+  }
+
   return (
     <Sidebar side="left" collapsible="none" className="border-r">
       <SidebarHeader className="p-3">
@@ -119,137 +134,178 @@ export function AppLeftSidebar() {
             </TabsTrigger>
           </TabsList>
         </Tabs>
-        <Input
-          value={globalQuery}
-          onChange={(e) => setGlobalQuery(e.target.value)}
-          placeholder="Search people and companies..."
-          className="mt-2 h-8"
-        />
+        <div className="relative mt-2">
+          <span className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground">
+            <Search className="h-3.5 w-3.5" aria-hidden />
+          </span>
+          <Input
+            value={globalQuery}
+            onChange={(e) => setGlobalQuery(e.target.value)}
+            placeholder="Search people and companies..."
+            className="h-9 bg-secondary/60 text-foreground placeholder:text-muted-foreground border-2 pl-8 pr-2 border-border focus-visible:ring-ring/40"
+          />
+        </div>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupContent>
-            <ScrollArea className="h-[calc(100svh-192px)] px-2">
+            <ScrollArea className="h-[calc(100svh-192px)] px-1">
               {view === "people" ? (
-                <ul className="flex flex-col pb-2">
+                <ul className="flex flex-col gap-0.5 pb-2">
                   {filteredPeople.map((p) => {
                     const active = selectedId === p.id;
                     return (
                       <li key={p.id}>
-                        <button
-                          type="button"
-                          tabIndex={0}
-                          aria-pressed={active}
-                          onClick={() => setSelectedId(p.id)}
-                          onKeyDown={(e) => handleKeyActivate(e, p.id)}
-                          className={cn(
-                            "group flex w-full items-center gap-3 rounded-[var(--radius-md)] px-2 py-2",
-                            "hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                            active ? "bg-muted/70 ring-1 ring-ring" : "",
-                          )}
-                        >
-                          {/* Avatar */}
-                          <div className="relative size-8 shrink-0 overflow-hidden rounded-[50%]">
-                            <Image
-                              src={
-                                p.avatarUrl ||
-                                "/placeholder.svg?height=64&width=64&query=avatar"
-                              }
-                              alt={`${p.name} avatar`}
-                              fill
-                              sizes="32px"
-                            />
-                          </div>
+                        <ContextMenu>
+                          <ContextMenuTrigger asChild>
+                            <button
+                              type="button"
+                              tabIndex={0}
+                              aria-pressed={active}
+                              onClick={() => setSelectedId(p.id)}
+                              onKeyDown={(e) => handleKeyActivate(e, p.id)}
+                              className={cn(
+                                "group flex w-full items-center justify-between rounded-lg px-3 py-2 transition-colors",
+                                "hover:bg-accent/10 dark:hover:bg-accent/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                                active ? "bg-accent/20 dark:bg-accent/10" : "",
+                              )}
+                            >
+                              {/* Just the name */}
+                              <div className="truncate text-sm font-medium text-foreground">
+                                {p.name}
+                              </div>
 
-                          {/* Main text */}
-                          <div className="min-w-0 flex-1">
-                            <div className="truncate text-sm font-medium text-foreground">
-                              {p.name}
-                            </div>
-                            <div className="truncate text-xs text-muted-foreground">
-                              {p.title} • {p.company}
-                            </div>
-                          </div>
-
-                          {/* Right meta */}
-                          <div className="ml-2 flex flex-col items-end gap-1">
-                            <span className="whitespace-nowrap text-[10px] text-muted-foreground">
-                              {relativeTimeFromNow(p.lastContacted)}
-                            </span>
-                            <div className="hidden items-center gap-1 group-hover:flex">
-                              <a
-                                href={`mailto:${p.email}`}
-                                aria-label={`Email ${p.name}`}
-                                className="rounded-[var(--radius-sm)] p-1 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-                                onClick={(e) => e.stopPropagation()}
-                              >
-                                <Mail className="size-3.5" />
-                              </a>
-                              <a
-                                href={`tel:${p.phone}`}
-                                aria-label={`Call ${p.name}`}
-                                className="rounded-[var(--radius-sm)] p-1 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-                                onClick={(e) => e.stopPropagation()}
-                              >
-                                <Phone className="size-3.5" />
-                              </a>
-                            </div>
-                          </div>
-                        </button>
+                              {/* Right meta */}
+                              <div className="flex items-center gap-1">
+                                <span className="whitespace-nowrap text-[10px] text-muted-foreground">
+                                  {relativeTimeFromNow(p.lastContacted)}
+                                </span>
+                                <a
+                                  href={`mailto:${p.email}`}
+                                  aria-label={`Email ${p.name}`}
+                                  className={cn(
+                                    "rounded-[var(--radius-sm)] p-1 text-muted-foreground hover:bg-muted hover:text-foreground transition-all",
+                                    "opacity-0 group-hover:opacity-100"
+                                  )}
+                                  onClick={(e) => e.stopPropagation()}
+                                >
+                                  <Mail className="size-3.5" />
+                                </a>
+                                <a
+                                  href={`tel:${p.phone}`}
+                                  aria-label={`Call ${p.name}`}
+                                  className={cn(
+                                    "rounded-[var(--radius-sm)] p-1 text-muted-foreground hover:bg-muted hover:text-foreground transition-all",
+                                    "opacity-0 group-hover:opacity-100"
+                                  )}
+                                  onClick={(e) => e.stopPropagation()}
+                                >
+                                  <Phone className="size-3.5" />
+                                </a>
+                              </div>
+                            </button>
+                          </ContextMenuTrigger>
+                          <ContextMenuContent className="w-48">
+                            <ContextMenuItem
+                              onClick={() => handleContextAction("call", p.id)}
+                            >
+                              <Phone className="mr-2 h-4 w-4" />
+                              Call Customer
+                            </ContextMenuItem>
+                            <ContextMenuItem
+                              onClick={() => handleContextAction("email", p.id)}
+                            >
+                              <Mail className="mr-2 h-4 w-4" />
+                              Email Customer
+                            </ContextMenuItem>
+                            <ContextMenuSeparator />
+                            <ContextMenuItem
+                              onClick={() => handleContextAction("research", p.id)}
+                            >
+                              <Search className="mr-2 h-4 w-4" />
+                              New Research Session
+                            </ContextMenuItem>
+                            <ContextMenuItem
+                              onClick={() => handleContextAction("share", p.id)}
+                            >
+                              <Share2 className="mr-2 h-4 w-4" />
+                              Share Contact
+                            </ContextMenuItem>
+                          </ContextMenuContent>
+                        </ContextMenu>
                       </li>
                     );
                   })}
                 </ul>
               ) : (
-                <ul className="flex flex-col pb-2">
+                <ul className="flex flex-col gap-0.5 pb-2">
                   {companyRows.map((row) => {
                     const isCompanyActive = row.people.some(
                       (p) => p.id === selectedId,
                     );
                     return (
                       <li key={row.company}>
-                        <button
-                          type="button"
-                          tabIndex={0}
-                          aria-pressed={isCompanyActive}
-                          onClick={() => selectCompany(row)}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter" || e.key === " ") {
-                              e.preventDefault();
-                              selectCompany(row);
-                            }
-                          }}
-                          className={cn(
-                            "group flex w-full items-center gap-3 rounded-[var(--radius-md)] px-2 py-2",
-                            "hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                            isCompanyActive
-                              ? "bg-muted/70 ring-1 ring-ring"
-                              : "",
-                          )}
-                        >
-                          {/* Company avatar (initial) */}
-                          <div className="flex size-8 shrink-0 items-center justify-center rounded-[50%] bg-muted text-[11px] font-semibold">
-                            {row.company.slice(0, 2).toUpperCase()}
-                          </div>
+                        <ContextMenu>
+                          <ContextMenuTrigger asChild>
+                            <button
+                              type="button"
+                              tabIndex={0}
+                              aria-pressed={isCompanyActive}
+                              onClick={() => selectCompany(row)}
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter" || e.key === " ") {
+                                  e.preventDefault();
+                                  selectCompany(row);
+                                }
+                              }}
+                              className={cn(
+                                "group flex w-full items-center justify-between rounded-lg px-3 py-2 transition-colors",
+                                "hover:bg-accent/10 dark:hover:bg-accent/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                                isCompanyActive
+                                  ? "bg-accent/20 dark:bg-accent/10"
+                                  : "",
+                              )}
+                            >
+                              {/* Just the company name */}
+                              <div className="truncate text-sm font-medium text-foreground">
+                                {row.company}
+                              </div>
 
-                          {/* Main text */}
-                          <div className="min-w-0 flex-1">
-                            <div className="truncate text-sm font-medium text-foreground">
-                              {row.company}
-                            </div>
-                            <div className="truncate text-xs text-muted-foreground">
-                              {row.people.length} contacts •{" "}
-                              {row.topTitles.join(", ")}
-                            </div>
-                          </div>
-
-                          {/* Right meta */}
-                          <div className="ml-2 flex flex-col items-end">
-                            <span className="whitespace-nowrap text-[10px] text-muted-foreground">
-                              {relativeTimeFromNow(row.lastContacted)}
-                            </span>
-                          </div>
-                        </button>
+                              {/* Right meta */}
+                              <span className="whitespace-nowrap text-[10px] text-muted-foreground">
+                                {relativeTimeFromNow(row.lastContacted)}
+                              </span>
+                            </button>
+                          </ContextMenuTrigger>
+                          <ContextMenuContent className="w-48">
+                            <ContextMenuItem
+                              onClick={() => {
+                                const best = [...row.people].sort(
+                                  (a, b) =>
+                                    new Date(b.lastContacted).getTime() -
+                                    new Date(a.lastContacted).getTime(),
+                                )[0];
+                                if (best) handleContextAction("research", best.id);
+                              }}
+                            >
+                              <Search className="mr-2 h-4 w-4" />
+                              New Research Session
+                            </ContextMenuItem>
+                            <ContextMenuItem
+                              onClick={() => {
+                                const best = [...row.people].sort(
+                                  (a, b) =>
+                                    new Date(b.lastContacted).getTime() -
+                                    new Date(a.lastContacted).getTime(),
+                                )[0];
+                                if (best) handleContextAction("share", best.id);
+                              }}
+                            >
+                              <Share2 className="mr-2 h-4 w-4" />
+                              Share Company
+                            </ContextMenuItem>
+                          </ContextMenuContent>
+                        </ContextMenu>
                       </li>
                     );
                   })}
@@ -262,12 +318,12 @@ export function AppLeftSidebar() {
       <SidebarFooter className="border-t">
         <div className="flex items-center gap-3 p-2">
           <Avatar className="size-8">
-            <AvatarImage src="/sales-person-avatar.png" alt="Alex Rivera" />
-            <AvatarFallback>AR</AvatarFallback>
+            <AvatarImage src="/mfdoom.png" alt="MF DOOM" />
+            <AvatarFallback />
           </Avatar>
           <div className="min-w-0">
             <div className="truncate text-sm font-medium text-foreground">
-              Alex Rivera
+              MF DOOM
             </div>
             <div className="truncate text-xs text-muted-foreground">
               Account Executive

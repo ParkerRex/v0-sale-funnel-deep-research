@@ -6,10 +6,17 @@ import type { Prospect as DBProspect } from "@/lib/db/schema";
 
 export type Interaction = {
   id: string;
-  type: "call" | "email" | "meeting" | "note" | "ai-artifact" | "research";
+  type: "call" | "email" | "meeting" | "note" | "ai-artifact" | "research" | "signup" | "research-session";
   summary: string;
   timestamp: string;
   details?: string;
+};
+
+export type ResearchSession = {
+  id: string;
+  title: string;
+  createdAt: string;
+  updatedAt: string;
 };
 
 type State = {
@@ -21,6 +28,7 @@ type State = {
   interactionsByProspect: Record<string, Interaction[]>;
   upsertNote: (prospectId: string, note: string) => void;
   notesByProspect: Record<string, string>;
+  researchSessionsByProspect: Record<string, ResearchSession[]>;
   // Global search (shared across views)
   globalQuery: string;
   setGlobalQuery: (q: string) => void;
@@ -39,6 +47,9 @@ export function ProspectProvider({ children }: { children: React.ReactNode }) {
   const [notesByProspect, setNotes] = React.useState<Record<string, string>>(
     {},
   );
+  const [researchSessionsByProspect, setResearchSessions] = React.useState<
+    Record<string, ResearchSession[]>
+  >({});
 
   React.useEffect(() => {
     let abort = false;
@@ -58,6 +69,10 @@ export function ProspectProvider({ children }: { children: React.ReactNode }) {
             (r.createdAt instanceof Date
               ? r.createdAt.toISOString()
               : (r.createdAt as unknown as string)) ?? new Date().toISOString(),
+          signupDate:
+            (r.createdAt instanceof Date
+              ? r.createdAt.toISOString()
+              : (r.createdAt as unknown as string)) ?? new Date().toISOString(),
           avatarUrl: "/placeholder.svg?height=64&width=64&query=avatar",
         }));
         if (!abort) {
@@ -69,6 +84,42 @@ export function ProspectProvider({ children }: { children: React.ReactNode }) {
       }
     }
     void load();
+    return () => {
+      abort = true;
+    };
+  }, [selectedId]);
+
+  // Fetch research sessions when prospect is selected
+  React.useEffect(() => {
+    if (!selectedId) return;
+    
+    let abort = false;
+    async function loadResearchSessions() {
+      try {
+        const res = await fetch(`/api/research-sessions?prospectId=${selectedId}`);
+        const json = await res.json();
+        const sessions = json.sessions ?? [];
+        
+        if (!abort && selectedId) {
+          setResearchSessions((prev) => ({
+            ...prev,
+            [selectedId]: sessions.map((s: any) => ({
+              id: s.id,
+              title: s.title,
+              createdAt: s.createdAt instanceof Date 
+                ? s.createdAt.toISOString() 
+                : s.createdAt,
+              updatedAt: s.updatedAt instanceof Date 
+                ? s.updatedAt.toISOString() 
+                : s.updatedAt,
+            }))
+          }));
+        }
+      } catch {
+        // no-op
+      }
+    }
+    void loadResearchSessions();
     return () => {
       abort = true;
     };
@@ -108,6 +159,7 @@ export function ProspectProvider({ children }: { children: React.ReactNode }) {
     interactionsByProspect,
     upsertNote,
     notesByProspect,
+    researchSessionsByProspect,
     globalQuery,
     setGlobalQuery,
   };

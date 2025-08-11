@@ -1,7 +1,8 @@
 "use client";
 
 import type { ChatStatus } from "ai";
-import { Loader2Icon, SendIcon, SquareIcon, XIcon } from "lucide-react";
+import { Loader2Icon, SquareIcon, XIcon } from "lucide-react";
+import Image from "next/image";
 import type {
   ComponentProps,
   HTMLAttributes,
@@ -202,13 +203,29 @@ export type PromptInputSubmitProps = ComponentProps<typeof Button> & {
 
 export const PromptInputSubmit = ({
   className,
-  variant = "default",
+  variant = "ghost",
   size = "icon",
   status,
   children,
+  disabled,
   ...props
 }: PromptInputSubmitProps) => {
-  let Icon = <SendIcon className="size-4" />;
+  const isDisabled = disabled ?? false;
+  
+  let Icon = (
+    <Image
+      src="/arrow-up.svg"
+      alt="Send"
+      width={16}
+      height={16}
+      className={cn(
+        "transition-all",
+        isDisabled 
+          ? "opacity-50" 
+          : "opacity-100 dark:invert"
+      )}
+    />
+  );
 
   if (status === "submitted") {
     Icon = <Loader2Icon className="size-4 animate-spin" />;
@@ -220,10 +237,11 @@ export const PromptInputSubmit = ({
 
   return (
     <Button
-      className={cn("gap-1.5 rounded-lg", className)}
+      className={cn("h-8 w-8 rounded-full p-0", className)}
       size={size}
       type="submit"
       variant={variant}
+      disabled={isDisabled}
       {...props}
     >
       {children ?? Icon}

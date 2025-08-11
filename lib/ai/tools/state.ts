@@ -13,6 +13,7 @@ export const ProfessionalSummarySchema = z.object({
   timeInRole: z.string(),
   keyResponsibilities: z.array(z.string()),
   recentActivity: z.string(),
+  companySize: z.string().optional(), // e.g., "201-500 employees"
 });
 
 export const InternalConnectionsSchema = z.object({

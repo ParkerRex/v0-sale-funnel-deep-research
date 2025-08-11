@@ -1,6 +1,5 @@
 "use server";
 
-import { createHash } from "node:crypto";
 import { getCompanyBrand } from "./get-brand";
 import { normalizeToken, stripAccents } from "@/lib/text-utils";
 
@@ -76,16 +75,8 @@ function generateCandidates(fullName: string, domain: string) {
 }
 
 async function gravatarExists(email: string): Promise<boolean> {
-  try {
-    const hash = createHash("md5")
-      .update(email.trim().toLowerCase())
-      .digest("hex");
-    const url = `https://www.gravatar.com/avatar/${hash}?d=404&s=80`;
-    const res = await fetch(url, { method: "GET" });
-    return res.ok;
-  } catch {
-    return false;
-  }
+  // Gravatar check disabled - no external avatar services
+  return false;
 }
 
 /**
