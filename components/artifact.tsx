@@ -77,17 +77,36 @@ export function Artifact({ parts }: { parts: ChatMessage["parts"] }) {
     throw new Error("Artifact definition not found!");
   }
 
+  const isResearchReport =
+    artifact.title.toLowerCase().includes("research") ||
+    artifact.title.toLowerCase().includes("prospect");
+
   return (
     <div
       data-testid="artifact"
       className="mt-4 rounded-lg border bg-background"
     >
       <div className="border-b p-4">
-        <h3 className="font-semibold text-lg">{artifact.title}</h3>
+        <div className="flex items-center justify-between">
+          <h3 className="font-semibold text-lg">{artifact.title}</h3>
+          {artifact.status === "streaming" && (
+            <div className="flex items-center gap-2 text-muted-foreground text-sm">
+              <div className="h-2 w-2 animate-pulse rounded-full bg-blue-500" />
+              Generating...
+            </div>
+          )}
+        </div>
+        {isResearchReport && (
+          <p className="mt-1 text-muted-foreground text-sm">
+            AI-generated research report with insights and recommendations
+          </p>
+        )}
       </div>
       <div className="p-4">
         <ScrollArea className="h-[600px]">
-          <artifactDefinition.content content={artifact.content} />
+          <div className={isResearchReport ? "prose prose-sm max-w-none" : ""}>
+            <artifactDefinition.content content={artifact.content} />
+          </div>
         </ScrollArea>
       </div>
     </div>

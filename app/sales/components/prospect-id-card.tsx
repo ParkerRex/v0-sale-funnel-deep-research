@@ -4,7 +4,10 @@ import { memo } from "react";
 import VCard from "@/app/contact/components/v-card";
 import { useProspectWithQuery } from "@/app/sales/components/prospect-context-with-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { CompletedResearchDisplay } from "./completed-research-display";
 import { ProspectIdCardSkeleton } from "./loading-states";
+import { ManualResearchTrigger } from "./manual-research-trigger";
+import { ResearchProgressVisualization } from "./research-progress-visualization";
 
 export const ProspectIdCard = memo(function ProspectIdCard() {
   const { selectedProspect, addInteraction, isLoading } =
@@ -52,28 +55,57 @@ export const ProspectIdCard = memo(function ProspectIdCard() {
         companySize={selectedProspect.companySize}
         size="md"
       />
-      <div className="flex gap-2">
-        <button
-          onClick={() => logAction("call")}
-          className="flex items-center justify-center gap-2 rounded-lg border border-border bg-background px-4 py-2 font-medium text-sm transition-colors hover:bg-secondary/50"
-        >
-          <Phone className="h-4 w-4" />
-          Call
-        </button>
-        <button
-          onClick={() => logAction("email")}
-          className="flex items-center justify-center gap-2 rounded-lg border border-border bg-background px-4 py-2 font-medium text-sm transition-colors hover:bg-secondary/50"
-        >
-          <Mail className="h-4 w-4" />
-          Email
-        </button>
-        <button
-          onClick={() => logAction("meeting")}
-          className="flex items-center justify-center gap-2 rounded-lg border border-border bg-background px-4 py-2 font-medium text-sm transition-colors hover:bg-secondary/50"
-        >
-          <Calendar className="h-4 w-4" />
-          Schedule
-        </button>
+
+      {/* Research Progress Visualization */}
+      {selectedProspect && (
+        <ResearchProgressVisualization
+          prospectId={selectedProspect.id}
+          compact={true}
+        />
+      )}
+
+      {/* Completed Research Display */}
+      {selectedProspect && (
+        <CompletedResearchDisplay prospectId={selectedProspect.id} />
+      )}
+
+      <div className="space-y-3">
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => logAction("call")}
+            className="flex items-center justify-center gap-2 rounded-lg border border-border bg-background px-4 py-2 font-medium text-sm transition-colors hover:bg-secondary/50"
+          >
+            <Phone className="h-4 w-4" />
+            Call
+          </button>
+          <button
+            type="button"
+            onClick={() => logAction("email")}
+            className="flex items-center justify-center gap-2 rounded-lg border border-border bg-background px-4 py-2 font-medium text-sm transition-colors hover:bg-secondary/50"
+          >
+            <Mail className="h-4 w-4" />
+            Email
+          </button>
+          <button
+            type="button"
+            onClick={() => logAction("meeting")}
+            className="flex items-center justify-center gap-2 rounded-lg border border-border bg-background px-4 py-2 font-medium text-sm transition-colors hover:bg-secondary/50"
+          >
+            <Calendar className="h-4 w-4" />
+            Schedule
+          </button>
+        </div>
+
+        {/* Manual Research Trigger */}
+        {selectedProspect && (
+          <ManualResearchTrigger
+            prospect={selectedProspect}
+            variant="outline"
+            size="sm"
+            className="w-full"
+          />
+        )}
       </div>
     </div>
   );

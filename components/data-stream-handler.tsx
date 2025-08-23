@@ -1,8 +1,10 @@
 "use client";
+import type { DataUIPart } from "ai";
 import { useEffect, useRef } from "react";
 import { artifactDefinitions, type UIArtifact } from "@/components/artifact";
 import { useDataStream } from "@/components/data-stream-provider";
 import { initialArtifactData, useArtifact } from "@/components/use-artifact";
+import type { CustomUIDataTypes } from "@/lib/ai/types";
 
 export type DataStreamDelta = {
   type:
@@ -32,6 +34,12 @@ export function DataStreamHandler({ id }: { id: string }) {
     lastProcessedIndex.current = dataStream.length - 1;
 
     newDeltas.forEach((delta) => {
+      // Handle research updates - these come from the research stream
+      if (delta.type === "data-researchUpdate" && delta.data) {
+        // Research updates are handled by the research status provider
+        // via the research stream manager, so we don't need to process them here
+        return;
+      }
       const artifactDefinition = artifactDefinitions.find(
         (artifactDefinition) => artifactDefinition.kind === artifact.kind,
       );

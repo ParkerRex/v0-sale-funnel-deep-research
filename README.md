@@ -2,23 +2,26 @@
 
 **Deep Research Funnel** is an AI-powered B2B sales intelligence platform that automates prospect research and generates personalized outreach materials. The application helps sales teams conduct comprehensive prospect research, generate personalized emails, and create actionable talking points for sales conversations.
 
-## 🚀 Recent Updates (Latest Changes)
+## 📋 Changelog
 
-### ✅ Automatic AI Agent Triggering System
-- **Fixed Critical Bug**: AI agents now automatically trigger when new prospects sign up
-- **Background Processing**: Research starts immediately after prospect creation without manual intervention
-- **Fire-and-Forget Architecture**: Prospect creation doesn't wait for research completion
+### 🎯 **v2.1.0** - Enhanced Research UI & Status Tracking *(Latest)*
+- ✅ **Real-time Research Status Indicators**: Added progress chips showing AI agent status (LinkedIn, Connections, Outreach, Talking Points)
+- ✅ **Enhanced Streaming UI**: Comprehensive research progress visualization with timestamps and completion percentages
+- ✅ **Completed Research Display**: New component to fetch and display finished research results with proper formatting
+- ✅ **Error Handling & Recovery**: Manual research trigger, error states, and retry mechanisms with toast notifications
+- ✅ **Research Status Provider**: Global state management for tracking research progress across all prospects
+- ✅ **Improved Artifact Rendering**: Enhanced research report display with streaming indicators and prose styling
+- ✅ **Left Sidebar Indicators**: Compact research status chips in prospect list showing active/completed research
 
-### ✅ Real-time Research Streaming Infrastructure  
-- **Server-Sent Events**: New `/api/prospects/research/stream` endpoint for live updates
-- **Broadcasting System**: `broadcastResearchUpdate()` streams progress to all connected sales users
-- **React Integration**: `useResearchStream()` hook and `ResearchStreamManager` component
+### 🚀 **v2.0.0** - Automatic AI Agent Triggering System
+- ✅ **Fixed Critical Bug**: AI agents now automatically trigger when new prospects sign up
+- ✅ **Background Processing**: Research starts immediately after prospect creation without manual intervention
+- ✅ **Fire-and-Forget Architecture**: Prospect creation doesn't wait for research completion
+- ✅ **Real-time Research Streaming Infrastructure**: Server-Sent Events for live updates
+- ✅ **Broadcasting System**: `broadcastResearchUpdate()` streams progress to all connected sales users
+- ✅ **React Integration**: `useResearchStream()` hook and `ResearchStreamManager` component
 
-### ✅ Enhanced End-to-End Flow
-**Before**: Prospect Signup → Manual Research Request → AI Processing → Results
-**Now**: Prospect Signup → **Automatic AI Triggering** → **Real-time Streaming** → Sales Dashboard
-
-### ✅ New API Endpoints
+### 📡 **New API Endpoints**
 - `POST /api/prospects/research` - Trigger background research for prospects
 - `GET /api/prospects/research/stream` - Server-Sent Events for real-time updates
 - `GET /api/prospects/research?prospectId=<id>` - Check research status
@@ -83,6 +86,13 @@ components/
 ├── ui/                  # shadcn/ui components
 ├── artifact.tsx        # AI artifact renderer
 └── data-stream-*.tsx    # Real-time data streaming
+
+app/sales/components/    # Sales-specific components
+├── research-status-provider.tsx      # Global research state management
+├── research-status-components.tsx    # Reusable status indicators
+├── research-progress-visualization.tsx # Comprehensive progress display
+├── completed-research-display.tsx    # Finished research results
+└── manual-research-trigger.tsx       # Manual research controls
 ```
 
 ### Core Data Models
@@ -108,17 +118,19 @@ Chat {
 
 ## 🔄 Data Flow & Architecture
 
-### Updated Prospect Research Flow
+### Enhanced Prospect Research Flow
 1. **Prospect Creation**: User submits prospect information via contact form
 2. **Database Storage**: Prospect record created/found in database
-3. **🆕 Automatic Triggering**: Research automatically starts in background
+3. **Automatic Triggering**: Research automatically starts in background
 4. **Parallel Processing**: Multiple AI agents run concurrently:
    - LinkedIn profile analysis
    - Internal connection search
    - Email generation
    - Talking points creation
-5. **🆕 Real-time Streaming**: Progress updates broadcast to all connected sales users
-6. **Artifact Generation**: Final research report streamed to sales dashboard
+5. **Real-time Streaming**: Progress updates broadcast to all connected sales users via Server-Sent Events
+6. **Status Tracking**: Research progress displayed with agent-specific status indicators and completion percentages
+7. **Artifact Generation**: Final research report streamed and stored for later access
+8. **Error Recovery**: Manual research triggers available if automatic research fails
 
 ### AI Workflow Architecture
 ```
@@ -127,13 +139,18 @@ Prospect Signup → Database → Auto Research Trigger
 Research Agents (Parallel) → Background Processing → Real-time Streaming
                                       ↓
 Sales Dashboard ← Server-Sent Events ← Broadcasting System
+                                      ↓
+Status Tracking → Progress Indicators → Completed Research Display
 ```
 
-### Streaming Architecture
-- **Real-time Updates**: Server-Sent Events (SSE) for live AI responses
+### Enhanced Streaming Architecture
+- **Real-time Updates**: Server-Sent Events (SSE) for live AI responses and research progress
 - **Broadcasting**: `broadcastResearchUpdate()` sends updates to all connected clients
-- **Data Stream Provider**: React context for managing streaming data
-- **Artifact System**: Renders AI-generated content (reports, emails, etc.)
+- **Research Status Provider**: Global state management for tracking research progress across prospects
+- **Data Stream Provider**: React context for managing streaming data and research updates
+- **Artifact System**: Renders AI-generated content with enhanced research report formatting
+- **Progress Visualization**: Real-time progress bars, agent status chips, and completion indicators
+- **Error Handling**: Comprehensive error states with manual recovery options
 
 ## 🚀 Getting Started
 
@@ -195,9 +212,12 @@ pnpm db:studio        # Open Drizzle Studio
 
 ### Sales Dashboard (`app/sales/`)
 - **Dual Sidebar Layout**: Left sidebar for prospects, right sidebar for AI chat
-- **Prospect Management**: Search, filter, and select prospects
+- **Prospect Management**: Search, filter, and select prospects with research status indicators
 - **Timeline View**: Interaction history and notes
-- **🆕 Real-time Research Updates**: Live streaming of research progress
+- **Real-time Research Updates**: Live streaming of research progress with visual indicators
+- **Research Progress Visualization**: Comprehensive progress tracking with agent-specific status
+- **Completed Research Display**: Access to finished research reports with proper formatting
+- **Manual Research Controls**: Ability to trigger research manually if automatic research fails
 - **AI Chat Interface**: Natural language queries for research and generation
 
 ### Contact Form (`app/contact/`)
@@ -206,19 +226,28 @@ pnpm db:studio        # Open Drizzle Studio
 - **🆕 Automatic Research**: Research triggers immediately after prospect creation
 
 ### AI Research System
-- **🆕 Background Processing**: Research runs automatically without user intervention
-- **Parallel Processing**: Multiple research tasks run concurrently
-- **🆕 Real-time Progress**: Live updates streamed to sales dashboard
+- **Background Processing**: Research runs automatically without user intervention
+- **Parallel Processing**: Multiple research tasks run concurrently (LinkedIn, Connections, Outreach, Talking Points)
+- **Real-time Progress**: Live updates streamed to sales dashboard with visual progress indicators
+- **Status Tracking**: Agent-specific progress tracking with completion percentages and timestamps
+- **Error Handling**: Comprehensive error states with manual recovery and retry mechanisms
+- **Result Storage**: Completed research stored and accessible for later viewing
 - **Configurable Providers**: Support for different LinkedIn scraping services
-- **Error Handling**: Graceful degradation when tools fail
 
 ## 🛣️ Roadmap & Up Next
 
+### 🎯 **Next Priority: Research Session Dropdown**
+- [ ] **Research Session Dropdown**: Add dropdown in sales chat to select/switch between different research sessions for a prospect
+- [ ] **Session History**: Display list of previous research sessions with timestamps and status
+- [ ] **Session Management**: Create, rename, and delete research sessions
+- [ ] **Session-specific Chat**: Link chat conversations to specific research sessions
+- [ ] **Session Artifacts**: Display artifacts associated with selected research session
+
 ### Immediate Priorities
-- [ ] **Client-side Artifact Display**: Show research status and progress in sales dashboard UI
-- [ ] **Enhanced Streaming UI**: Improve visualization of research artifacts in real-time
-- [ ] **Research Status Indicators**: Add progress chips and status indicators in sales interface
-- [ ] **Error Handling UI**: Better user feedback when research fails or times out
+- [x] ~~Client-side Artifact Display~~ ✅ **Completed in v2.1.0**
+- [x] ~~Enhanced Streaming UI~~ ✅ **Completed in v2.1.0**
+- [x] ~~Research Status Indicators~~ ✅ **Completed in v2.1.0**
+- [x] ~~Error Handling UI~~ ✅ **Completed in v2.1.0**
 
 ### Planned Improvements
 - [ ] **Smart Customer Routing**: Intelligent routing based on company tier (Fortune 1000 vs Pro plan)
@@ -226,11 +255,12 @@ pnpm db:studio        # Open Drizzle Studio
 - [ ] **Advanced Trigger Event Monitoring**: Better detection of sales opportunities
 - [ ] **LinkedIn Integration Options**: Multiple LinkedIn scraping providers
 - [ ] **Sales Pipeline Analytics**: Advanced reporting and insights
+- [ ] **Research Session Templates**: Pre-configured research templates for different use cases
 
 ### Technical Debt
-- [ ] **Event Naming Standardization**: Standardize `data-researchUpdate` events
+- [x] ~~Event Naming Standardization~~ ✅ **Completed - standardized `data-researchUpdate` events**
 - [ ] **Deep Research Module**: Fix or exclude deep research components causing build issues
-- [ ] **Progress UI Components**: Add research update handling in data stream components
+- [x] ~~Progress UI Components~~ ✅ **Completed - comprehensive research progress components**
 
 ## 🔒 Security & Performance
 
@@ -241,26 +271,31 @@ pnpm db:studio        # Open Drizzle Studio
 - **Error Boundaries**: Global error handling
 
 ### Performance Optimizations
-- **🆕 Background Processing**: Non-blocking research execution
-- **🆕 Real-time Streaming**: Efficient Server-Sent Events
-- **Parallel Processing**: Concurrent research tasks
-- **Caching**: Redis for chat storage
+- **Background Processing**: Non-blocking research execution
+- **Real-time Streaming**: Efficient Server-Sent Events with connection management
+- **Parallel Processing**: Concurrent research tasks with agent-specific tracking
+- **State Management**: Optimized React context providers for research status
+- **Caching**: Redis for chat storage and research result caching
 - **Database Indexing**: Optimized queries with proper indexes
 
 ## 📊 Current Status
 
 ### ✅ Working Features
-- Core prospect research pipeline
-- AI tools integration with streaming
+- Core prospect research pipeline with automatic triggering
+- AI tools integration with comprehensive streaming
 - Database schema and API routes
-- 🆕 Automatic AI agent triggering
-- 🆕 Real-time research streaming
-- 🆕 Background research processing
+- Automatic AI agent triggering on prospect creation
+- Real-time research streaming with Server-Sent Events
+- Background research processing with parallel agents
+- **NEW**: Real-time research status indicators and progress visualization
+- **NEW**: Completed research display with proper formatting
+- **NEW**: Error handling and manual research recovery
+- **NEW**: Research status tracking across all prospects
 
 ### ⚠️ Known Issues
 - Some research agents may timeout on complex queries
-- Client-side artifact display needs improvement
 - Deep research module excluded from build (tsconfig)
+- Research session management needs enhancement (next priority)
 
 ---
 

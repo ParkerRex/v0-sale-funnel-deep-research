@@ -2,12 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useDataStream } from "@/components/data-stream-provider";
+import { useResearchStatus } from "../components/research-status-provider";
 
 export function useResearchStream() {
   const [isConnected, setIsConnected] = useState(false);
   const [connectionId, setConnectionId] = useState<string | null>(null);
   const eventSourceRef = useRef<EventSource | null>(null);
   const { setDataStream } = useDataStream();
+  const { updateResearchStatus } = useResearchStatus();
 
   useEffect(() => {
     // Connect to the research stream
@@ -29,11 +31,20 @@ export function useResearchStream() {
           return;
         }
 
-        // Forward research updates to the data stream provider
+        // Forward research updates to both data stream and research status
         if (data.prospectId) {
-          // The data is already in the correct format from the research tool
-          // Just forward it to the data stream provider
+          // Forward to data stream provider for artifact system
           setDataStream((prev) => [...prev, data]);
+
+          // Update research status tracking
+          if (data.type && data.title) {
+            updateResearchStatus(data.prospectId, {
+              type: data.type,
+              title: data.title,
+              timestamp: data.timestamp || Date.now(),
+              status: data.status || "running",
+            });
+          }
         }
       } catch (error) {
         console.error("[Research Stream] Failed to parse message:", error);
@@ -51,7 +62,7 @@ export function useResearchStream() {
       setIsConnected(false);
       setConnectionId(null);
     };
-  }, [setDataStream]);
+  }, [setDataStream, updateResearchStatus]);
 
   return {
     isConnected,

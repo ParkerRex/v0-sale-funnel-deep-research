@@ -26,6 +26,8 @@ import {
 } from "@/components/ui/sidebar";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
+import { CompactResearchStatus } from "./research-status-components";
+import { useResearchStatus } from "./research-status-provider";
 
 type CompanyRow = {
   company: string;
@@ -72,6 +74,7 @@ export function AppLeftSidebar() {
     prospects,
     isLoading,
   } = useProspectWithQuery();
+  const { getResearchStatus } = useResearchStatus();
   const [view, setView] = React.useState<"people" | "companies">("people");
 
   const q = globalQuery.trim().toLowerCase();
@@ -176,9 +179,21 @@ export function AppLeftSidebar() {
                                 active ? "bg-accent/20 dark:bg-accent/10" : "",
                               )}
                             >
-                              {/* Just the name */}
-                              <div className="truncate font-medium text-foreground text-sm">
-                                {p.name}
+                              {/* Left side - name and research status */}
+                              <div className="flex min-w-0 flex-1 items-center gap-2">
+                                <div className="truncate font-medium text-foreground text-sm">
+                                  {p.name}
+                                </div>
+                                {(() => {
+                                  const researchStatus = getResearchStatus(
+                                    p.id,
+                                  );
+                                  return researchStatus ? (
+                                    <CompactResearchStatus
+                                      status={researchStatus}
+                                    />
+                                  ) : null;
+                                })()}
                               </div>
 
                               {/* Right meta */}

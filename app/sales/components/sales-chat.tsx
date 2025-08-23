@@ -412,24 +412,39 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
           </div>
 
           {/* Research progress */}
-          <Task defaultOpen={false}>
+          <Task defaultOpen={true}>
             <TaskTrigger title="Research Progress" />
             <TaskContent>
-              <div className="mt-2 flex flex-wrap gap-2">
+              <div className="mt-2 space-y-2">
                 {researchUpdates.length === 0 ? (
                   <span className="text-muted-foreground text-xs">
-                    No updates yet
+                    No active research sessions
                   </span>
                 ) : (
-                  researchUpdates.map((u, idx) => (
-                    <Badge
-                      key={`${u.id}-${idx}`}
-                      variant={u.type === "completed" ? "default" : "secondary"}
-                      className="inline-flex items-center gap-1 text-xs"
-                    >
-                      {u.type === "completed" ? "✓" : "•"} {u.title}
-                    </Badge>
-                  ))
+                  <>
+                    <div className="flex flex-wrap gap-2">
+                      {researchUpdates.map((u, idx) => (
+                        <Badge
+                          key={`${u.id}-${idx}`}
+                          variant={
+                            u.type === "completed" ? "default" : "secondary"
+                          }
+                          className="inline-flex items-center gap-1 text-xs"
+                        >
+                          {u.type === "completed" ? "✓" : "•"} {u.title}
+                        </Badge>
+                      ))}
+                    </div>
+                    {selectedProspect && (
+                      <div className="mt-3 rounded-lg border bg-muted/30 p-2">
+                        <div className="text-muted-foreground text-xs">
+                          Research updates will appear here in real-time as AI
+                          agents analyze {selectedProspect.name}'s profile and
+                          generate insights.
+                        </div>
+                      </div>
+                    )}
+                  </>
                 )}
               </div>
             </TaskContent>
