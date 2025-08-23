@@ -1,8 +1,7 @@
 "use client";
 
 import type { DataUIPart } from "ai";
-import { MessageSquare, Plus } from "lucide-react";
-import Image from "next/image";
+import { MessageSquare, Plus, X } from "lucide-react";
 import React from "react";
 import { useProspectWithQuery } from "@/app/sales/components/prospect-context-with-query";
 import {
@@ -23,12 +22,10 @@ import {
 } from "@/components/ai-elements/prompt-input";
 import { Suggestion, Suggestions } from "@/components/ai-elements/suggestion";
 import { Task, TaskContent, TaskTrigger } from "@/components/ai-elements/task";
-import { Artifact } from "@/components/artifact";
 import { DataStreamHandler } from "@/components/data-stream-handler";
 import { useDataStream } from "@/components/data-stream-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Select,
   SelectContent,
@@ -49,10 +46,7 @@ import {
 } from "@/components/ui/tooltip";
 // replaced textarea/button footer with ai-elements PromptInput
 import type { ResearchUpdate } from "@/lib/ai/tools/research-updates-schema";
-import type {
-  CustomUIDataTypes,
-  ChatMessage as UIChatMessage,
-} from "@/lib/ai/types";
+import type { CustomUIDataTypes } from "@/lib/ai/types";
 
 type ChatMessage = {
   id: string;
@@ -61,40 +55,122 @@ type ChatMessage = {
   at: string;
 };
 
-const TOOL_KEYS = [
-  "getCompanyTechnology",
-  "getProspectBackground",
-  "generateTalkingPoints",
-  "generateEmail",
-] as const;
-type ToolKey = (typeof TOOL_KEYS)[number];
+// Type for stored chat messages from Redis
+type StoredChatMessage = {
+  id: string;
+  role: "user" | "assistant";
+  parts?: Array<{ type: string; text?: string }>;
+  metadata?: { createdAt?: string };
+};
+
+// Type for chat session data
+type ChatSession = {
+  id: string;
+  messages: StoredChatMessage[];
+  createdAt: number;
+};
 
 export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
   const { selectedProspect, addInteraction } = useProspectWithQuery();
   const [messages, setMessages] = React.useState<ChatMessage[]>([]);
   const [input, setInput] = React.useState("");
   const [chatId, setChatId] = React.useState<string | null>(chatIdProp ?? null);
-  const [isLoadingChat, setIsLoadingChat] = React.useState(false);
+
   const { dataStream, setDataStream } = useDataStream();
   const [assistantStream, setAssistantStream] = React.useState("");
+  const [chatSessions, setChatSessions] = React.useState<ChatSession[]>([]);
+
+  // Fetch all chat sessions
+  React.useEffect(() => {
+    async function fetchChatSessions() {
+      try {
+        const response = await fetch("/api/chats");
+        if (response.ok) {
+          const data = await response.json();
+          setChatSessions(data.chats || []);
+        }
+      } catch (error) {
+        console.error("Failed to fetch chat sessions:", error);
+      }
+    }
+
+    void fetchChatSessions();
+  }, []);
+
+  // Delete chat function
+  const deleteChat = async (
+    chatIdToDelete: string,
+    event: React.MouseEvent,
+  ) => {
+    // Prevent all event propagation and default behavior
+    event.stopPropagation();
+    event.preventDefault();
+    event.nativeEvent.stopImmediatePropagation();
+
+    try {
+      // Optimistically remove from UI first for immediate feedback
+      setChatSessions((prev) =>
+        prev.filter((session) => session.id !== chatIdToDelete),
+      );
+
+      const response = await fetch(`/api/chat/${chatIdToDelete}`, {
+        method: "DELETE",
+      });
+
+      if (!response.ok) {
+        // If API call failed, restore the item
+        const restoreResponse = await fetch("/api/chats");
+        if (restoreResponse.ok) {
+          const data = await restoreResponse.json();
+          setChatSessions(data.chats || []);
+        }
+        console.error("Failed to delete chat");
+        return;
+      }
+
+      // If we're deleting the current chat, switch to a new one
+      if (chatId === chatIdToDelete) {
+        // Reset to new chat
+        setMessages([]);
+        setInput("");
+        setAssistantStream("");
+        setDataStream([]);
+
+        // Create new chat
+        const createResponse = await fetch("/api/chat/create", {
+          method: "POST",
+        });
+        if (createResponse.ok) {
+          const { id } = await createResponse.json();
+          setChatId(id);
+        }
+      }
+    } catch (error) {
+      console.error("Failed to delete chat:", error);
+      // Restore the sessions list on error
+      const restoreResponse = await fetch("/api/chats");
+      if (restoreResponse.ok) {
+        const data = await restoreResponse.json();
+        setChatSessions(data.chats || []);
+      }
+    }
+  };
 
   // Initialize or load chat from Redis
   React.useEffect(() => {
     async function initChat() {
       if (chatIdProp) {
         // Load existing chat
-        setIsLoadingChat(true);
         try {
           const response = await fetch(`/api/chat/${chatIdProp}`);
           if (response.ok) {
             const data = await response.json();
             // Convert ChatMessage format from Redis to local format
             const convertedMessages: ChatMessage[] = data.messages.map(
-              (msg: any) => ({
+              (msg: StoredChatMessage) => ({
                 id: msg.id,
                 role: msg.role,
-                content:
-                  msg.parts?.find((p: any) => p.type === "text")?.text || "",
+                content: msg.parts?.find((p) => p.type === "text")?.text || "",
                 at: msg.metadata?.createdAt || new Date().toISOString(),
               }),
             );
@@ -102,8 +178,6 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
           }
         } catch (error) {
           console.error("Failed to load chat:", error);
-        } finally {
-          setIsLoadingChat(false);
         }
         setChatId(chatIdProp);
       } else {
@@ -149,6 +223,13 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
               "[Sales Chat] Created new chat session for prospect:",
               selectedProspect?.name,
             );
+
+            // Refresh chat sessions list
+            const sessionsResponse = await fetch("/api/chats");
+            if (sessionsResponse.ok) {
+              const data = await sessionsResponse.json();
+              setChatSessions(data.chats || []);
+            }
           }
         } catch (error) {
           console.error(
@@ -268,61 +349,84 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
       const decoder = new TextDecoder();
       let buffer = "";
       let streamBuffer = "";
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        const events = buffer.split("\n\n");
-        buffer = events.pop() || "";
-        for (const evt of events) {
-          const lines = evt.split("\n");
-          for (const line of lines) {
-            if (line.startsWith("data: ")) {
-              const json = line.slice(6);
-              try {
-                const parsed = JSON.parse(json);
-                console.log(
-                  "[Sales Chat] Parsed event:",
-                  parsed.type || "unknown type",
-                  parsed,
-                );
 
-                if (isStreamPart(parsed)) {
-                  if (parsed.type === "data-textDelta") {
-                    const t = parsed.data as string;
+      try {
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const events = buffer.split("\n\n");
+          buffer = events.pop() || "";
+          for (const evt of events) {
+            if (!evt.trim()) continue; // Skip empty events
+            const lines = evt.split("\n");
+            for (const line of lines) {
+              if (!line.trim()) continue; // Skip empty lines
+              if (line.startsWith("data: ")) {
+                const json = line.slice(6);
+
+                // Skip [DONE] markers and other non-JSON data
+                if (
+                  json === "[DONE]" ||
+                  json.trim() === "" ||
+                  json === "undefined"
+                ) {
+                  console.log(
+                    "[Sales Chat] Stream end marker or empty data:",
+                    json,
+                  );
+                  continue;
+                }
+
+                try {
+                  const parsed = JSON.parse(json);
+                  console.log(
+                    "[Sales Chat] Parsed event:",
+                    parsed.type || "unknown type",
+                    parsed,
+                  );
+
+                  if (isStreamPart(parsed)) {
+                    if (parsed.type === "data-textDelta") {
+                      const t = parsed.data as string;
+                      if (typeof t === "string" && t.length) {
+                        streamBuffer += t;
+                        setAssistantStream((prev) => prev + t);
+                      }
+                    }
+                    // Only add to dataStream if it doesn't already exist (for research updates)
+                    setDataStream((prev: StreamPart[]) => {
+                      // For research updates, check if this ID already exists
+                      if (parsed.type === "data-researchUpdate" && parsed.id) {
+                        const exists = prev.some((p) => p.id === parsed.id);
+                        if (exists) return prev;
+                      }
+                      return [...prev, parsed];
+                    });
+                  } else if (
+                    typeof parsed === "object" &&
+                    parsed !== null &&
+                    (parsed as { type?: unknown }).type === "text-delta"
+                  ) {
+                    // The text-delta event has a 'delta' property, not 'text'
+                    const t = (parsed as { delta?: unknown }).delta;
                     if (typeof t === "string" && t.length) {
                       streamBuffer += t;
                       setAssistantStream((prev) => prev + t);
                     }
                   }
-                  // Only add to dataStream if it doesn't already exist (for research updates)
-                  setDataStream((prev: StreamPart[]) => {
-                    // For research updates, check if this ID already exists
-                    if (parsed.type === "data-researchUpdate" && parsed.id) {
-                      const exists = prev.some((p) => p.id === parsed.id);
-                      if (exists) return prev;
-                    }
-                    return [...prev, parsed];
-                  });
-                } else if (
-                  typeof parsed === "object" &&
-                  parsed !== null &&
-                  (parsed as { type?: unknown }).type === "text-delta"
-                ) {
-                  // The text-delta event has a 'delta' property, not 'text'
-                  const t = (parsed as { delta?: unknown }).delta;
-                  if (typeof t === "string" && t.length) {
-                    streamBuffer += t;
-                    setAssistantStream((prev) => prev + t);
-                  }
+                } catch (e) {
+                  console.error("[Sales Chat] Failed to parse chunk:", json, e);
+                  // Don't break the stream processing, just log and continue
                 }
-              } catch (e) {
-                console.error("[Sales Chat] Failed to parse chunk:", json, e);
               }
             }
           }
         }
+      } catch (streamError) {
+        console.error("[Sales Chat] Stream processing error:", streamError);
       }
+
       if (streamBuffer.trim().length > 0) {
         const aMsg: ChatMessage = {
           id: crypto.randomUUID(),
@@ -333,7 +437,8 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
         setMessages((prev) => [...prev, aMsg]);
         setAssistantStream("");
       }
-    } catch {
+    } catch (error) {
+      console.error("[Sales Chat] Request failed:", error);
       // As a fallback, simulate a response
       setTimeout(() => simulateAssistantResponse(uMsg.content), 600);
     }
@@ -351,11 +456,56 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
         <div className="space-y-3 p-4">
           {/* Sessions dropdown and new button */}
           <div className="flex items-center gap-2">
-            <Select value={chatId || "current"}>
+            <Select
+              value={chatId || "current"}
+              onValueChange={async (value) => {
+                if (value === "current" || value === chatId) return;
+
+                // Load the selected chat session
+                try {
+                  const response = await fetch(`/api/chat/${value}`);
+                  if (response.ok) {
+                    const data = await response.json();
+                    const convertedMessages: ChatMessage[] = data.messages.map(
+                      (msg: StoredChatMessage) => ({
+                        id: msg.id,
+                        role: msg.role,
+                        content:
+                          msg.parts?.find((p) => p.type === "text")?.text || "",
+                        at: msg.metadata?.createdAt || new Date().toISOString(),
+                      }),
+                    );
+                    setMessages(convertedMessages);
+                    setChatId(value);
+                    setAssistantStream("");
+                    setDataStream([]);
+                  }
+                } catch (error) {
+                  console.error("Failed to load chat session:", error);
+                }
+              }}
+            >
               <SelectTrigger className="h-10 flex-1 bg-background">
                 <div className="flex items-center gap-2">
                   <MessageSquare className="h-4 w-4 flex-shrink-0 text-muted-foreground" />
-                  <SelectValue placeholder="Current session" />
+                  <SelectValue placeholder="Current session">
+                    {chatId && chatId !== "current"
+                      ? (() => {
+                          const currentSession = chatSessions.find(
+                            (s) => s.id === chatId,
+                          );
+                          if (currentSession) {
+                            const messageCount =
+                              currentSession.messages?.length || 0;
+                            const date = new Date(
+                              currentSession.createdAt,
+                            ).toLocaleDateString();
+                            return `${messageCount} message${messageCount !== 1 ? "s" : ""} • ${date}`;
+                          }
+                          return "Current session";
+                        })()
+                      : "Current session"}
+                  </SelectValue>
                 </div>
               </SelectTrigger>
               <SelectContent
@@ -365,13 +515,66 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
                 className="w-[var(--radix-select-trigger-width)]"
               >
                 <SelectItem value="current">Current session</SelectItem>
-                {/* Add previous sessions here when available */}
-                <SelectItem value="session-1" disabled>
-                  Previous session 1
-                </SelectItem>
-                <SelectItem value="session-2" disabled>
-                  Previous session 2
-                </SelectItem>
+                {chatSessions.map((session) => {
+                  const messageCount = session.messages?.length || 0;
+                  const lastMessage =
+                    session.messages?.[session.messages.length - 1];
+                  const preview =
+                    lastMessage?.parts
+                      ?.find((p) => p.type === "text")
+                      ?.text?.substring(0, 50) || "No messages";
+                  const date = new Date(session.createdAt).toLocaleDateString();
+
+                  return (
+                    <SelectItem
+                      key={session.id}
+                      value={session.id}
+                      className="group transition-all duration-200 hover:bg-muted/50"
+                    >
+                      <div className="flex w-full items-center justify-between">
+                        <div className="flex min-w-0 flex-1 flex-col items-start">
+                          <span className="font-medium text-sm">
+                            {messageCount} message
+                            {messageCount !== 1 ? "s" : ""} • {date}
+                          </span>
+                          <span className="max-w-[180px] truncate text-muted-foreground text-xs">
+                            {preview}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          className="ml-2 flex h-5 w-5 cursor-pointer items-center justify-center rounded border-0 bg-transparent p-0 opacity-0 transition-all duration-200 hover:scale-110 hover:bg-muted-foreground/20 hover:text-foreground hover:opacity-100 group-hover:opacity-70"
+                          onMouseDown={(e) => {
+                            e.stopPropagation();
+                            e.preventDefault();
+                            e.nativeEvent.stopImmediatePropagation();
+                            deleteChat(session.id, e);
+                          }}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            e.preventDefault();
+                            e.nativeEvent.stopImmediatePropagation();
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.stopPropagation();
+                              e.preventDefault();
+                              e.nativeEvent.stopImmediatePropagation();
+                              deleteChat(
+                                session.id,
+                                e as React.MouseEvent<HTMLButtonElement>,
+                              );
+                            }
+                          }}
+                          title="Remove chat session"
+                          aria-label="Remove chat session"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </div>
+                    </SelectItem>
+                  );
+                })}
               </SelectContent>
             </Select>
             <Tooltip>
@@ -395,6 +598,13 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
                       if (response.ok) {
                         const { id } = await response.json();
                         setChatId(id);
+
+                        // Refresh chat sessions list
+                        const sessionsResponse = await fetch("/api/chats");
+                        if (sessionsResponse.ok) {
+                          const data = await sessionsResponse.json();
+                          setChatSessions(data.chats || []);
+                        }
                       }
                     } catch (error) {
                       console.error("Failed to create new chat:", error);

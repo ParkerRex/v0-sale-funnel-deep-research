@@ -3,15 +3,18 @@ import { Calendar, Mail, Phone } from "lucide-react";
 import { memo } from "react";
 import VCard from "@/app/contact/components/v-card";
 import { useProspectWithQuery } from "@/app/sales/components/prospect-context-with-query";
+import { useUpdateProspect } from "@/app/sales/hooks/use-prospects";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CompletedResearchDisplay } from "./completed-research-display";
 import { ProspectIdCardSkeleton } from "./loading-states";
 import { ManualResearchTrigger } from "./manual-research-trigger";
+import { ProspectEditModal } from "./prospect-edit-modal";
 import { ResearchProgressVisualization } from "./research-progress-visualization";
 
 export const ProspectIdCard = memo(function ProspectIdCard() {
   const { selectedProspect, addInteraction, isLoading } =
     useProspectWithQuery();
+  const updateProspectMutation = useUpdateProspect();
 
   // Show skeleton while loading
   if (isLoading) {
@@ -48,13 +51,27 @@ export const ProspectIdCard = memo(function ProspectIdCard() {
 
   return (
     <div className="space-y-4">
-      <VCard
-        fullName={selectedProspect.name}
-        company={selectedProspect.company}
-        email={selectedProspect.email}
-        companySize={selectedProspect.companySize}
-        size="md"
-      />
+      <div className="relative">
+        <VCard
+          fullName={selectedProspect.name}
+          company={selectedProspect.company}
+          email={selectedProspect.email}
+          companySize={selectedProspect.companySize}
+          size="md"
+        />
+
+        {/* Edit Button - positioned in top right of VCard */}
+        <div className="absolute top-2 right-2">
+          <ProspectEditModal
+            prospect={selectedProspect}
+            onProspectUpdated={(updatedProspect) => {
+              // The mutation hook will automatically invalidate the query cache
+              // This ensures the UI updates with the latest data
+              console.log("Prospect updated:", updatedProspect);
+            }}
+          />
+        </div>
+      </div>
 
       {/* Research Progress Visualization */}
       {selectedProspect && (

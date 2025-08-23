@@ -19,9 +19,27 @@ export const prospect = pgTable(
   {
     id: uuid("id").primaryKey().notNull().defaultRandom(),
     createdAt: timestamp("createdAt").notNull().defaultNow(),
+    updatedAt: timestamp("updatedAt").notNull().defaultNow(),
     fullName: text("fullName").notNull(),
     companyName: text("companyName").notNull(),
     workEmail: varchar("workEmail", { length: 256 }).notNull(),
+    // Additional fields for better prospect management
+    jobTitle: text("jobTitle"),
+    phoneNumber: varchar("phoneNumber", { length: 50 }),
+    linkedInUrl: varchar("linkedInUrl", { length: 512 }),
+    companySize: varchar("companySize", { length: 50 }), // e.g., "51-200 employees"
+    industry: varchar("industry", { length: 100 }),
+    location: varchar("location", { length: 100 }),
+    // Research and engagement tracking
+    lastResearchedAt: timestamp("lastResearchedAt"),
+    researchStatus: varchar("researchStatus", {
+      enum: ["pending", "in_progress", "completed", "failed"],
+    }).default("pending"),
+    // Sales process tracking
+    leadSource: varchar("leadSource", { length: 100 }), // e.g., "website", "referral", "cold_outreach"
+    leadScore: integer("leadScore").default(0), // 0-100 scoring
+    tags: json("tags").$type<string[]>().default([]), // Flexible tagging system
+    notes: text("notes"), // Internal sales notes
   },
   (table) => {
     return {

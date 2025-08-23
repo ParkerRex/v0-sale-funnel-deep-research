@@ -19,18 +19,33 @@ async function fetchProspects(search?: string): Promise<Prospect[]> {
     id: r.id,
     name: r.fullName,
     company: r.companyName,
-    title: "",
+    title: r.jobTitle || "",
     email: r.workEmail,
-    phone: "",
+    phone: r.phoneNumber || "",
     lastContacted:
-      (r.createdAt instanceof Date
-        ? r.createdAt.toISOString()
-        : (r.createdAt as unknown as string)) ?? new Date().toISOString(),
+      (r.updatedAt instanceof Date
+        ? r.updatedAt.toISOString()
+        : (r.updatedAt as unknown as string)) ?? new Date().toISOString(),
     signupDate:
       (r.createdAt instanceof Date
         ? r.createdAt.toISOString()
         : (r.createdAt as unknown as string)) ?? new Date().toISOString(),
     avatarUrl: "/placeholder.svg?height=64&width=64&query=avatar",
+    // Extended fields
+    linkedInUrl: r.linkedInUrl || undefined,
+    companySize: r.companySize || undefined,
+    industry: r.industry || undefined,
+    location: r.location || undefined,
+    leadSource: r.leadSource || undefined,
+    leadScore: r.leadScore || undefined,
+    tags: (r.tags as string[]) || [],
+    notes: r.notes || undefined,
+    researchStatus:
+      (r.researchStatus as
+        | "pending"
+        | "in_progress"
+        | "completed"
+        | "failed") || "pending",
   }));
 }
 
@@ -52,4 +67,39 @@ export function usePrefetchProspects() {
       queryFn: () => fetchProspects(),
     });
   };
+}
+
+export function useUpdateProspect() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({
+      id,
+      data,
+    }: {
+      id: string;
+      data: Partial<
+        Omit<Prospect, "id" | "lastContacted" | "signupDate" | "avatarUrl">
+      >;
+    }) => {
+      const response = await fetch(`/api/prospects/${id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || "Failed to update prospect");
+      }
+
+      return response.json();
+    },
+    onSuccess: () => {
+      // Invalidate and refetch prospects list
+      queryClient.invalidateQueries({ queryKey: ["prospects"] });
+    },
+  });
 }

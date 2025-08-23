@@ -3,6 +3,7 @@ import { z } from "zod";
 import { createProspectResearchConfig } from "@/lib/ai/tools/configuration";
 import { runProspectResearcher } from "@/lib/ai/tools/prospect-researcher";
 import type { StreamWriter } from "@/lib/ai/types";
+import { updateProspect } from "@/lib/db/queries";
 import { generateUUID } from "@/lib/utils";
 import { broadcastResearchUpdate } from "./stream/route";
 
@@ -30,9 +31,12 @@ export async function POST(req: Request) {
     const dataStream: StreamWriter = {
       write: (data: unknown) => {
         // Broadcast research updates to all connected sales users
-        broadcastResearchUpdate(body.prospectId, data);
-        console.log("[Background Research]", data.type, data);
+        const typedData = data as Record<string, unknown>;
+        broadcastResearchUpdate(body.prospectId, typedData);
+        console.log("[Background Research]", typedData.type, typedData);
       },
+      merge: () => {},
+      onError: () => {},
     };
 
     // Start research in the background (fire-and-forget)
@@ -41,6 +45,13 @@ export async function POST(req: Request) {
         console.log(
           `[Background Research] Starting research for prospect: ${body.fullName}`,
         );
+
+        // Update prospect status to in_progress
+        await updateProspect({
+          id: body.prospectId,
+          researchStatus: "in_progress",
+          lastResearchedAt: new Date().toISOString(),
+        });
 
         const result = await runProspectResearcher(
           {
@@ -63,6 +74,12 @@ export async function POST(req: Request) {
           requestId,
         });
 
+        // Update prospect status to completed
+        await updateProspect({
+          id: body.prospectId,
+          researchStatus: "completed",
+        });
+
         console.log(
           `[Background Research] Completed research for prospect: ${body.fullName}`,
         );
@@ -71,6 +88,13 @@ export async function POST(req: Request) {
           `[Background Research] Failed for prospect ${body.fullName}:`,
           error,
         );
+
+        // Update prospect status to failed
+        await updateProspect({
+          id: body.prospectId,
+          researchStatus: "failed",
+        }).catch(console.error); // Don't fail if status update fails
+
         researchResults.set(body.prospectId, {
           error: error instanceof Error ? error.message : String(error),
           completedAt: new Date().toISOString(),
@@ -113,8 +137,10 @@ export async function GET(req: Request) {
       return NextResponse.json({ status: "pending" });
     }
 
+    const hasError =
+      result && typeof result === "object" && "error" in result && result.error;
     return NextResponse.json({
-      status: result.error ? "error" : "completed",
+      status: hasError ? "error" : "completed",
       result,
     });
   } catch (err) {

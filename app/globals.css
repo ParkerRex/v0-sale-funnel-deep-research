@@ -110,8 +110,9 @@
   --secondary-foreground: oklch(0.95 0 0);
   --muted: oklch(0.25 0 0);
   --muted-foreground: oklch(0.65 0 0);
-  --accent: oklch(0.95 0 0);
-  --accent-foreground: oklch(0.1 0 0);
+  /* Fixed accent colors for better contrast in dark mode */
+  --accent: oklch(0.25 0.02 210);
+  --accent-foreground: oklch(0.95 0 0);
   --destructive: oklch(0.65 0.25 25);
   --border: oklch(0.25 0 0);
   --input: oklch(0.2 0 0);
@@ -185,6 +186,29 @@
   /* Apply default styles to all Next.js Link components */
   a {
     @apply text-sm text-muted-foreground hover:text-foreground transition-colors;
+  }
+
+  /* Ensure interactive elements maintain proper contrast */
+  button:not(:disabled):hover,
+  [role="button"]:not(:disabled):hover,
+  a:hover,
+  [role="menuitem"]:hover,
+  [role="option"]:hover {
+    transition: all 0.2s ease-in-out;
+  }
+
+  /* Prevent text from becoming invisible on hover */
+  .dark button:hover,
+  .dark [role="button"]:hover {
+    color: oklch(0.95 0 0);
+  }
+
+  /* High contrast mode support */
+  @media (prefers-contrast: high) {
+    button:hover,
+    [role="button"]:hover {
+      border: 2px solid currentColor;
+    }
   }
 }
 
@@ -269,6 +293,87 @@
 }
 
 @layer base {
+  /* Button Accessibility Improvements */
+
+  /* Enhanced button hover states for better accessibility */
+  button:not(:disabled):hover,
+  [role="button"]:not(:disabled):hover,
+  [data-slot="button"]:not(:disabled):hover {
+    transition: all 0.2s ease-in-out;
+  }
+
+  /* Ensure proper contrast for ghost button hovers in dark mode */
+  .dark [data-slot="button"][class*="ghost"]:hover {
+    background-color: oklch(0.25 0.02 210) !important;
+    color: oklch(0.95 0 0) !important;
+  }
+
+  /* Ensure proper contrast for outline button hovers in dark mode */
+  .dark [data-slot="button"][class*="outline"]:hover {
+    background-color: oklch(0.25 0.02 210) !important;
+    color: oklch(0.95 0 0) !important;
+  }
+
+  /* Enhanced focus states for better accessibility */
+  button:focus-visible,
+  [role="button"]:focus-visible,
+  [data-slot="button"]:focus-visible {
+    outline: 2px solid oklch(var(--ring));
+    outline-offset: 2px;
+  }
+
+  /* Ensure text remains visible on all button variants */
+  [data-slot="button"]:hover {
+    text-decoration: none;
+  }
+
+  /* Additional accessibility improvements for specific button components */
+
+  /* Theme switcher button accessibility */
+  .dark [data-slot="button"] button:hover {
+    background-color: oklch(0.25 0.02 210) !important;
+    color: oklch(0.95 0 0) !important;
+  }
+
+  /* Sidebar menu button accessibility */
+  .dark [data-slot="sidebar-menu-button"]:hover {
+    background-color: oklch(var(--sidebar-accent)) !important;
+    color: oklch(var(--sidebar-accent-foreground)) !important;
+  }
+
+  /* Pagination link accessibility */
+  .dark [data-slot="pagination-link"]:hover {
+    background-color: oklch(0.25 0.02 210) !important;
+    color: oklch(0.95 0 0) !important;
+  }
+
+  /* Toggle button accessibility */
+  .dark [data-slot="toggle"]:hover {
+    background-color: oklch(0.25 0.02 210) !important;
+    color: oklch(0.95 0 0) !important;
+  }
+
+  /* Command item accessibility */
+  .dark [data-slot="command"] [cmdk-item]:hover {
+    background-color: oklch(0.25 0.02 210) !important;
+    color: oklch(0.95 0 0) !important;
+  }
+
+  /* Ensure minimum contrast ratios for WCAG compliance */
+  @media (prefers-contrast: high) {
+    .dark {
+      --accent: oklch(0.3 0.05 210);
+      --accent-foreground: oklch(1 0 0);
+      --muted-foreground: oklch(0.8 0 0);
+    }
+
+    :root {
+      --accent: oklch(0.8 0.02 210);
+      --accent-foreground: oklch(0.05 0 0);
+      --muted-foreground: oklch(0.4 0 0);
+    }
+  }
+
   /* ProseMirror Editor Styles */
 
   /* Task list checkboxes */
@@ -287,7 +392,7 @@
     border-color: oklch(var(--primary));
   }
 
-  /* Hover states for editor buttons - darker on light, lighter on dark */
+  /* Hover states for editor buttons - improved contrast */
   .ProseMirror button:hover,
   [role="menuitem"]:hover,
   [role="option"]:hover {
@@ -298,8 +403,8 @@
   .dark .ProseMirror button:hover,
   .dark [role="menuitem"]:hover,
   .dark [role="option"]:hover {
-    background-color: oklch(0.3 0 0);
-    color: oklch(var(--foreground));
+    background-color: oklch(0.25 0.02 210);
+    color: oklch(0.95 0 0);
   }
 
   /* Active/selected states */

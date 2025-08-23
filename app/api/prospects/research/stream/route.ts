@@ -6,7 +6,10 @@ export const runtime = "nodejs";
 const connections = new Map<string, ReadableStreamDefaultController>();
 
 // Global function to broadcast research updates to all connected clients
-export function broadcastResearchUpdate(prospectId: string, data: unknown) {
+export function broadcastResearchUpdate(
+  prospectId: string,
+  data: Record<string, unknown>,
+) {
   // Format the data as expected by the frontend data stream
   const streamData = {
     prospectId,

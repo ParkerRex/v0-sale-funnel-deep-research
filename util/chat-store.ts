@@ -105,3 +105,9 @@ export async function readAllChats(): Promise<ChatData[]> {
   );
   return results.filter((x: ChatData | null): x is ChatData => x != null);
 }
+
+export async function deleteChat(id: string): Promise<void> {
+  const client = await getRedisClient();
+  await client.del(CHAT_KEY(id));
+  await client.zRem(CHAT_INDEX, id);
+}

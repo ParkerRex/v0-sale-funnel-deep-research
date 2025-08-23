@@ -9,6 +9,15 @@ export type Prospect = {
   lastContacted: string; // ISO timestamp
   signupDate: string; // ISO timestamp of when prospect was created
   avatarUrl: string;
+  // Extended fields for editing
+  linkedInUrl?: string;
+  industry?: string;
+  location?: string;
+  leadSource?: string;
+  leadScore?: number;
+  tags?: string[];
+  notes?: string;
+  researchStatus?: "pending" | "in_progress" | "completed" | "failed";
 };
 
 export const prospects: Prospect[] = [

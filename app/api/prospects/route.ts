@@ -8,6 +8,14 @@ const ProspectBodySchema = z.object({
   fullName: z.string().min(1),
   companyName: z.string().min(1),
   workEmail: z.string().email(),
+  // Optional fields for enhanced prospect creation
+  jobTitle: z.string().optional(),
+  phoneNumber: z.string().optional(),
+  linkedInUrl: z.string().url().optional().or(z.literal("")),
+  companySize: z.string().optional(),
+  industry: z.string().optional(),
+  location: z.string().optional(),
+  leadSource: z.string().optional(),
 });
 
 export async function POST(req: Request) {
@@ -18,6 +26,13 @@ export async function POST(req: Request) {
       fullName: body.fullName,
       companyName: body.companyName,
       workEmail: body.workEmail.toLowerCase().trim(),
+      jobTitle: body.jobTitle,
+      phoneNumber: body.phoneNumber,
+      linkedInUrl: body.linkedInUrl,
+      companySize: body.companySize,
+      industry: body.industry,
+      location: body.location,
+      leadSource: body.leadSource,
     });
     if (!result) {
       return NextResponse.json({ error: "Insert failed" }, { status: 500 });

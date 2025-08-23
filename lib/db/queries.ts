@@ -30,10 +30,24 @@ export async function findOrCreateProspect({
   fullName,
   companyName,
   workEmail,
+  jobTitle,
+  phoneNumber,
+  linkedInUrl,
+  companySize,
+  industry,
+  location,
+  leadSource,
 }: {
   fullName: string;
   companyName: string;
   workEmail: string;
+  jobTitle?: string;
+  phoneNumber?: string;
+  linkedInUrl?: string;
+  companySize?: string;
+  industry?: string;
+  location?: string;
+  leadSource?: string;
 }): Promise<{ id: string } | null> {
   const normalizedEmail = workEmail.trim().toLowerCase();
   try {
@@ -50,12 +64,107 @@ export async function findOrCreateProspect({
         fullName,
         companyName,
         workEmail: normalizedEmail,
+        jobTitle,
+        phoneNumber,
+        linkedInUrl,
+        companySize,
+        industry,
+        location,
+        leadSource: leadSource || "website",
         createdAt: new Date(),
+        updatedAt: new Date(),
       })
       .returning({ id: prospect.id });
     return inserted[0] ?? null;
   } catch (error) {
     console.error("Failed to findOrCreateProspect", error);
+    throw error;
+  }
+}
+
+export async function updateProspect({
+  id,
+  fullName,
+  companyName,
+  workEmail,
+  jobTitle,
+  phoneNumber,
+  linkedInUrl,
+  companySize,
+  industry,
+  location,
+  leadSource,
+  leadScore,
+  tags,
+  notes,
+  researchStatus,
+  lastResearchedAt,
+}: {
+  id: string;
+  fullName?: string;
+  companyName?: string;
+  workEmail?: string;
+  jobTitle?: string;
+  phoneNumber?: string;
+  linkedInUrl?: string;
+  companySize?: string;
+  industry?: string;
+  location?: string;
+  leadSource?: string;
+  leadScore?: number;
+  tags?: string[];
+  notes?: string;
+  researchStatus?: "pending" | "in_progress" | "completed" | "failed";
+  lastResearchedAt?: string;
+}): Promise<{ id: string } | null> {
+  try {
+    const updateData: Record<string, unknown> = {
+      updatedAt: new Date(),
+    };
+
+    // Only update fields that are provided
+    if (fullName !== undefined) updateData.fullName = fullName;
+    if (companyName !== undefined) updateData.companyName = companyName;
+    if (workEmail !== undefined)
+      updateData.workEmail = workEmail.trim().toLowerCase();
+    if (jobTitle !== undefined) updateData.jobTitle = jobTitle;
+    if (phoneNumber !== undefined) updateData.phoneNumber = phoneNumber;
+    if (linkedInUrl !== undefined) updateData.linkedInUrl = linkedInUrl;
+    if (companySize !== undefined) updateData.companySize = companySize;
+    if (industry !== undefined) updateData.industry = industry;
+    if (location !== undefined) updateData.location = location;
+    if (leadSource !== undefined) updateData.leadSource = leadSource;
+    if (leadScore !== undefined) updateData.leadScore = leadScore;
+    if (tags !== undefined) updateData.tags = tags;
+    if (notes !== undefined) updateData.notes = notes;
+    if (researchStatus !== undefined)
+      updateData.researchStatus = researchStatus;
+    if (lastResearchedAt !== undefined)
+      updateData.lastResearchedAt = new Date(lastResearchedAt);
+
+    const updated = await db
+      .update(prospect)
+      .set(updateData)
+      .where(eq(prospect.id, id))
+      .returning({ id: prospect.id });
+
+    return updated[0] ?? null;
+  } catch (error) {
+    console.error("Failed to updateProspect", error);
+    throw error;
+  }
+}
+
+export async function getProspectById(id: string) {
+  try {
+    const rows = await db
+      .select()
+      .from(prospect)
+      .where(eq(prospect.id, id))
+      .limit(1);
+    return rows[0] ?? null;
+  } catch (error) {
+    console.error("Failed to getProspectById", error);
     throw error;
   }
 }
@@ -75,6 +184,8 @@ export async function listProspects({
           ilike(prospect.fullName, `%${search}%`),
           ilike(prospect.companyName, `%${search}%`),
           ilike(prospect.workEmail, `%${search}%`),
+          ilike(prospect.jobTitle, `%${search}%`),
+          ilike(prospect.industry, `%${search}%`),
         )
       : undefined;
 
@@ -82,7 +193,7 @@ export async function listProspects({
     const rows = await (where ? query.where(where) : query)
       .limit(limit)
       .offset(offset)
-      .orderBy(desc(prospect.createdAt));
+      .orderBy(desc(prospect.updatedAt));
     return rows;
   } catch (error_) {
     console.error("Failed to listProspects", error_);
