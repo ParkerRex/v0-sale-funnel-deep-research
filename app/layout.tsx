@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import Footer from "@/components/footer";
-import Header from "@/components/header";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { mono, sans, serif } from "@/lib/fonts";
@@ -9,8 +7,8 @@ import { cn } from "@/lib/utils";
 import { ThemeProvider } from "@/providers/theme";
 
 export const metadata: Metadata = {
-  title: "Vercel Sale Funnel",
-  description: "Vercel Sale Funnel",
+  title: "VAI Sale Funnel",
+  description: "VAI Sale Funnel",
 };
 
 export default function RootLayout({

@@ -30,7 +30,7 @@ export function CodeBlock({ className, children }: CodeBlockProps) {
 }
 
 export function CodeBlockGroup({ className, children }: CodeBlockGroupProps) {
-  return <div className={cn("bg-muted border-b", className)}>{children}</div>;
+  return <div className={cn("border-b bg-muted", className)}>{children}</div>;
 }
 
 export function CodeBlockCode({ code, language }: CodeBlockCodeProps) {

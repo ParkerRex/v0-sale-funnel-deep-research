@@ -9,7 +9,7 @@ export async function POST() {
     console.error("Failed to create chat:", error);
     return NextResponse.json(
       { error: "Failed to create chat" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

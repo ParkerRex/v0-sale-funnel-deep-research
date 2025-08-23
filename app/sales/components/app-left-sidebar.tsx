@@ -141,14 +141,14 @@ export function AppLeftSidebar() {
           </TabsList>
         </Tabs>
         <div className="relative mt-2">
-          <span className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground">
+          <span className="-translate-y-1/2 pointer-events-none absolute top-1/2 left-2 text-muted-foreground">
             <Search className="h-3.5 w-3.5" aria-hidden />
           </span>
           <Input
             value={globalQuery}
             onChange={(e) => setGlobalQuery(e.target.value)}
             placeholder="Search..."
-            className="h-9 bg-secondary/60 text-foreground placeholder:text-muted-foreground border-2 pl-8 pr-2 border-border focus-visible:ring-ring/40"
+            className="h-9 border-2 border-border bg-secondary/60 pr-2 pl-8 text-foreground placeholder:text-muted-foreground focus-visible:ring-ring/40"
           />
         </div>
       </SidebarHeader>
@@ -172,12 +172,12 @@ export function AppLeftSidebar() {
                               onKeyDown={(e) => handleKeyActivate(e, p.id)}
                               className={cn(
                                 "group flex w-full items-center justify-between rounded-lg px-3 py-2 transition-colors",
-                                "hover:bg-accent/10 dark:hover:bg-accent/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                                "hover:bg-accent/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:hover:bg-accent/5",
                                 active ? "bg-accent/20 dark:bg-accent/10" : "",
                               )}
                             >
                               {/* Just the name */}
-                              <div className="truncate text-sm font-medium text-foreground">
+                              <div className="truncate font-medium text-foreground text-sm">
                                 {p.name}
                               </div>
 
@@ -187,7 +187,7 @@ export function AppLeftSidebar() {
                                   href={`mailto:${p.email}`}
                                   aria-label={`Email ${p.name}`}
                                   className={cn(
-                                    "rounded-[var(--radius-sm)] p-1 text-muted-foreground hover:bg-muted hover:text-foreground transition-all",
+                                    "rounded-[var(--radius-sm)] p-1 text-muted-foreground transition-all hover:bg-muted hover:text-foreground",
                                     "opacity-0 group-hover:opacity-100",
                                   )}
                                   onClick={(e) => e.stopPropagation()}
@@ -198,7 +198,7 @@ export function AppLeftSidebar() {
                                   href={`tel:${p.phone}`}
                                   aria-label={`Call ${p.name}`}
                                   className={cn(
-                                    "rounded-[var(--radius-sm)] p-1 text-muted-foreground hover:bg-muted hover:text-foreground transition-all",
+                                    "rounded-[var(--radius-sm)] p-1 text-muted-foreground transition-all hover:bg-muted hover:text-foreground",
                                     "opacity-0 group-hover:opacity-100",
                                   )}
                                   onClick={(e) => e.stopPropagation()}
@@ -265,14 +265,14 @@ export function AppLeftSidebar() {
                               }}
                               className={cn(
                                 "group flex w-full items-center justify-between rounded-lg px-3 py-2 transition-colors",
-                                "hover:bg-accent/10 dark:hover:bg-accent/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                                "hover:bg-accent/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:hover:bg-accent/5",
                                 isCompanyActive
                                   ? "bg-accent/20 dark:bg-accent/10"
                                   : "",
                               )}
                             >
                               {/* Just the company name */}
-                              <div className="truncate text-sm font-medium text-foreground">
+                              <div className="truncate font-medium text-foreground text-sm">
                                 {row.company}
                               </div>
                             </button>
@@ -323,10 +323,10 @@ export function AppLeftSidebar() {
             <AvatarFallback />
           </Avatar>
           <div className="min-w-0">
-            <div className="truncate text-sm font-medium text-foreground">
+            <div className="truncate font-medium text-foreground text-sm">
               MF DOOM
             </div>
-            <div className="truncate text-xs text-muted-foreground">
+            <div className="truncate text-muted-foreground text-xs">
               Account Executive
             </div>
           </div>

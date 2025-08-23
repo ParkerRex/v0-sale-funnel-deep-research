@@ -1,5 +1,5 @@
 {
-  "name": "vercel-sale-funnel",
+  "name": "sales-deep-research",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -15,10 +15,12 @@
     "db:check": "drizzle-kit check",
     "db:up": "drizzle-kit up",
     "start": "next start",
-    "lint": "biome check",
-    "lint:fix": "next lint --fix && biome lint --write --unsafe",
-    "format": "pnpmx biome format --write",
-    "check": "pnpmx biome check --write",
+    "lint": "biome check ./src",
+    "lint:fix": "biome check --apply-unsafe ./src",
+    "format": "biome format --write ./src",
+    "format:check": "biome format ./src",
+    "biome:check": "biome check --apply-unsafe ./src",
+    "biome:check:ci": "biome check ./src",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

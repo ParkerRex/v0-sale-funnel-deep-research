@@ -8,8 +8,8 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
+import { VAIWordmark } from "@/lib/logos";
 import { cn } from "@/lib/utils";
-import { VercelLogo } from "@/lib/logos";
 
 export type VCardProps = {
   fullName?: string;
@@ -127,13 +127,12 @@ export default function VCard({
           Prospect identity card for {displayName}
         </legend>
 
-
-        {/* Top bar with Vercel emblem */}
+        {/* Top bar with VAI emblem */}
         <div className="relative z-10 flex items-center justify-between px-4 pt-3">
           <div className="flex items-center gap-2">
-            <VercelLogo className="h-4 w-auto text-foreground" />
-            <span className="text-[11px] font-medium tracking-wider text-foreground">
-              VERCEL ID
+            <VAIWordmark className="h-4 w-auto text-foreground" />
+            <span className="font-medium text-[11px] text-foreground tracking-wider">
+              VAI ID
             </span>
           </div>
           <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
@@ -199,7 +198,7 @@ export default function VCard({
           <div className="min-w-0">
             <div
               className={cn(
-                "truncate text-heading-20 text-foreground",
+                "truncate text-foreground text-heading-20",
                 dimField(!!fullName),
               )}
             >
@@ -207,14 +206,21 @@ export default function VCard({
             </div>
             <div
               className={cn(
-                "mt-0.5 flex items-center gap-1 truncate text-sm text-foreground/90",
+                "mt-0.5 flex items-center gap-1 truncate text-foreground/90 text-sm",
                 dimField(!!company),
               )}
             >
-              <Building2 className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+              <Building2
+                className="h-3.5 w-3.5 text-muted-foreground"
+                aria-hidden
+              />
               <span className="truncate">
                 {displayCompany}
-                {companySize && <span className="text-xs text-muted-foreground ml-1.5">• {companySize}</span>}
+                {companySize && (
+                  <span className="ml-1.5 text-muted-foreground text-xs">
+                    • {companySize}
+                  </span>
+                )}
               </span>
             </div>
             <div
@@ -238,7 +244,7 @@ export default function VCard({
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
+            <div className="text-[10px] text-muted-foreground uppercase tracking-wider">
               Company
             </div>
             <div className="flex h-7 w-7 items-center justify-center overflow-hidden rounded bg-secondary ring-1 ring-border">
@@ -269,7 +275,6 @@ export default function VCard({
             role="progressbar"
           />
         </div>
-
       </fieldset>
       {/* Soft base shadow */}
       <div

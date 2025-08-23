@@ -659,7 +659,7 @@ export const EditorProvider = ({
     }),
     TextStyle.configure({ mergeNestedSpanStyles: true }),
     Link.extend({
-      name: 'customLink',
+      name: "customLink",
     }).configure({
       openOnClick: false,
       HTMLAttributes: {
@@ -667,7 +667,7 @@ export const EditorProvider = ({
       },
     }),
     Underline.extend({
-      name: 'customUnderline',
+      name: "customUnderline",
     }),
   ];
   return (

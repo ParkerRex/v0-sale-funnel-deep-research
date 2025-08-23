@@ -24,7 +24,7 @@ export const InlineCitation = ({
   ...props
 }: InlineCitationProps) => (
   <span
-    className={cn("inline items-center gap-1 group", className)}
+    className={cn("group inline items-center gap-1", className)}
     {...props}
   />
 );
@@ -36,7 +36,7 @@ export const InlineCitationText = ({
   ...props
 }: InlineCitationTextProps) => (
   <span
-    className={cn("group-hover:bg-accent transition-colors", className)}
+    className={cn("transition-colors group-hover:bg-accent", className)}
     {...props}
   />
 );
@@ -80,7 +80,7 @@ export const InlineCitationCardBody = ({
   className,
   ...props
 }: InlineCitationCardBodyProps) => (
-  <HoverCardContent className={cn("w-80 p-0 relative", className)} {...props} />
+  <HoverCardContent className={cn("relative w-80 p-0", className)} {...props} />
 );
 
 export type InlineCitationCarouselProps = ComponentProps<typeof Carousel>;
@@ -115,7 +115,7 @@ export const InlineCitationCarouselHeader = ({
 }: InlineCitationCarouselHeaderProps) => (
   <div
     className={cn(
-      "flex items-center justify-between p-2 gap-2 bg-secondary rounded-t-md",
+      "flex items-center justify-between gap-2 rounded-t-md bg-secondary p-2",
       className,
     )}
     {...props}
@@ -150,7 +150,7 @@ export const InlineCitationCarouselIndex = ({
   return (
     <div
       className={cn(
-        "flex items-center flex-1 justify-end px-3 py-1 text-xs text-muted-foreground",
+        "flex flex-1 items-center justify-end px-3 py-1 text-muted-foreground text-xs",
         className,
       )}
       {...props}
@@ -230,13 +230,13 @@ export const InlineCitationSource = ({
 }: InlineCitationSourceProps) => (
   <div className={cn("space-y-1", className)} {...props}>
     {title && (
-      <h4 className="text-sm font-medium leading-tight truncate">{title}</h4>
+      <h4 className="truncate font-medium text-sm leading-tight">{title}</h4>
     )}
     {url && (
-      <p className="text-xs text-muted-foreground break-all truncate">{url}</p>
+      <p className="truncate break-all text-muted-foreground text-xs">{url}</p>
     )}
     {description && (
-      <p className="text-sm text-muted-foreground leading-relaxed line-clamp-3">
+      <p className="line-clamp-3 text-muted-foreground text-sm leading-relaxed">
         {description}
       </p>
     )}
@@ -253,7 +253,7 @@ export const InlineCitationQuote = ({
 }: InlineCitationQuoteProps) => (
   <blockquote
     className={cn(
-      "border-l-2 border-muted pl-3 text-sm italic text-muted-foreground",
+      "border-muted border-l-2 pl-3 text-muted-foreground text-sm italic",
       className,
     )}
     {...props}

@@ -1,5 +1,5 @@
-import { HunterDomainSearchResponseSchema } from "@/lib/schemas";
 import type { NextRequest } from "next/server";
+import { HunterDomainSearchResponseSchema } from "@/lib/schemas";
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);

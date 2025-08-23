@@ -104,11 +104,11 @@ async function searchSalesforce(
 ): Promise<NetworkSearchResult> {
   // Mock Salesforce API integration
   // In production, this would use Salesforce REST API or SOQL queries
-  
+
   // For mock purposes, skip credential check to allow testing
   const salesforceApiKey = process.env.SALESFORCE_API_KEY;
   const salesforceInstanceUrl = process.env.SALESFORCE_INSTANCE_URL;
-  
+
   console.log(
     `[MOCK] Searching Salesforce for connections to ${prospectName} at ${companyName}`,
   );
@@ -120,9 +120,9 @@ async function searchSalesforce(
   // 3. Check Opportunity object for deals: SELECT Id, Account.Name, ContactId FROM Opportunity WHERE Account.Name = '{companyName}'
   // 4. Look up AccountContactRelation for indirect connections
   // 5. Query Activity/Task objects for recent interactions
-  
+
   const mockConnections: NetworkConnection[] = [];
-  
+
   // Simulate finding connections based on search depth
   if (options.searchDepth === "detailed") {
     // Direct contacts from Account
@@ -134,9 +134,10 @@ async function searchSalesforce(
       relationshipStrength: "strong",
       lastInteraction: "2 weeks ago",
       connectionPath: "Account Contact - Active Opportunity Owner",
-      notes: "Open opportunity: Enterprise License Deal ($250K) - Stage: Negotiation",
+      notes:
+        "Open opportunity: Enterprise License Deal ($250K) - Stage: Negotiation",
     });
-    
+
     // Contact from related opportunities
     mockConnections.push({
       connectionType: "1st",
@@ -146,9 +147,10 @@ async function searchSalesforce(
       relationshipStrength: "medium",
       lastInteraction: "1 month ago",
       connectionPath: "Opportunity Contact Role - Decision Maker",
-      notes: "Involved in Q3 2024 evaluation process, key technical stakeholder",
+      notes:
+        "Involved in Q3 2024 evaluation process, key technical stakeholder",
     });
-    
+
     if (options.includeSecondDegree) {
       // Second-degree through account relationships
       mockConnections.push({
@@ -162,7 +164,7 @@ async function searchSalesforce(
         notes: "Mutual partner connection, attended same Dreamforce session",
       });
     }
-    
+
     if (options.includeCompanyConnections) {
       // Company-level connection through campaign
       mockConnections.push({
@@ -175,7 +177,7 @@ async function searchSalesforce(
         connectionPath: "Campaign Member - Product Launch Webinar",
         notes: "Engaged with marketing campaign, downloaded whitepaper",
       });
-      
+
       // Historical deal connection
       mockConnections.push({
         connectionType: "company",
@@ -185,7 +187,8 @@ async function searchSalesforce(
         relationshipStrength: "strong",
         lastInteraction: "6 months ago",
         connectionPath: "Closed Won Opportunity - Renewal Contact",
-        notes: "Successfully closed $150K deal last year, upcoming renewal in Q2",
+        notes:
+          "Successfully closed $150K deal last year, upcoming renewal in Q2",
       });
     }
   } else {
@@ -201,11 +204,13 @@ async function searchSalesforce(
       notes: "Active opportunity in pipeline",
     });
   }
-  
+
   // Add email domain matching (mock)
-  const emailDomain = prospectEmail.split('@')[1];
+  const emailDomain = prospectEmail.split("@")[1];
   if (emailDomain && mockConnections.length > 0) {
-    console.log(`[MOCK] Found ${mockConnections.length} connections with ${emailDomain} domain`);
+    console.log(
+      `[MOCK] Found ${mockConnections.length} connections with ${emailDomain} domain`,
+    );
   }
 
   return {
@@ -220,7 +225,6 @@ async function searchSalesforce(
     ).length,
   };
 }
-
 
 async function searchWithoutCRM(
   prospectName: string,

@@ -1,5 +1,5 @@
-import { inferEmail } from "@/app/actions/prospect/get-email-enrichment";
 import type { NextRequest } from "next/server";
+import { inferEmail } from "@/app/actions/prospect/get-email-enrichment";
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);

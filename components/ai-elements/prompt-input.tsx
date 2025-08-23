@@ -211,7 +211,7 @@ export const PromptInputSubmit = ({
   ...props
 }: PromptInputSubmitProps) => {
   const isDisabled = disabled ?? false;
-  
+
   let Icon = (
     <Image
       src="/arrow-up.svg"
@@ -220,9 +220,9 @@ export const PromptInputSubmit = ({
       height={16}
       className={cn(
         "transition-all",
-        isDisabled 
-          ? "brightness-0 opacity-30" 
-          : "brightness-0 invert dark:brightness-100 dark:invert-0"
+        isDisabled
+          ? "opacity-30 brightness-0"
+          : "brightness-0 invert dark:brightness-100 dark:invert-0",
       )}
     />
   );
@@ -239,10 +239,10 @@ export const PromptInputSubmit = ({
     <Button
       className={cn(
         "h-8 w-8 rounded-full p-0 transition-colors",
-        isDisabled 
-          ? "bg-muted hover:bg-muted cursor-not-allowed" 
+        isDisabled
+          ? "cursor-not-allowed bg-muted hover:bg-muted"
           : "bg-foreground hover:bg-foreground dark:bg-background dark:hover:bg-background",
-        className
+        className,
       )}
       size={size}
       type="submit"

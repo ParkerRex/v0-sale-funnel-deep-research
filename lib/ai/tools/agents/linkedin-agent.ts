@@ -6,7 +6,10 @@ import type { StreamWriter } from "../../types";
 import type { ProspectResearchConfig } from "../configuration";
 import type { ProfessionalSummary, ProspectInput } from "../state";
 import { ProfessionalSummarySchema } from "../state";
-import { linkedInSearchStep, type LinkedInSearchOptions } from "../steps/linkedin-search";
+import {
+  type LinkedInSearchOptions,
+  linkedInSearchStep,
+} from "../steps/linkedin-search";
 
 export class LinkedInAgent {
   private agentId: string;
@@ -122,7 +125,10 @@ If specific information is missing, make educated inferences based on typical re
   }> {
     // Use the real LinkedIn search implementation
     const options: LinkedInSearchOptions = {
-      provider: this.config.linkedin_api as "apify" | "phantombuster" | "manual",
+      provider: this.config.linkedin_api as
+        | "apify"
+        | "phantombuster"
+        | "manual",
       searchDepth: "detailed",
       includeRecentActivity: true,
       includeSkills: true,

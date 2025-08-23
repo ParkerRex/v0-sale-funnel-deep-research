@@ -1,7 +1,7 @@
 "use server";
 
-import { getCompanyBrand } from "./get-brand";
 import { normalizeToken, stripAccents } from "@/lib/text-utils";
+import { getCompanyBrand } from "./get-brand";
 
 export type InferEmailResult = {
   suggestion: string | null;

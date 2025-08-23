@@ -8,19 +8,19 @@ export default function Page() {
       <div className="mx-auto h-full max-w-[1800px] p-3 md:p-4 lg:p-6">
         <div className="grid h-full gap-4 md:grid-cols-2 lg:gap-6">
           {/* Left Column - Prospect Info & Timeline */}
-          <div className="md:col-span-1 h-full overflow-hidden">
-            <div className="flex flex-col gap-4 h-full">
+          <div className="h-full overflow-hidden md:col-span-1">
+            <div className="flex h-full flex-col gap-4">
               <div className="flex-shrink-0">
                 <ProspectIdCard />
               </div>
-              <div className="flex-1 min-h-0 overflow-auto">
+              <div className="min-h-0 flex-1 overflow-auto">
                 <TimelineCard />
               </div>
             </div>
           </div>
-          
+
           {/* Right Column - Notes (takes up remaining space) */}
-          <div className="md:col-span-1 h-full overflow-hidden">
+          <div className="h-full overflow-hidden md:col-span-1">
             <div className="h-full">
               <ProspectNotes />
             </div>

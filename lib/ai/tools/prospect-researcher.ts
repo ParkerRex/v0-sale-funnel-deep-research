@@ -18,6 +18,10 @@ import {
   TalkingPointsSchema,
 } from "./state";
 import {
+  type CompanyResearch,
+  generateEmailPrompt,
+} from "./steps/email-generation";
+import {
   type LinkedInSearchResult,
   linkedInSearchStep,
 } from "./steps/linkedin-search";
@@ -26,10 +30,6 @@ import {
   type NetworkSearchResult,
   networkSearchStep,
 } from "./steps/network-search";
-import {
-  generateEmailPrompt,
-  type CompanyResearch,
-} from "./steps/email-generation";
 
 // Agent base class
 abstract class Agent {
@@ -251,7 +251,8 @@ class OutreachAgent extends Agent {
       messages: [
         {
           role: "system",
-          content: "You are an expert enterprise sales specialist for Vercel. Generate personalized follow-up emails based on the provided instructions.",
+          content:
+            "You are an expert enterprise sales specialist for Vercel. Generate personalized follow-up emails based on the provided instructions.",
         },
         {
           role: "user",

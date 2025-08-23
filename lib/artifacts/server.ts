@@ -1,6 +1,6 @@
-import type { ModelId } from '@/lib/ai/model-id';
-import type { StreamWriter } from '@/lib/ai/types';
-import type { ArtifactKind } from '@/lib/artifacts/artifact-kind';
+import type { ModelId } from "@/lib/ai/model-id";
+import type { StreamWriter } from "@/lib/ai/types";
+import type { ArtifactKind } from "@/lib/artifacts/artifact-kind";
 
 export interface SaveDocumentProps {
   id: string;
@@ -43,8 +43,6 @@ export function createDocumentHandler<T extends ArtifactKind>(config: {
     kind: config.kind,
     onCreateDocument: async (args: CreateDocumentCallbackProps) => {
       const draftContent = await config.onCreateDocument(args);
-
-    
 
       return;
     },

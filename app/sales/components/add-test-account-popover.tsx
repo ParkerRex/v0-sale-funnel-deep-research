@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,37 +18,41 @@ export function AddTestAccountPopover() {
   const [fullName, setFullName] = useState("");
   const [companyName, setCompanyName] = useState("");
   const [workEmail, setWorkEmail] = useState("");
-  
+
   const queryClient = useQueryClient();
   const { setSelectedId } = useProspectWithQuery();
 
   const createProspectMutation = useMutation({
-    mutationFn: async (data: { fullName: string; companyName: string; workEmail: string }) => {
+    mutationFn: async (data: {
+      fullName: string;
+      companyName: string;
+      workEmail: string;
+    }) => {
       const response = await fetch("/api/prospects", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
-      
+
       if (!response.ok) {
         const error = await response.json();
         throw new Error(error.error || "Failed to create test account");
       }
-      
+
       return response.json();
     },
     onSuccess: (data) => {
       toast.success("Test account created successfully!");
       queryClient.invalidateQueries({ queryKey: ["prospects"] });
       setOpen(false);
-      
+
       // Select the newly created prospect
       if (data.id) {
         setTimeout(() => {
           setSelectedId(data.id);
         }, 500); // Small delay to ensure the list has refreshed
       }
-      
+
       // Clear form
       setFullName("");
       setCompanyName("");
@@ -61,20 +65,20 @@ export function AddTestAccountPopover() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     // Basic validation
     if (!fullName.trim() || !companyName.trim() || !workEmail.trim()) {
       toast.error("All fields are required");
       return;
     }
-    
+
     // Email validation
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(workEmail.trim())) {
       toast.error("Please enter a valid email address");
       return;
     }
-    
+
     createProspectMutation.mutate({
       fullName: fullName.trim(),
       companyName: companyName.trim(),
@@ -104,11 +108,11 @@ export function AddTestAccountPopover() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <h4 className="font-medium leading-none">Add Test Account</h4>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-muted-foreground text-sm">
               Create a test customer account for testing purposes.
             </p>
           </div>
-          
+
           <div className="space-y-3">
             <div className="space-y-1">
               <Label htmlFor="fullName">Full Name</Label>
@@ -120,7 +124,7 @@ export function AddTestAccountPopover() {
                 autoComplete="off"
               />
             </div>
-            
+
             <div className="space-y-1">
               <Label htmlFor="companyName">Company Name</Label>
               <Input
@@ -131,7 +135,7 @@ export function AddTestAccountPopover() {
                 autoComplete="off"
               />
             </div>
-            
+
             <div className="space-y-1">
               <Label htmlFor="workEmail">Work Email</Label>
               <Input
@@ -144,7 +148,7 @@ export function AddTestAccountPopover() {
               />
             </div>
           </div>
-          
+
           <div className="flex justify-end gap-2">
             <Button
               type="button"
@@ -155,8 +159,8 @@ export function AddTestAccountPopover() {
             >
               Cancel
             </Button>
-            <Button 
-              type="submit" 
+            <Button
+              type="submit"
               size="sm"
               disabled={createProspectMutation.isPending}
             >

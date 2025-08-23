@@ -1,7 +1,8 @@
 "use client";
-import { useState, useEffect } from "react";
+import { FileText } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useProspectWithQuery } from "@/app/sales/components/prospect-context-with-query";
-import { ProspectNotesSkeleton } from "./loading-states";
+import { Card, CardContent } from "@/components/ui/card";
 import type { Editor, JSONContent } from "@/components/ui/kibo-ui/editor";
 import {
   EditorBubbleMenu,
@@ -44,12 +45,11 @@ import {
   EditorTableRowMenu,
   EditorTableSplitCell,
 } from "@/components/ui/kibo-ui/editor";
-import { Card, CardContent } from "@/components/ui/card";
-import { FileText } from "lucide-react";
+import { ProspectNotesSkeleton } from "./loading-states";
 
 const ProspectNotes = () => {
   const { isLoading, selectedProspect } = useProspectWithQuery();
-  
+
   // Create a default template for new prospects
   const getDefaultContent = (prospectName?: string): JSONContent => ({
     type: "doc",
@@ -76,7 +76,9 @@ const ProspectNotes = () => {
             content: [
               {
                 type: "paragraph",
-                content: [{ type: "text", text: "Current pain points or challenges" }],
+                content: [
+                  { type: "text", text: "Current pain points or challenges" },
+                ],
               },
             ],
           },
@@ -85,7 +87,12 @@ const ProspectNotes = () => {
             content: [
               {
                 type: "paragraph",
-                content: [{ type: "text", text: "Decision-making process and timeline" }],
+                content: [
+                  {
+                    type: "text",
+                    text: "Decision-making process and timeline",
+                  },
+                ],
               },
             ],
           },
@@ -99,7 +106,12 @@ const ProspectNotes = () => {
       },
       {
         type: "paragraph",
-        content: [{ type: "text", text: "Add notes from your meetings and calls here..." }],
+        content: [
+          {
+            type: "text",
+            text: "Add notes from your meetings and calls here...",
+          },
+        ],
       },
       { type: "paragraph" },
       {
@@ -126,7 +138,9 @@ const ProspectNotes = () => {
             content: [
               {
                 type: "paragraph",
-                content: [{ type: "text", text: "Send proposal or documentation" }],
+                content: [
+                  { type: "text", text: "Send proposal or documentation" },
+                ],
               },
             ],
           },
@@ -136,7 +150,9 @@ const ProspectNotes = () => {
             content: [
               {
                 type: "paragraph",
-                content: [{ type: "text", text: "Connect with other stakeholders" }],
+                content: [
+                  { type: "text", text: "Connect with other stakeholders" },
+                ],
               },
             ],
           },
@@ -172,11 +188,11 @@ const ProspectNotes = () => {
   // Show placeholder when no prospect is selected
   if (!selectedProspect) {
     return (
-      <Card className="h-full flex flex-col">
-        <CardContent className="flex-1 flex items-center justify-center">
+      <Card className="flex h-full flex-col">
+        <CardContent className="flex flex-1 items-center justify-center">
           <div className="text-center">
             <FileText className="mx-auto h-12 w-12 text-muted-foreground/30" />
-            <p className="mt-4 text-sm font-medium text-muted-foreground">
+            <p className="mt-4 font-medium text-muted-foreground text-sm">
               Select a prospect to view and edit notes
             </p>
           </div>
@@ -186,7 +202,7 @@ const ProspectNotes = () => {
   }
 
   return (
-    <Card className="h-full flex flex-col">
+    <Card className="flex h-full flex-col">
       <CardContent className="flex-1 overflow-hidden p-0">
         <EditorProvider
           className="h-full overflow-y-auto p-4 focus:outline-none"

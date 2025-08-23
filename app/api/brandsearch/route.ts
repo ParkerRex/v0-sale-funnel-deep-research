@@ -1,5 +1,5 @@
-import { getCompanyBrand } from "@/app/actions/prospect/get-brand";
 import type { NextRequest } from "next/server";
+import { getCompanyBrand } from "@/app/actions/prospect/get-brand";
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);

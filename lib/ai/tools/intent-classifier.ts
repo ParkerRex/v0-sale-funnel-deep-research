@@ -1,6 +1,11 @@
 import { tool } from "ai";
 import { z } from "zod";
-import { UserIntentSchema, classifyIntentByPatterns, createIntentClassificationPrompt, type UserIntent } from "../intent-classification";
+import {
+  classifyIntentByPatterns,
+  createIntentClassificationPrompt,
+  type UserIntent,
+  UserIntentSchema,
+} from "../intent-classification";
 
 /**
  * Intent classification tool for understanding user requests
@@ -20,8 +25,13 @@ Use this tool when the user's message could be interpreted multiple ways or when
 
     inputSchema: z.object({
       userMessage: z.string().describe("The user's message to classify"),
-      hasSelectedProspect: z.boolean().describe("Whether a prospect is currently selected"),
-      conversationContext: z.string().optional().describe("Previous conversation context if relevant")
+      hasSelectedProspect: z
+        .boolean()
+        .describe("Whether a prospect is currently selected"),
+      conversationContext: z
+        .string()
+        .optional()
+        .describe("Previous conversation context if relevant"),
     }),
 
     execute: async (input) => {
@@ -32,27 +42,34 @@ Use this tool when the user's message could be interpreted multiple ways or when
 
       // Create a structured classification result
       const classification = {
-        intent: patternResult.intent || 'general_conversation',
+        intent: patternResult.intent || "general_conversation",
         confidence: patternResult.confidence || 0.5,
         requiresProspectContext: patternResult.requiresProspectContext || false,
-        reasoning: patternResult.reasoning || 'Pattern-based classification',
-        suggestedResponse: patternResult.suggestedResponse || 'conversational',
-        
+        reasoning: patternResult.reasoning || "Pattern-based classification",
+        suggestedResponse: patternResult.suggestedResponse || "conversational",
+
         // Additional context
         hasProspectSelected: hasSelectedProspect,
-        canProceed: !patternResult.requiresProspectContext || hasSelectedProspect,
-        
+        canProceed:
+          !patternResult.requiresProspectContext || hasSelectedProspect,
+
         // Recommendations
-        recommendedAction: getRecommendedAction(patternResult, hasSelectedProspect),
-        
+        recommendedAction: getRecommendedAction(
+          patternResult,
+          hasSelectedProspect,
+        ),
+
         // Context for conversation flow
         context: {
-          isGreeting: /^(hi|hello|hey|good\s+(morning|afternoon|evening))/i.test(userMessage),
+          isGreeting:
+            /^(hi|hello|hey|good\s+(morning|afternoon|evening))/i.test(
+              userMessage,
+            ),
           isThankYou: /(thanks?|thank\s+you)/i.test(userMessage),
-          isQuestion: userMessage.includes('?'),
+          isQuestion: userMessage.includes("?"),
           mentionsResearch: /research/i.test(userMessage),
-          mentionsProspect: /(prospect|person|individual)/i.test(userMessage)
-        }
+          mentionsProspect: /(prospect|person|individual)/i.test(userMessage),
+        },
       };
 
       return classification;
@@ -63,27 +80,29 @@ Use this tool when the user's message could be interpreted multiple ways or when
  * Get recommended action based on classification and context
  */
 function getRecommendedAction(
-  classification: Partial<UserIntent>, 
-  hasProspect: boolean
+  classification: Partial<UserIntent>,
+  hasProspect: boolean,
 ): string {
   const intent = classification.intent;
   const requiresProspect = classification.requiresProspectContext;
 
-  if (intent === 'general_conversation' || intent === 'help_request') {
-    return 'respond_conversationally';
+  if (intent === "general_conversation" || intent === "help_request") {
+    return "respond_conversationally";
   }
 
   if (requiresProspect && !hasProspect) {
-    return 'ask_to_select_prospect';
+    return "ask_to_select_prospect";
   }
 
-  if (intent === 'research_request' && hasProspect) {
-    return 'use_prospect_research_tool';
+  if (intent === "research_request" && hasProspect) {
+    return "use_prospect_research_tool";
   }
 
   if (classification.confidence && classification.confidence < 0.4) {
-    return 'ask_for_clarification';
+    return "ask_for_clarification";
   }
 
-  return classification.suggestedResponse === 'use_tool' ? 'use_appropriate_tool' : 'respond_conversationally';
+  return classification.suggestedResponse === "use_tool"
+    ? "use_appropriate_tool"
+    : "respond_conversationally";
 }

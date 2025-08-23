@@ -426,8 +426,8 @@ export default function SalesDemo() {
               onClick={onNext}
               disabled={!isValid}
               className={cn(
-                "bg-blue-600 text-white hover:bg-blue-700 px-8 py-2.5 rounded-full font-medium shadow-sm transition-colors",
-                !isValid && "opacity-50 cursor-not-allowed",
+                "rounded-full bg-blue-600 px-8 py-2.5 font-medium text-white shadow-sm transition-colors hover:bg-blue-700",
+                !isValid && "cursor-not-allowed opacity-50",
               )}
             >
               {nextLabel}

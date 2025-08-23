@@ -95,14 +95,15 @@ export default function CompanyInputAutocomplete({
   const borderClass = useMemo(() => {
     if (!value) return "border-border focus-visible:ring-ring/40";
     if (valid) return "border-accent/80 focus-visible:ring-accent/40";
-    if (showError) return "border-destructive/70 focus-visible:ring-destructive/40";
+    if (showError)
+      return "border-destructive/70 focus-visible:ring-destructive/40";
     return "border-border focus-visible:ring-ring/40";
   }, [value, valid, showError]);
 
   return (
     <div className={cn("relative max-w-md", className)}>
       <div className="relative">
-        <span className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground">
+        <span className="-translate-y-1/2 pointer-events-none absolute top-1/2 left-2 text-muted-foreground">
           <Search className="h-4 w-4" aria-hidden />
         </span>
         <Input
@@ -125,14 +126,14 @@ export default function CompanyInputAutocomplete({
           placeholder={placeholder}
           className={cn(
             "h-11 bg-secondary/60 text-foreground placeholder:text-muted-foreground",
-            "border-2 pl-8 pr-10",
+            "border-2 pr-10 pl-8",
             borderClass,
           )}
           aria-autocomplete="list"
           aria-expanded={open}
           aria-controls="company-autocomplete-listbox"
         />
-        <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2">
+        <span className="-translate-y-1/2 pointer-events-none absolute top-1/2 right-2">
           {value ? (
             valid ? (
               <CheckCircle2 className="h-5 w-5 text-accent" />
@@ -151,7 +152,7 @@ export default function CompanyInputAutocomplete({
               setOpen(false);
               setActive(false);
             }}
-            className="absolute right-8 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+            className="-translate-y-1/2 absolute top-1/2 right-8 text-muted-foreground hover:text-foreground"
           >
             <X className="h-4 w-4" />
           </button>
@@ -161,16 +162,16 @@ export default function CompanyInputAutocomplete({
       {open && (
         <div
           id="company-autocomplete-listbox"
-          className="absolute z-50 mt-2 w-full overflow-hidden rounded-lg border border-border bg-popover/95 shadow-[0_20px_60px_rgba(0,0,0,0.25)] dark:shadow-[0_20px_60px_rgba(0,0,0,0.55)] backdrop-blur"
+          className="absolute z-50 mt-2 w-full overflow-hidden rounded-lg border border-border bg-popover/95 shadow-[0_20px_60px_rgba(0,0,0,0.25)] backdrop-blur dark:shadow-[0_20px_60px_rgba(0,0,0,0.55)]"
         >
           <div className="max-h-72 overflow-auto p-1">
             {loading && (
-              <div className="px-3 py-2 text-sm text-muted-foreground">
+              <div className="px-3 py-2 text-muted-foreground text-sm">
                 Searching…
               </div>
             )}
             {!loading && results.length === 0 && (
-              <div className="px-3 py-4 text-sm text-muted-foreground">
+              <div className="px-3 py-4 text-muted-foreground text-sm">
                 Nothing found. Try the company’s website domain.
               </div>
             )}
@@ -205,11 +206,11 @@ export default function CompanyInputAutocomplete({
                       )}
                     </div>
                     <div className="flex min-w-0 flex-col">
-                      <span className="truncate text-sm text-foreground">
+                      <span className="truncate text-foreground text-sm">
                         {label}
                       </span>
                       {item.domain && (
-                        <span className="truncate text-xs text-muted-foreground">
+                        <span className="truncate text-muted-foreground text-xs">
                           {item.domain}
                         </span>
                       )}
@@ -218,7 +219,7 @@ export default function CompanyInputAutocomplete({
                 );
               })}
           </div>
-          <div className="border-t border-border px-3 py-2 text-[10px] uppercase tracking-wide text-muted-foreground">
+          <div className="border-border border-t px-3 py-2 text-[10px] text-muted-foreground uppercase tracking-wide">
             Results by{" "}
             <a
               href="https://brandfetch.com/"

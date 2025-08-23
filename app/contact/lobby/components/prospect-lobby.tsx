@@ -1,14 +1,14 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, Clock } from "lucide-react";
-import Image from "next/image";
 import { useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { VAIWordmark } from "@/lib/logos";
 
 export default function ProspectLobby() {
-  const [selectedDate, setSelectedDate] = useState<Date | undefined>(
+  const [_selectedDate, setSelectedDate] = useState<Date | undefined>(
     new Date(),
   );
   const [currentMonth, setCurrentMonth] = useState(new Date());
@@ -38,13 +38,13 @@ export default function ProspectLobby() {
   ];
 
   return (
-    <div className="min-h-screen bg-background flex">
+    <div className="flex min-h-screen bg-background">
       {/* Main Content Area */}
-      <div className="flex-1 relative overflow-hidden">
+      <div className="relative flex-1 overflow-hidden">
         {/* Background with geometric patterns */}
         <div className="absolute inset-0 bg-gradient-to-br from-rose-950/20 via-background to-rose-900/20">
           <svg
-            className="absolute inset-0 w-full h-full opacity-30"
+            className="absolute inset-0 h-full w-full opacity-30"
             xmlns="http://www.w3.org/2000/svg"
             aria-label="Background pattern"
             role="presentation"
@@ -69,20 +69,14 @@ export default function ProspectLobby() {
           </svg>
         </div>
 
-        {/* Vercel Logo */}
-        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10">
-          <Image
-            src="/vercel-wordmark.svg"
-            alt="Vercel"
-            width={200}
-            height={40}
-            className="text-amber-500/80"
-          />
+        {/* VAI Logo */}
+        <div className="-translate-x-1/2 -translate-y-1/2 absolute top-1/3 left-1/2 z-10">
+          <VAIWordmark className="h-[40px] w-[200px] text-amber-500/80" />
         </div>
 
         {/* Contact Card */}
-        <div className="absolute bottom-20 left-1/2 -translate-x-1/2 z-20">
-          <Card className="bg-card/95 backdrop-blur border-border/50 shadow-2xl min-w-[400px]">
+        <div className="-translate-x-1/2 absolute bottom-20 left-1/2 z-20">
+          <Card className="min-w-[400px] border-border/50 bg-card/95 shadow-2xl backdrop-blur">
             <CardContent className="p-6">
               <div className="flex items-center gap-4">
                 <Avatar className="h-16 w-16">
@@ -90,8 +84,8 @@ export default function ProspectLobby() {
                   <AvatarFallback>PR</AvatarFallback>
                 </Avatar>
                 <div>
-                  <h3 className="text-lg font-semibold">Parker Rex</h3>
-                  <p className="text-sm text-muted-foreground">Vercel</p>
+                  <h3 className="font-semibold text-lg">Parker Rex</h3>
+                  <p className="text-muted-foreground text-sm">VAI</p>
                 </div>
               </div>
             </CardContent>
@@ -99,34 +93,34 @@ export default function ProspectLobby() {
         </div>
 
         {/* Bottom gradient effect */}
-        <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-rose-500/20 to-transparent" />
+        <div className="absolute right-0 bottom-0 left-0 h-32 bg-gradient-to-t from-rose-500/20 to-transparent" />
       </div>
 
       {/* Right Sidebar - Meeting Scheduler */}
-      <aside className="w-96 bg-card/50 backdrop-blur border-l border-border/50 p-6 overflow-y-auto">
+      <aside className="w-96 overflow-y-auto border-border/50 border-l bg-card/50 p-6 backdrop-blur">
         <div className="space-y-6">
           {/* Header */}
           <div>
-            <h2 className="text-xl font-semibold mb-2">Meet with Parker</h2>
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <h2 className="mb-2 font-semibold text-xl">Meet with Parker</h2>
+            <div className="flex items-center gap-2 text-muted-foreground text-sm">
               <Clock className="h-4 w-4" />
               <span>8 mins • Roam-hi</span>
             </div>
-            <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
+            <div className="mt-1 flex items-center gap-2 text-muted-foreground text-sm">
               <span>Room HQ</span>
             </div>
-            <div className="text-sm text-muted-foreground mt-1">
+            <div className="mt-1 text-muted-foreground text-sm">
               Denver (MDT) 🌐
             </div>
           </div>
 
           {/* Date & Time Selection */}
           <div>
-            <h3 className="text-lg font-medium mb-4">Select a Date & Time</h3>
+            <h3 className="mb-4 font-medium text-lg">Select a Date & Time</h3>
 
             {/* Month Navigation */}
-            <div className="flex items-center justify-between mb-4">
-              <h4 className="text-base font-medium">August 2025</h4>
+            <div className="mb-4 flex items-center justify-between">
+              <h4 className="font-medium text-base">August 2025</h4>
               <div className="flex gap-1">
                 <Button
                   variant="ghost"
@@ -156,11 +150,11 @@ export default function ProspectLobby() {
             </div>
 
             {/* Calendar Grid */}
-            <div className="grid grid-cols-7 gap-1 text-center text-xs mb-2">
+            <div className="mb-2 grid grid-cols-7 gap-1 text-center text-xs">
               {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => (
                 <div
                   key={day}
-                  className="p-2 text-muted-foreground font-medium"
+                  className="p-2 font-medium text-muted-foreground"
                 >
                   {day}
                 </div>
@@ -200,9 +194,9 @@ export default function ProspectLobby() {
                     }
                     className={`h-10 w-10 p-0 font-normal ${
                       isSelected
-                        ? "bg-blue-600 hover:bg-blue-700 text-white"
+                        ? "bg-blue-600 text-white hover:bg-blue-700"
                         : isToday
-                          ? "bg-blue-600/20 hover:bg-blue-600/30 text-blue-600"
+                          ? "bg-blue-600/20 text-blue-600 hover:bg-blue-600/30"
                           : ""
                     }`}
                     onClick={() => {
@@ -219,7 +213,7 @@ export default function ProspectLobby() {
 
             {/* Connect Link */}
             <div className="mt-6 text-center">
-              <Button variant="link" className="text-sm text-muted-foreground">
+              <Button variant="link" className="text-muted-foreground text-sm">
                 LET'S GET CONNECTED →
               </Button>
             </div>

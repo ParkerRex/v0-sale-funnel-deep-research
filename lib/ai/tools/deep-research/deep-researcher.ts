@@ -1,51 +1,50 @@
-import { generateObject, generateText, type ModelMessage } from 'ai';
-import { getLanguageModel } from '@/lib/ai/providers';
-import { truncateMessages } from '@/lib/ai/token-utils';
-import type { ModelId } from '@/lib/ai/model-id';
-import { z } from 'zod';
-import type { DeepResearchConfig } from './configuration';
-import {
-  type AgentState,
-  type AgentInputState,
-  type SupervisorState,
-  type ResearcherState,
-  type ResearcherOutputState,
-  ClarifyWithUserSchema,
-  ResearchQuestionSchema,
-  leadResearcherTools,
-  type ResponseMessage,
-  type ClarifyWithUserInput,
-  type WriteResearchBriefInput,
-  type WriteResearchBriefOutput,
-  type SupervisorInput,
-  type SupervisorOutput,
-  type SupervisorToolsInput,
-  type SupervisorToolsOutput,
-  type ResearcherInput,
-  type CompressResearchInput,
-  type DeepResearchResult,
-} from './state';
+import { generateObject, generateText, type ModelMessage } from "ai";
+import { z } from "zod";
+import type { ModelId } from "@/lib/ai/model-id";
+import { getLanguageModel } from "@/lib/ai/providers";
+import { truncateMessages } from "@/lib/ai/token-utils";
+import { ReportDocumentWriter } from "@/lib/artifacts/text/reportServer";
+import { generateUUID, getTextContentFromModelMessage } from "@/lib/utils";
+import type { StreamWriter } from "../../types";
+import { createDocument } from "../create-document";
+import type { DeepResearchConfig } from "./configuration";
 import {
   clarifyWithUserInstructions,
-  transformMessagesIntoResearchTopicPrompt,
-  researchSystemPrompt,
-  compressResearchSystemPrompt,
   compressResearchSimpleHumanMessage,
+  compressResearchSystemPrompt,
   finalReportGenerationPrompt,
   leadResearcherPrompt,
+  researchSystemPrompt,
   statusUpdatePrompt,
-} from './prompts';
+  transformMessagesIntoResearchTopicPrompt,
+} from "./prompts";
 import {
-  getTodayStr,
-  getModelContextWindow,
+  type AgentInputState,
+  type AgentState,
+  type ClarifyWithUserInput,
+  ClarifyWithUserSchema,
+  type CompressResearchInput,
+  type DeepResearchResult,
+  leadResearcherTools,
+  type ResearcherInput,
+  type ResearcherOutputState,
+  type ResearcherState,
+  ResearchQuestionSchema,
+  type ResponseMessage,
+  type SupervisorInput,
+  type SupervisorOutput,
+  type SupervisorState,
+  type SupervisorToolsInput,
+  type SupervisorToolsOutput,
+  type WriteResearchBriefInput,
+  type WriteResearchBriefOutput,
+} from "./state";
+import {
   getAllTools,
+  getModelContextWindow,
   getNotesFromToolCalls,
-} from './utils';
-import type { StreamWriter } from '../../types';
-import { generateUUID, getTextContentFromModelMessage } from '@/lib/utils';
-import { createDocument } from '../create-document';
-
-import { ReportDocumentWriter } from '@/lib/artifacts/text/reportServer';
+  getTodayStr,
+} from "./utils";
 
 // Agent result types (instead of commands)
 type ClarificationResult =
@@ -53,14 +52,14 @@ type ClarificationResult =
   | { needsClarification: false };
 
 type SupervisorResult = {
-  status: 'complete';
+  status: "complete";
   data: { notes: string[] };
 };
 
 function messagesToString(messages: ModelMessage[]): string {
   return messages
     .map((m) => `${m.role}: ${JSON.stringify(m.content)}`)
-    .join('\n');
+    .join("\n");
 }
 
 async function generateStatusUpdate(
@@ -72,7 +71,7 @@ async function generateStatusUpdate(
   const model = getLanguageModel(config.research_model as ModelId);
 
   const messagesContent = messagesToString(messages);
-  const contextInfo = context ? `\n\nAdditional context: ${context}` : '';
+  const contextInfo = context ? `\n\nAdditional context: ${context}` : "";
 
   const prompt = statusUpdatePrompt({
     actionType,
@@ -91,10 +90,10 @@ async function generateStatusUpdate(
       message: z
         .string()
         .describe(
-          'A concrete description of what was accomplished in this step, including specific details, numbers, or findings when available (max 200 characters)',
+          "A concrete description of what was accomplished in this step, including specific details, numbers, or findings when available (max 200 characters)",
         ),
     }),
-    messages: [{ role: 'user', content: prompt }],
+    messages: [{ role: "user", content: prompt }],
     maxOutputTokens: 200,
   });
 
@@ -128,7 +127,7 @@ async function clarifyWithUser(
   // Create messages and truncate to fit within token limit
   const clarifyMessages = [
     {
-      role: 'user' as const,
+      role: "user" as const,
       content: clarifyWithUserInstructions({
         messages: messagesToString(messages),
         date: getTodayStr(),
@@ -147,9 +146,9 @@ async function clarifyWithUser(
     maxOutputTokens: config.research_model_max_tokens,
     experimental_telemetry: {
       isEnabled: true,
-      functionId: 'clarifyWithUser',
+      functionId: "clarifyWithUser",
       metadata: {
-        requestId: state.requestId || '',
+        requestId: state.requestId || "",
       },
     },
   });
@@ -173,11 +172,11 @@ async function writeResearchBrief(
   const dataPartId = generateUUID();
   dataStream.write({
     id: dataPartId,
-    type: 'data-researchUpdate',
+    type: "data-researchUpdate",
     data: {
-      title: 'Writing research brief',
-      type: 'writing',
-      status: 'running',
+      title: "Writing research brief",
+      type: "writing",
+      status: "running",
     },
   });
 
@@ -189,7 +188,7 @@ async function writeResearchBrief(
   // Create messages and truncate to fit within token limit
   const briefMessages = [
     {
-      role: 'user' as const,
+      role: "user" as const,
       content: transformMessagesIntoResearchTopicPrompt({
         messages: messagesToString(state.messages || []),
         date: getTodayStr(),
@@ -208,21 +207,21 @@ async function writeResearchBrief(
     maxOutputTokens: config.research_model_max_tokens,
     experimental_telemetry: {
       isEnabled: true,
-      functionId: 'writeResearchBrief',
+      functionId: "writeResearchBrief",
       metadata: {
-        requestId: state.requestId || '',
+        requestId: state.requestId || "",
       },
     },
   });
 
   dataStream.write({
     id: dataPartId,
-    type: 'data-researchUpdate',
+    type: "data-researchUpdate",
     data: {
-      title: 'Writing research brief',
+      title: "Writing research brief",
       message: result.object.research_brief,
-      type: 'writing',
-      status: 'completed',
+      type: "writing",
+      status: "completed",
     },
   });
 
@@ -249,7 +248,7 @@ class ResearcherAgent extends Agent {
   private async research(
     state: ResearcherInput,
   ): Promise<CompressResearchInput> {
-    console.log('=== RESEARCHER START ===', {
+    console.log("=== RESEARCHER START ===", {
       research_topic: state.research_topic,
       messages_count: state.researcher_messages?.length || 0,
     });
@@ -262,17 +261,17 @@ class ResearcherAgent extends Agent {
     );
     if (Object.keys(tools).length === 0) {
       throw new Error(
-        'No tools found to conduct research: Please configure either your search API or add MCP tools to your configuration.',
+        "No tools found to conduct research: Please configure either your search API or add MCP tools to your configuration.",
       );
     }
 
     this.dataStream.write({
-      type: 'data-researchUpdate',
+      type: "data-researchUpdate",
       data: {
         title: `Starting research on topic`,
         message: state.research_topic,
-        type: 'thoughts',
-        status: 'completed',
+        type: "thoughts",
+        status: "completed",
       },
     });
 
@@ -294,28 +293,28 @@ class ResearcherAgent extends Agent {
       maxOutputTokens: this.config.research_model_max_tokens,
       experimental_telemetry: {
         isEnabled: true,
-        functionId: 'researcher',
+        functionId: "researcher",
         metadata: {
-          requestId: state.requestId || '',
+          requestId: state.requestId || "",
           agentId: this.agentId,
         },
       },
     });
 
     const completedUpdate = await generateStatusUpdate(
-      'research_completion',
+      "research_completion",
       [...researcherMessages, ...result.response.messages],
       this.config,
       `Research phase completed with ${result.response.messages.length} new messages`,
     );
 
     this.dataStream.write({
-      type: 'data-researchUpdate',
+      type: "data-researchUpdate",
       data: {
         title: completedUpdate.title,
-        type: 'thoughts',
+        type: "thoughts",
         message: completedUpdate.message,
-        status: 'completed',
+        status: "completed",
       },
     });
 
@@ -334,11 +333,11 @@ class ResearcherAgent extends Agent {
 
     // Update the system prompt to focus on compression
     researcherMessages[0] = {
-      role: 'system' as const,
+      role: "system" as const,
       content: compressResearchSystemPrompt({ date: getTodayStr() }),
     };
     researcherMessages.push({
-      role: 'user' as const,
+      role: "user" as const,
       content: compressResearchSimpleHumanMessage,
     });
 
@@ -359,9 +358,9 @@ class ResearcherAgent extends Agent {
       maxOutputTokens: this.config.compression_model_max_tokens,
       experimental_telemetry: {
         isEnabled: true,
-        functionId: 'compressResearch',
+        functionId: "compressResearch",
         metadata: {
-          requestId: state.requestId || '',
+          requestId: state.requestId || "",
           agentId: this.agentId,
         },
       },
@@ -369,30 +368,30 @@ class ResearcherAgent extends Agent {
     });
 
     const completedUpdate = await generateStatusUpdate(
-      'research_compression',
+      "research_compression",
       truncatedMessages,
       this.config,
       `Compressed ${researcherMessages.length} messages into summary`,
     );
 
     this.dataStream.write({
-      type: 'data-researchUpdate',
+      type: "data-researchUpdate",
       data: {
         title: completedUpdate.title,
-        type: 'thoughts',
+        type: "thoughts",
         message: completedUpdate.message,
-        status: 'completed',
+        status: "completed",
       },
     });
 
     return {
       compressed_research: response.response.messages
         .map((m) => getTextContentFromModelMessage(m))
-        .join('\n'),
+        .join("\n"),
       raw_notes: [
-        filterMessages(researcherMessages, ['tool', 'assistant'])
+        filterMessages(researcherMessages, ["tool", "assistant"])
           .map((m) => String(m.content))
-          .join('\n'),
+          .join("\n"),
       ],
     };
   }
@@ -424,7 +423,7 @@ class SupervisorAgent extends Agent {
   }
 
   private async supervise(state: SupervisorInput): Promise<SupervisorOutput> {
-    console.log('=== SUPERVISOR START ===', {
+    console.log("=== SUPERVISOR START ===", {
       research_iterations: state.research_iterations,
       max_iterations: this.config.max_researcher_iterations,
       messages_count: state.supervisor_messages?.length || 0,
@@ -450,9 +449,9 @@ class SupervisorAgent extends Agent {
       maxOutputTokens: this.config.research_model_max_tokens,
       experimental_telemetry: {
         isEnabled: true,
-        functionId: 'supervisor',
+        functionId: "supervisor",
         metadata: {
-          requestId: state.requestId || '',
+          requestId: state.requestId || "",
           agentId: this.agentId,
         },
       },
@@ -461,7 +460,7 @@ class SupervisorAgent extends Agent {
     });
 
     const lastAssistantMessage = result.response.messages.find(
-      (m) => m.role === 'assistant',
+      (m) => m.role === "assistant",
     );
 
     const supervisorMessageText =
@@ -469,24 +468,24 @@ class SupervisorAgent extends Agent {
       getTextContentFromModelMessage(lastAssistantMessage);
 
     const completedUpdate = await generateStatusUpdate(
-      'supervisor_evaluation',
+      "supervisor_evaluation",
       truncatedSupervisorMessages,
       this.config,
-      supervisorMessageText || 'Coordinated investigation efforts',
+      supervisorMessageText || "Coordinated investigation efforts",
     );
 
     this.dataStream.write({
-      type: 'data-researchUpdate',
+      type: "data-researchUpdate",
       data: {
         title: completedUpdate.title,
         message: completedUpdate.message,
-        type: 'thoughts',
-        status: 'completed',
+        type: "thoughts",
+        status: "completed",
       },
     });
 
     const responseMessages = result.response.messages;
-    if (result.finishReason !== 'tool-calls') {
+    if (result.finishReason !== "tool-calls") {
       console.dir(result, { depth: null });
       throw new Error(`Expected tool calls, but got: $result.finishReason`);
     }
@@ -527,9 +526,9 @@ class SupervisorAgent extends Agent {
 
       const toolsResult = await this.executeTools(toolsInput);
 
-      if (toolsResult.status === 'complete') {
+      if (toolsResult.status === "complete") {
         return {
-          status: 'complete',
+          status: "complete",
           data: {
             notes: toolsResult.data.notes,
           },
@@ -555,10 +554,10 @@ class SupervisorAgent extends Agent {
   private async executeTools(
     state: SupervisorToolsInput,
   ): Promise<
-    | { status: 'complete'; data: { notes: string[] } }
-    | { status: 'continue'; data: SupervisorToolsOutput }
+    | { status: "complete"; data: { notes: string[] } }
+    | { status: "continue"; data: SupervisorToolsOutput }
   > {
-    console.log('=== SUPERVISOR TOOLS START ===', {
+    console.log("=== SUPERVISOR TOOLS START ===", {
       research_iterations: state.research_iterations,
       max_iterations: this.config.max_researcher_iterations,
       tool_calls_count: state.tool_calls?.length || 0,
@@ -575,12 +574,12 @@ class SupervisorAgent extends Agent {
     const toolCalls = state.tool_calls;
     const noToolCalls = !toolCalls || toolCalls.length === 0;
     const researchCompleteToolCall = toolCalls?.some(
-      (toolCall) => toolCall.toolName === 'researchComplete',
+      (toolCall) => toolCall.toolName === "researchComplete",
     );
 
     if (exceededAllowedIterations || noToolCalls || researchCompleteToolCall) {
       return {
-        status: 'complete',
+        status: "complete",
         data: {
           notes: getNotesFromToolCalls(supervisorMessages),
         },
@@ -590,7 +589,7 @@ class SupervisorAgent extends Agent {
     // Otherwise, conduct research and gather results
     const allConductResearchCalls =
       toolCalls?.filter(
-        (toolCall) => toolCall.toolName === 'conductResearch',
+        (toolCall) => toolCall.toolName === "conductResearch",
       ) || [];
 
     const conductResearchCalls = allConductResearchCalls.slice(
@@ -602,25 +601,25 @@ class SupervisorAgent extends Agent {
     );
 
     const researcherSystemPromptText = researchSystemPrompt({
-      mcp_prompt: this.config.mcp_prompt || '',
+      mcp_prompt: this.config.mcp_prompt || "",
       date: getTodayStr(),
       max_search_queries: this.config.search_api_max_queries,
     });
 
     const completedUpdate = await generateStatusUpdate(
-      'continuing_research_tasks',
+      "continuing_research_tasks",
       supervisorMessages,
       this.config,
-      `Need research the research about the topics [${conductResearchCalls.map((c) => c.input.research_topic).join('], [')}]`,
+      `Need research the research about the topics [${conductResearchCalls.map((c) => c.input.research_topic).join("], [")}]`,
     );
 
     this.dataStream.write({
-      type: 'data-researchUpdate',
+      type: "data-researchUpdate",
       data: {
         title: completedUpdate.title,
         message: completedUpdate.message,
-        type: 'thoughts',
-        status: 'completed',
+        type: "thoughts",
+        status: "completed",
       },
     });
     const toolResults = [];
@@ -630,13 +629,13 @@ class SupervisorAgent extends Agent {
       const result = await this.researcherAgent.executeResearchSubgraph({
         requestId: state.requestId,
         researcher_messages: [
-          { role: 'system' as const, content: researcherSystemPromptText },
-          { role: 'user' as const, content: toolCall.input.research_topic },
+          { role: "system" as const, content: researcherSystemPromptText },
+          { role: "user" as const, content: toolCall.input.research_topic },
         ],
         tool_calls: [],
         research_topic: toolCall.input.research_topic,
         tool_call_iterations: 0,
-        compressed_research: '',
+        compressed_research: "",
         raw_notes: [],
       });
       toolResults.push(result);
@@ -644,17 +643,17 @@ class SupervisorAgent extends Agent {
 
     const toolResultsMessages: ResponseMessage[] = toolResults.map(
       (observation, index) => ({
-        role: 'tool' as const,
+        role: "tool" as const,
         content: [
           {
-            toolName: 'conductResearch',
+            toolName: "conductResearch",
             toolCallId: conductResearchCalls[index].toolCallId,
-            type: 'tool-result',
+            type: "tool-result",
             output: {
-              type: 'text',
+              type: "text",
               value:
                 observation.compressed_research ||
-                'Error synthesizing research report: Maximum retries exceeded',
+                "Error synthesizing research report: Maximum retries exceeded",
             },
           },
         ],
@@ -664,14 +663,14 @@ class SupervisorAgent extends Agent {
     // Handle overflow tool calls
     for (const overflowCall of overflowConductResearchCalls) {
       toolResultsMessages.push({
-        role: 'tool' as const,
+        role: "tool" as const,
         content: [
           {
-            toolName: 'conductResearch',
+            toolName: "conductResearch",
             toolCallId: overflowCall.toolCallId,
-            type: 'tool-result',
+            type: "tool-result",
             output: {
-              type: 'text',
+              type: "text",
               value: `Error: Did not run this research as you have already exceeded the maximum number of concurrent research units. Please try again with ${this.config.max_concurrent_research_units} or fewer research units.`,
             }, // update depending on the tool's output format
           },
@@ -680,11 +679,11 @@ class SupervisorAgent extends Agent {
     }
 
     const rawNotesConcat = toolResults
-      .map((observation) => observation.raw_notes.join('\n'))
-      .join('\n');
+      .map((observation) => observation.raw_notes.join("\n"))
+      .join("\n");
 
     return {
-      status: 'continue',
+      status: "continue",
       data: {
         supervisor_messages: [...supervisorMessages, ...toolResultsMessages],
         raw_notes: [rawNotesConcat],
@@ -699,14 +698,14 @@ async function finalReportGeneration(
   dataStream: StreamWriter,
   requestId: string,
   reportTitle: string,
-): Promise<Pick<AgentState, 'final_report' | 'reportResult'>> {
+): Promise<Pick<AgentState, "final_report" | "reportResult">> {
   const notes = state.notes || [];
 
   const model = getLanguageModel(config.final_report_model as ModelId);
-  const findings = notes.join('\n');
+  const findings = notes.join("\n");
 
   const finalReportPromptText = finalReportGenerationPrompt({
-    research_brief: state.research_brief || '',
+    research_brief: state.research_brief || "",
     findings,
     date: getTodayStr(),
   });
@@ -714,11 +713,11 @@ async function finalReportGeneration(
   const finalReportUpdateId = generateUUID();
   dataStream.write({
     id: finalReportUpdateId,
-    type: 'data-researchUpdate',
+    type: "data-researchUpdate",
     data: {
-      title: 'Writing final report',
-      type: 'writing',
-      status: 'running',
+      title: "Writing final report",
+      type: "writing",
+      status: "running",
     },
   });
 
@@ -729,7 +728,7 @@ async function finalReportGeneration(
 
   // Truncate messages to fit within token limit
   const finalReportMessages = [
-    { role: 'user' as const, content: finalReportPromptText },
+    { role: "user" as const, content: finalReportPromptText },
   ];
   const truncatedFinalMessages = truncateMessages(
     finalReportMessages,
@@ -742,9 +741,9 @@ async function finalReportGeneration(
     maxOutputTokens: config.final_report_model_max_tokens,
     experimental_telemetry: {
       isEnabled: true,
-      functionId: 'finalReportGeneration',
+      functionId: "finalReportGeneration",
       metadata: {
-        requestId: state.requestId || '',
+        requestId: state.requestId || "",
       },
     },
     maxRetries: 3,
@@ -752,9 +751,9 @@ async function finalReportGeneration(
 
   const reportResult = await createDocument({
     dataStream,
-    kind: 'text',
+    kind: "text",
     title: reportTitle,
-    description: '',
+    description: "",
     prompt: finalReportPromptText,
     messageId: requestId,
     selectedModel: config.final_report_model as ModelId,
@@ -763,11 +762,11 @@ async function finalReportGeneration(
 
   dataStream.write({
     id: finalReportUpdateId,
-    type: 'data-researchUpdate',
+    type: "data-researchUpdate",
     data: {
-      title: 'Writing final report',
-      type: 'writing',
-      status: 'completed',
+      title: "Writing final report",
+      type: "writing",
+      status: "completed",
     },
   });
 
@@ -789,12 +788,12 @@ export async function runDeepResearcher(
     supervisor_messages: [],
     raw_notes: [],
     notes: [],
-    final_report: '',
+    final_report: "",
     reportResult: {
-      id: '',
-      title: '',
-      kind: 'text',
-      content: '',
+      id: "",
+      title: "",
+      kind: "text",
+      content: "",
     },
   };
 
@@ -806,16 +805,16 @@ export async function runDeepResearcher(
 
   if (clarifyResult.needsClarification) {
     return {
-      type: 'clarifying_question',
-      data: clarifyResult.clarificationMessage || 'Clarification needed',
+      type: "clarifying_question",
+      data: clarifyResult.clarificationMessage || "Clarification needed",
     };
   }
 
   dataStream.write({
-    type: 'data-researchUpdate',
+    type: "data-researchUpdate",
     data: {
-      title: 'Starting research',
-      type: 'started',
+      title: "Starting research",
+      type: "started",
       timestamp: Date.now(),
     },
   });
@@ -836,18 +835,18 @@ export async function runDeepResearcher(
     requestId: currentState.requestId,
     supervisor_messages: [
       {
-        role: 'system' as const,
+        role: "system" as const,
         content: leadResearcherPrompt({
           date: getTodayStr(),
           max_concurrent_research_units: config.max_concurrent_research_units,
         }),
       },
       {
-        role: 'user' as const,
+        role: "user" as const,
         content: briefResult.research_brief,
       },
     ],
-    research_brief: currentState.research_brief || '',
+    research_brief: currentState.research_brief || "",
     notes: currentState.notes,
     research_iterations: 0,
     raw_notes: currentState.raw_notes,
@@ -869,10 +868,10 @@ export async function runDeepResearcher(
   );
 
   dataStream.write({
-    type: 'data-researchUpdate',
+    type: "data-researchUpdate",
     data: {
-      title: 'Research complete',
-      type: 'completed',
+      title: "Research complete",
+      type: "completed",
       timestamp: Date.now(),
     },
   });
@@ -882,7 +881,7 @@ export async function runDeepResearcher(
 
   // Check if we have a successful report
   return {
-    type: 'report',
+    type: "report",
     data: {
       ...finalResult.reportResult,
       // We return the full report as a part because we don't have artifact storage

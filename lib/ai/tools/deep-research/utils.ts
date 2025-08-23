@@ -1,15 +1,14 @@
-import type { DeepResearchConfig, SearchAPI } from './configuration';
-import type { ModelMessage, ToolModelMessage } from 'ai';
-import { experimental_createMCPClient } from 'ai';
-
-import type { ModelId } from '@/lib/ai/model-id';
-import type { StreamWriter } from '@/lib/ai/types';
-import { firecrawlWebSearch, tavilyWebSearch } from '../web-search';
+import type { ModelMessage, ToolModelMessage } from "ai";
+import { experimental_createMCPClient } from "ai";
+import type { ModelId } from "@/lib/ai/model-id";
+import type { StreamWriter } from "@/lib/ai/types";
+import { firecrawlWebSearch, tavilyWebSearch } from "../web-search";
+import type { DeepResearchConfig, SearchAPI } from "./configuration";
 
 // MCP Utils
 
 type McpClient = Awaited<ReturnType<typeof experimental_createMCPClient>>;
-type McpToolSet = Awaited<ReturnType<McpClient['tools']>>;
+type McpToolSet = Awaited<ReturnType<McpClient["tools"]>>;
 
 export async function loadMcpTools(
   config: DeepResearchConfig,
@@ -25,7 +24,7 @@ export async function loadMcpTools(
     // Currently supports SSE transport only
     client = await experimental_createMCPClient({
       transport: {
-        type: 'sse',
+        type: "sse",
         url: config.mcp_config.url,
       },
     });
@@ -60,10 +59,10 @@ export async function loadMcpTools(
 
     return filteredTools;
   } catch (error) {
-    console.error('Failed to load MCP tools:', error);
+    console.error("Failed to load MCP tools:", error);
     if (error instanceof Error) {
-      console.error('Error message:', error.message);
-      console.error('Error stack:', error.stack);
+      console.error("Error message:", error.message);
+      console.error("Error stack:", error.stack);
     }
     return {};
   } finally {
@@ -82,11 +81,11 @@ export function getSearchTool(
   dataStream: StreamWriter,
   id?: string,
 ) {
-  if (searchApi === 'tavily') {
+  if (searchApi === "tavily") {
     return {
       webSearch: tavilyWebSearch({ dataStream, writeTopLevelUpdates: false }),
     };
-  } else if (searchApi === 'firecrawl') {
+  } else if (searchApi === "firecrawl") {
     return {
       webSearch: firecrawlWebSearch({
         dataStream,
@@ -102,7 +101,7 @@ export async function getAllTools(
   dataStream: StreamWriter,
   id?: string,
 ): Promise<McpToolSet | Record<string, any>> {
-  if (config.search_api === 'none') {
+  if (config.search_api === "none") {
     const mcpTools = await loadMcpTools(config, new Set<string>());
     return mcpTools;
   }
@@ -118,87 +117,94 @@ export async function getAllTools(
 export function getNotesFromToolCalls(messages: ModelMessage[]): string[] {
   return (
     messages
-      .filter<ToolModelMessage>((message) => message.role === 'tool')
+      .filter<ToolModelMessage>((message) => message.role === "tool")
       // TODO: This might need to be improved to get the output of the tool call parts
       .map((message) => JSON.stringify(message.content))
   );
 }
 
-
-
-const modelDefinitions: {id: ModelId, object: string, owned_by: string, name: string, description: string, context_window: number, max_tokens: number, pricing: {input: string, output: string}}[] = [
+const modelDefinitions: {
+  id: ModelId;
+  object: string;
+  owned_by: string;
+  name: string;
+  description: string;
+  context_window: number;
+  max_tokens: number;
+  pricing: { input: string; output: string };
+}[] = [
   {
-    id: 'gpt-5',
-    object: 'model',
-    owned_by: 'openai',
-    name: 'GPT-5',
+    id: "gpt-5",
+    object: "model",
+    owned_by: "openai",
+    name: "GPT-5",
     description:
       "GPT-5 is OpenAI's flagship language model that excels at complex reasoning, broad real-world knowledge, code-intensive, and multi-step agentic tasks.",
     context_window: 400000,
     max_tokens: 128000,
     pricing: {
-      input: '0.00000125',
-      output: '0.00001',
+      input: "0.00000125",
+      output: "0.00001",
     },
   },
   {
-    id: 'gpt-5-mini',
-    object: 'model',
-    owned_by: 'openai',
-    name: 'GPT-5 mini',
+    id: "gpt-5-mini",
+    object: "model",
+    owned_by: "openai",
+    name: "GPT-5 mini",
     description:
-      'GPT-5 mini is a cost optimized model that excels at reasoning/chat tasks. It offers an optimal balance between speed, cost, and capability.',
+      "GPT-5 mini is a cost optimized model that excels at reasoning/chat tasks. It offers an optimal balance between speed, cost, and capability.",
     context_window: 400000,
     max_tokens: 128000,
     pricing: {
-      input: '0.00000025',
-      output: '0.000002',
+      input: "0.00000025",
+      output: "0.000002",
     },
   },
   {
-    id: 'gpt-5-nano',
-    object: 'model',
-    owned_by: 'openai',
-    name: 'GPT-5 nano',
+    id: "gpt-5-nano",
+    object: "model",
+    owned_by: "openai",
+    name: "GPT-5 nano",
     description:
-      'GPT-5 nano is a high throughput model that excels at simple instruction or classification tasks.',
+      "GPT-5 nano is a high throughput model that excels at simple instruction or classification tasks.",
     context_window: 400000,
     max_tokens: 128000,
     pricing: {
-      input: '0.00000005',
-      output: '0.0000004',
+      input: "0.00000005",
+      output: "0.0000004",
     },
   },
-    {
-      id: 'gpt-4o',
-      object: 'model',
-      owned_by: 'openai',
-      name: 'GPT-4o',
-      description:
-        'GPT-4o from OpenAI has broad general knowledge and domain expertise allowing it to follow complex instructions in natural language and solve difficult problems accurately. It matches GPT-4 Turbo performance with a faster and cheaper API.',
-      context_window: 128000,
-      max_tokens: 1024,
-      pricing: {
-        input: '0.0000025',
-        output: '0.00001',
-      },
+  {
+    id: "gpt-4o",
+    object: "model",
+    owned_by: "openai",
+    name: "GPT-4o",
+    description:
+      "GPT-4o from OpenAI has broad general knowledge and domain expertise allowing it to follow complex instructions in natural language and solve difficult problems accurately. It matches GPT-4 Turbo performance with a faster and cheaper API.",
+    context_window: 128000,
+    max_tokens: 1024,
+    pricing: {
+      input: "0.0000025",
+      output: "0.00001",
     },
-    {
-      id: 'gpt-4o-mini',
-      object: 'model',
-      owned_by: 'openai',
-      name: 'GPT-4o mini',
-      description:
-        'GPT-4o mini from OpenAI is their most advanced and cost-efficient small model. It is multi-modal (accepting text or image inputs and outputting text) and has higher intelligence than gpt-3.5-turbo but is just as fast.',
-      context_window: 128000,
-      max_tokens: 1024,
-      pricing: {
-        input: '0.00000015',
-        output: '0.0000006',
-      },
-    }, 
-  ]
-  
+  },
+  {
+    id: "gpt-4o-mini",
+    object: "model",
+    owned_by: "openai",
+    name: "GPT-4o mini",
+    description:
+      "GPT-4o mini from OpenAI is their most advanced and cost-efficient small model. It is multi-modal (accepting text or image inputs and outputting text) and has higher intelligence than gpt-3.5-turbo but is just as fast.",
+    context_window: 128000,
+    max_tokens: 1024,
+    pricing: {
+      input: "0.00000015",
+      output: "0.0000006",
+    },
+  },
+];
+
 export function getModelContextWindow(modelId: ModelId): number {
   const model = modelDefinitions.find((model) => model.id === modelId);
   if (!model) throw new Error(`Model not found: ${modelId}`);
@@ -207,10 +213,10 @@ export function getModelContextWindow(modelId: ModelId): number {
 
 // Misc Utils
 export function getTodayStr(): string {
-  return new Date().toLocaleDateString('en-US', {
-    weekday: 'short',
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
+  return new Date().toLocaleDateString("en-US", {
+    weekday: "short",
+    year: "numeric",
+    month: "short",
+    day: "numeric",
   });
 }

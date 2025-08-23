@@ -85,7 +85,7 @@ export type LoaderProps = HTMLAttributes<HTMLDivElement> & {
 export const Loader = ({ className, size = 16, ...props }: LoaderProps) => (
   <div
     className={cn(
-      "inline-flex items-center justify-center animate-spin",
+      "inline-flex animate-spin items-center justify-center",
       className,
     )}
     {...props}

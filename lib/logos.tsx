@@ -1,5 +1,33 @@
 import type { SVGProps } from "react";
 
+export function VAIWordmark(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      width="230"
+      height="116"
+      viewBox="0 0 230 116"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-label="VAI Wordmark"
+      role="img"
+      {...props}
+    >
+      <path
+        d="M173.988 116.421L196.458 0H230L207.53 116.421H173.988Z"
+        fill="currentColor"
+      />
+      <path
+        d="M141.459 116.421L139.017 99.1613H100.101L91.4717 116.421H57.6038L120.943 0H154.974L176.467 116.421H141.459ZM123.548 52.7558L111.825 76.04H135.76L132.504 52.7558C131.69 47.0569 130.876 37.7757 130.876 37.7757H130.55C130.55 37.7757 126.317 47.0569 123.548 52.7558Z"
+        fill="currentColor"
+      />
+      <path
+        d="M15.1429 116.421L0 0H34.0307L39.404 54.7097C40.381 64.6421 41.0323 77.3426 41.0323 77.3426H41.1951C41.1951 77.3426 46.4055 64.6421 50.9647 54.7097L75.8771 0H110.396L52.7558 116.421H15.1429Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
 export function VercelLogo(props: SVGProps<SVGSVGElement>) {
   return (
     <svg

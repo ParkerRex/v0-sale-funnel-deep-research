@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Prospect } from "@/app/sales/data/prospects";
 import type { Prospect as DBProspect } from "@/lib/db/schema";
 
@@ -8,13 +8,13 @@ async function fetchProspects(search?: string): Promise<Prospect[]> {
   const params = new URLSearchParams();
   params.set("limit", "100");
   if (search) params.set("search", search);
-  
+
   const res = await fetch(`/api/prospects?${params.toString()}`);
   if (!res.ok) throw new Error("Failed to fetch prospects");
-  
-  const json = await res.json() as { prospects?: DBProspect[] };
+
+  const json = (await res.json()) as { prospects?: DBProspect[] };
   const rows = json.prospects ?? [];
-  
+
   return rows.map((r) => ({
     id: r.id,
     name: r.fullName,
@@ -45,7 +45,7 @@ export function useProspects(search?: string) {
 
 export function usePrefetchProspects() {
   const queryClient = useQueryClient();
-  
+
   return () => {
     queryClient.prefetchQuery({
       queryKey: ["prospects"],

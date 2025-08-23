@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 type ChatMessage = {
   id: string;
@@ -41,7 +41,7 @@ export function useChat(chatId?: string) {
 
 export function useCreateChat() {
   const queryClient = useQueryClient();
-  
+
   return useMutation({
     mutationFn: createChat,
     onSuccess: (data) => {

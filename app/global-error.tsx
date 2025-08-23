@@ -22,6 +22,11 @@ const GlobalError = ({ error, reset }: GlobalErrorProperties) => {
         )}
       >
         <h1>Oops, something went wrong</h1>
+        {error.digest && (
+          <p className="text-muted-foreground text-sm">
+            Error ID: {error.digest}
+          </p>
+        )}
         <Button onClick={() => reset()}>Try again</Button>
       </body>
     </html>

@@ -1,5 +1,4 @@
-import type { ArtifactKind } from '@/lib/artifacts/artifact-kind';
-
+import type { ArtifactKind } from "@/lib/artifacts/artifact-kind";
 
 export interface ArtifactToolResult {
   id: string;

@@ -1,10 +1,10 @@
-import { z } from 'zod';
-import { tool } from 'ai';
+import { tool } from "ai";
+import { z } from "zod";
+import type { StreamWriter } from "../types";
 import {
-  multiQueryWebSearchStep,
   type MultiQuerySearchOptions,
-} from './steps/multi-query-web-search';
-import type { StreamWriter } from '../types';
+  multiQueryWebSearchStep,
+} from "./steps/multi-query-web-search";
 
 const DEFAULT_MAX_RESULTS = 5;
 
@@ -43,11 +43,11 @@ async function executeMultiQuerySearch({
 }) {
   if (writeTopLevelUpdates) {
     dataStream.write({
-      type: 'data-researchUpdate',
+      type: "data-researchUpdate",
       data: {
         title,
         timestamp: Date.now(),
-        type: 'started',
+        type: "started",
       },
     });
   }
@@ -64,11 +64,11 @@ async function executeMultiQuerySearch({
   completedSteps++;
   if (writeTopLevelUpdates) {
     dataStream.write({
-      type: 'data-researchUpdate',
+      type: "data-researchUpdate",
       data: {
         title: completeTitle,
         timestamp: Date.now(),
-        type: 'completed',
+        type: "completed",
       },
     });
   }
@@ -77,12 +77,12 @@ async function executeMultiQuerySearch({
 }
 
 export const QueryCompletionSchema = z.object({
-  type: z.literal('query_completion'),
+  type: z.literal("query_completion"),
   data: z.object({
     query: z.string(),
     index: z.number(),
     total: z.number(),
-    status: z.literal('completed'),
+    status: z.literal("completed"),
     resultsCount: z.number(),
     imagesCount: z.number(),
   }),
@@ -106,16 +106,16 @@ Avoid:
     inputSchema: z.object({
       search_queries: searchQueriesSchema,
       topics: z
-        .array(z.enum(['general', 'news']))
-        .describe('Array of topic types to search for.')
+        .array(z.enum(["general", "news"]))
+        .describe("Array of topic types to search for.")
         .nullable(),
       searchDepth: z
-        .enum(['basic', 'advanced'])
+        .enum(["basic", "advanced"])
         .describe('Search depth to use. Defaults to "basic".')
         .nullable(),
       exclude_domains: z
         .array(z.string())
-        .describe('A list of domains to exclude from all search results.')
+        .describe("A list of domains to exclude from all search results.")
         .nullable(),
     }),
     execute: async ({
@@ -125,13 +125,13 @@ Avoid:
       exclude_domains,
     }: {
       search_queries: { query: string; maxResults: number | null }[];
-      topics: ('general' | 'news')[] | null;
-      searchDepth: 'basic' | 'advanced' | null;
+      topics: ("general" | "news")[] | null;
+      searchDepth: "basic" | "advanced" | null;
       exclude_domains: string[] | null;
     }) => {
       // Handle nullable arrays with defaults
-      const safeTopics = topics ?? ['general'];
-      const safeSearchDepth = searchDepth ?? 'basic';
+      const safeTopics = topics ?? ["general"];
+      const safeSearchDepth = searchDepth ?? "basic";
       const safeExcludeDomains = exclude_domains ?? [];
 
       return executeMultiQuerySearch({
@@ -141,7 +141,7 @@ Avoid:
         })),
         options: {
           baseProviderOptions: {
-            provider: 'tavily',
+            provider: "tavily",
             searchDepth: safeSearchDepth,
             includeAnswer: true,
             includeImages: false,
@@ -152,8 +152,8 @@ Avoid:
         },
         dataStream,
         writeTopLevelUpdates,
-        title: 'Searching',
-        completeTitle: 'Search complete',
+        title: "Searching",
+        completeTitle: "Search complete",
       });
     },
   });
@@ -189,13 +189,13 @@ Avoid:
         })),
         options: {
           baseProviderOptions: {
-            provider: 'firecrawl',
+            provider: "firecrawl",
           },
         },
         dataStream,
         writeTopLevelUpdates,
-        title: 'Searching with Firecrawl',
-        completeTitle: 'Firecrawl search complete',
+        title: "Searching with Firecrawl",
+        completeTitle: "Firecrawl search complete",
       });
     },
   });

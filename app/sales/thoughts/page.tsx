@@ -43,12 +43,12 @@ export default function SalesPageThoughts() {
     <div className="min-h-screen p-8">
       <div className="mx-auto max-w-6xl space-y-8">
         <div>
-          <h1 className="text-3xl font-bold mb-4">Sales Hub Roadmap</h1>
+          <h1 className="mb-4 font-bold text-3xl">Sales Hub Roadmap</h1>
 
           <div className="space-y-6">
             <section>
-              <h2 className="text-xl font-semibold mb-3">Core Features</h2>
-              <ul className="list-disc list-inside space-y-2 text-muted-foreground">
+              <h2 className="mb-3 font-semibold text-xl">Core Features</h2>
+              <ul className="list-inside list-disc space-y-2 text-muted-foreground">
                 <li>
                   Left sidebar with prospects sorted by status (lead, reached
                   out, contract sent, etc)
@@ -61,10 +61,10 @@ export default function SalesPageThoughts() {
             </section>
 
             <section>
-              <h2 className="text-xl font-semibold mb-3">
+              <h2 className="mb-3 font-semibold text-xl">
                 CustomerDetail Interface
               </h2>
-              <div className="bg-muted/30 p-4 rounded-lg">
+              <div className="rounded-lg bg-muted/30 p-4">
                 <code className="text-sm">
                   <div>fullName: string</div>
                   <div>email: string</div>
@@ -89,7 +89,7 @@ export default function SalesPageThoughts() {
             </section>
 
             <section>
-              <h2 className="text-xl font-semibold mb-3">AI SDK Tools</h2>
+              <h2 className="mb-3 font-semibold text-xl">AI SDK Tools</h2>
               <Table>
                 <TableHeader>
                   <TableRow>

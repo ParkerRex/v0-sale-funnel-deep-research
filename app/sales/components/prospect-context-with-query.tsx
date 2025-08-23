@@ -1,8 +1,8 @@
 "use client";
 
 import React from "react";
-import { useProspects } from "@/app/sales/hooks/use-prospects";
 import type { Prospect } from "@/app/sales/data/prospects";
+import { useProspects } from "@/app/sales/hooks/use-prospects";
 
 export type Interaction = {
   id: string;
@@ -29,16 +29,26 @@ type State = {
 
 const ProspectCtx = React.createContext<State | null>(null);
 
-export function ProspectProviderWithQuery({ children }: { children: React.ReactNode }) {
+export function ProspectProviderWithQuery({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const [selectedId, setSelectedId] = React.useState<string | null>(null);
   const [globalQuery, setGlobalQuery] = React.useState<string>("");
   const [interactionsByProspect, setInteractions] = React.useState<
     Record<string, Interaction[]>
   >({});
-  const [notesByProspect, setNotes] = React.useState<Record<string, string>>({});
+  const [notesByProspect, setNotes] = React.useState<Record<string, string>>(
+    {},
+  );
 
   // Use React Query to fetch prospects
-  const { data: prospects = [], isLoading, error } = useProspects(globalQuery || undefined);
+  const {
+    data: prospects = [],
+    isLoading,
+    error,
+  } = useProspects(globalQuery || undefined);
 
   // Auto-select first prospect when data loads
   React.useEffect(() => {
@@ -92,6 +102,9 @@ export function ProspectProviderWithQuery({ children }: { children: React.ReactN
 
 export function useProspectWithQuery() {
   const ctx = React.useContext(ProspectCtx);
-  if (!ctx) throw new Error("useProspectWithQuery must be used within ProspectProviderWithQuery");
+  if (!ctx)
+    throw new Error(
+      "useProspectWithQuery must be used within ProspectProviderWithQuery",
+    );
   return ctx;
 }

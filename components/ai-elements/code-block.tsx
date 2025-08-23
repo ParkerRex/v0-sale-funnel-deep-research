@@ -62,7 +62,7 @@ export const CodeBlock = ({
           codeTagProps={{
             className: "font-mono text-sm",
           }}
-          className="dark:hidden overflow-hidden"
+          className="overflow-hidden dark:hidden"
         >
           {code}
         </SyntaxHighlighter>
@@ -85,12 +85,12 @@ export const CodeBlock = ({
           codeTagProps={{
             className: "font-mono text-sm",
           }}
-          className="hidden dark:block overflow-hidden"
+          className="hidden overflow-hidden dark:block"
         >
           {code}
         </SyntaxHighlighter>
         {children && (
-          <div className="absolute right-2 top-2 flex items-center gap-2">
+          <div className="absolute top-2 right-2 flex items-center gap-2">
             {children}
           </div>
         )}

@@ -29,7 +29,7 @@ export default function TeamBar({ members, className }: TeamBarProps) {
       {list.map((name, index) => {
         return (
           <div key={name} className="group flex flex-col items-center">
-            <Avatar className="h-12 w-12 shadow-[0_6px_18px_rgba(0,0,0,0.15)] dark:shadow-[0_6px_18px_rgba(0,0,0,0.35)] ring-1 ring-border">
+            <Avatar className="h-12 w-12 shadow-[0_6px_18px_rgba(0,0,0,0.15)] ring-1 ring-border dark:shadow-[0_6px_18px_rgba(0,0,0,0.35)]">
               <AvatarImage
                 src="/placeholder.svg?height=64&width=64&query=avatar"
                 alt={`${name} avatar`}
@@ -38,7 +38,7 @@ export default function TeamBar({ members, className }: TeamBarProps) {
             </Avatar>
             <span
               className={cn(
-                "mt-1 inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium",
+                "mt-1 inline-flex items-center rounded-full px-2 py-0.5 font-medium text-[10px]",
                 "bg-secondary/90 dark:bg-[linear-gradient(to_bottom,rgba(40,40,44,0.9),rgba(18,18,20,0.9))]",
                 "text-foreground",
                 "ring-1 ring-border",

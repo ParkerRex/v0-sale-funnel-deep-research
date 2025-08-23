@@ -15,8 +15,8 @@ import type {
 } from "../state";
 import { OutreachEmailSchema } from "../state";
 import {
-  generateEmailPrompt,
   type CompanyResearch,
+  generateEmailPrompt,
 } from "../steps/email-generation";
 
 export class OutreachAgent {
@@ -71,7 +71,8 @@ export class OutreachAgent {
         messages: [
           {
             role: "system",
-            content: "You are an expert enterprise sales specialist for Vercel. Generate personalized follow-up emails based on the provided instructions.",
+            content:
+              "You are an expert enterprise sales specialist for Vercel. Generate personalized follow-up emails based on the provided instructions.",
           },
           {
             role: "user",
@@ -167,7 +168,7 @@ Professional context:
 
 Create a follow-up that:
 1. References the original email briefly
-2. Adds new Vercel-specific value or insight (performance improvements, developer velocity, etc.)
+2. Adds new vai-specific value or insight (performance improvements, developer velocity, etc.)
 3. Uses a different angle or approach
 4. Remains professional and not pushy
 5. Has a clear but soft call-to-action focused on technical discovery`,

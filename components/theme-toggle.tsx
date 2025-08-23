@@ -19,7 +19,7 @@ export function ThemeToggle() {
       <Button
         variant="ghost"
         size="icon"
-        className="h-7 w-7 rounded-full bg-secondary/60 border border-border hover:bg-secondary"
+        className="h-7 w-7 rounded-full border border-border bg-secondary/60 hover:bg-secondary"
       >
         <Sun className="h-3.5 w-3.5 text-muted-foreground" />
       </Button>
@@ -31,11 +31,11 @@ export function ThemeToggle() {
       variant="ghost"
       size="icon"
       onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-      className="h-7 w-7 rounded-full bg-secondary/60 border border-border hover:bg-secondary dark:bg-secondary/60 dark:hover:bg-secondary"
+      className="h-7 w-7 rounded-full border border-border bg-secondary/60 hover:bg-secondary dark:bg-secondary/60 dark:hover:bg-secondary"
       aria-label="Toggle theme"
     >
-      <Sun className="h-3.5 w-3.5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0 text-foreground" />
-      <Moon className="absolute h-3.5 w-3.5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100 text-foreground" />
+      <Sun className="dark:-rotate-90 h-3.5 w-3.5 rotate-0 scale-100 text-foreground transition-all dark:scale-0" />
+      <Moon className="absolute h-3.5 w-3.5 rotate-90 scale-0 text-foreground transition-all dark:rotate-0 dark:scale-100" />
       <span className="sr-only">Toggle theme</span>
     </Button>
   );

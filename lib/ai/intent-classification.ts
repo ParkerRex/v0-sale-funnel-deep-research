@@ -1,33 +1,44 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 /**
  * Schema for classifying user intents in the sales chat
  */
 export const UserIntentSchema = z.object({
-  intent: z.enum([
-    'research_request',     // User wants prospect research, reports, analysis
-    'general_conversation', // General questions, greetings, clarifications
-    'help_request',         // User asking what the system can do
-    'email_generation',     // User wants email drafts or outreach content
-    'talking_points',       // User wants talking points for calls
-    'company_info',         // User wants company/tech stack information
-    'follow_up'            // User is following up on previous research
-  ]).describe('The primary intent behind the user\'s message'),
-  
-  confidence: z.number().min(0).max(1)
-    .describe('Confidence score for the intent classification (0-1)'),
-  
-  requiresProspectContext: z.boolean()
-    .describe('Whether this intent requires a selected prospect to be meaningful'),
-  
-  reasoning: z.string()
-    .describe('Brief explanation of why this intent was chosen'),
-  
-  suggestedResponse: z.enum([
-    'use_tool',           // Should call a specific tool
-    'conversational',     // Should respond conversationally without tools
-    'clarification'       // Should ask for clarification
-  ]).describe('Suggested response approach')
+  intent: z
+    .enum([
+      "research_request", // User wants prospect research, reports, analysis
+      "general_conversation", // General questions, greetings, clarifications
+      "help_request", // User asking what the system can do
+      "email_generation", // User wants email drafts or outreach content
+      "talking_points", // User wants talking points for calls
+      "company_info", // User wants company/tech stack information
+      "follow_up", // User is following up on previous research
+    ])
+    .describe("The primary intent behind the user's message"),
+
+  confidence: z
+    .number()
+    .min(0)
+    .max(1)
+    .describe("Confidence score for the intent classification (0-1)"),
+
+  requiresProspectContext: z
+    .boolean()
+    .describe(
+      "Whether this intent requires a selected prospect to be meaningful",
+    ),
+
+  reasoning: z
+    .string()
+    .describe("Brief explanation of why this intent was chosen"),
+
+  suggestedResponse: z
+    .enum([
+      "use_tool", // Should call a specific tool
+      "conversational", // Should respond conversationally without tools
+      "clarification", // Should ask for clarification
+    ])
+    .describe("Suggested response approach"),
 });
 
 export type UserIntent = z.infer<typeof UserIntentSchema>;
@@ -44,22 +55,22 @@ export const INTENT_PATTERNS = {
     /background\s+(on|about)/i,
     /professional\s+summary/i,
     /research\s+and\s+draft/i,
-    /comprehensive\s+research/i
+    /comprehensive\s+research/i,
   ],
-  
+
   general_conversation: [
     /^(hi|hello|hey|good\s+(morning|afternoon|evening))/i,
     /how\s+are\s+you/i,
     /thanks?(\s+you)?$/i,
     /thank\s+you/i,
-    /that\'s\s+(great|good|helpful)/i,
+    /that's\s+(great|good|helpful)/i,
     /sounds?\s+good/i,
     /perfect/i,
     /^ok$/i,
     /^okay$/i,
-    /got\s+it/i
+    /got\s+it/i,
   ],
-  
+
   help_request: [
     /what\s+can\s+you\s+(do|help)/i,
     /how\s+can\s+you\s+help/i,
@@ -67,64 +78,74 @@ export const INTENT_PATTERNS = {
     /what\s+(do\s+you\s+)?offer/i,
     /what\s+features/i,
     /help$/i,
-    /what\s+should\s+I\s+(do|ask)/i
+    /what\s+should\s+I\s+(do|ask)/i,
   ],
-  
+
   email_generation: [
     /draft\s+(an?\s+)?email/i,
     /write\s+(an?\s+)?email/i,
     /outreach\s+email/i,
     /email\s+(template|draft|copy)/i,
     /send\s+(an?\s+)?email/i,
-    /compose\s+(an?\s+)?email/i
+    /compose\s+(an?\s+)?email/i,
   ],
-  
+
   talking_points: [
     /talking\s+points/i,
     /conversation\s+topics/i,
     /what\s+should\s+I\s+(say|discuss)/i,
     /call\s+preparation/i,
     /meeting\s+prep/i,
-    /discussion\s+topics/i
+    /discussion\s+topics/i,
   ],
-  
+
   company_info: [
     /company\s+(tech\s+stack|technology|info)/i,
     /tech\s+stack/i,
     /what\s+technology/i,
     /company\s+information/i,
-    /about\s+the\s+company/i
-  ]
+    /about\s+the\s+company/i,
+  ],
 } as const;
 
 /**
  * Classification function using pattern matching
  */
-export function classifyIntentByPatterns(userInput: string): Partial<UserIntent> {
+export function classifyIntentByPatterns(
+  userInput: string,
+): Partial<UserIntent> {
   const input = userInput.toLowerCase().trim();
-  
+
   for (const [intent, patterns] of Object.entries(INTENT_PATTERNS)) {
     for (const pattern of patterns) {
       if (pattern.test(input)) {
         const confidence = calculatePatternConfidence(input, pattern);
         return {
-          intent: intent as UserIntent['intent'],
+          intent: intent as UserIntent["intent"],
           confidence,
-          requiresProspectContext: ['research_request', 'email_generation', 'talking_points', 'company_info'].includes(intent),
+          requiresProspectContext: [
+            "research_request",
+            "email_generation",
+            "talking_points",
+            "company_info",
+          ].includes(intent),
           reasoning: `Matched pattern for ${intent}`,
-          suggestedResponse: intent === 'general_conversation' || intent === 'help_request' ? 'conversational' : 'use_tool'
+          suggestedResponse:
+            intent === "general_conversation" || intent === "help_request"
+              ? "conversational"
+              : "use_tool",
         };
       }
     }
   }
-  
+
   // Default classification for unclear inputs
   return {
-    intent: 'general_conversation',
+    intent: "general_conversation",
     confidence: 0.3,
     requiresProspectContext: false,
-    reasoning: 'No specific pattern matched, defaulting to conversation',
-    suggestedResponse: 'conversational'
+    reasoning: "No specific pattern matched, defaulting to conversation",
+    suggestedResponse: "conversational",
   };
 }
 
@@ -134,24 +155,27 @@ export function classifyIntentByPatterns(userInput: string): Partial<UserIntent>
 function calculatePatternConfidence(input: string, pattern: RegExp): number {
   const match = input.match(pattern);
   if (!match) return 0;
-  
+
   // Higher confidence for longer matches and exact keyword matches
   const matchLength = match[0].length;
   const inputLength = input.length;
   const coverage = matchLength / inputLength;
-  
+
   // Base confidence based on coverage, with minimum of 0.6 for any match
-  return Math.max(0.6, Math.min(0.95, 0.6 + (coverage * 0.35)));
+  return Math.max(0.6, Math.min(0.95, 0.6 + coverage * 0.35));
 }
 
 /**
  * Enhanced intent classification prompt for LLM
  */
-export function createIntentClassificationPrompt(userInput: string, hasProspect: boolean): string {
+export function createIntentClassificationPrompt(
+  userInput: string,
+  hasProspect: boolean,
+): string {
   return `Analyze the following user message and classify its intent for a sales assistant chat interface.
 
 User message: "${userInput}"
-Has selected prospect: ${hasProspect ? 'Yes' : 'No'}
+Has selected prospect: ${hasProspect ? "Yes" : "No"}
 
 Classify this message according to these intent types:
 

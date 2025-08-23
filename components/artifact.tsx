@@ -80,10 +80,10 @@ export function Artifact({ parts }: { parts: ChatMessage["parts"] }) {
   return (
     <div
       data-testid="artifact"
-      className="mt-4 border rounded-lg bg-background"
+      className="mt-4 rounded-lg border bg-background"
     >
-      <div className="p-4 border-b">
-        <h3 className="text-lg font-semibold">{artifact.title}</h3>
+      <div className="border-b p-4">
+        <h3 className="font-semibold text-lg">{artifact.title}</h3>
       </div>
       <div className="p-4">
         <ScrollArea className="h-[600px]">

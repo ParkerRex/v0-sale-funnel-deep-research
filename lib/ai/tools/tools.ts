@@ -1,6 +1,6 @@
 import type { ModelMessage } from "ai";
-import { prospectResearch } from "@/lib/ai/tools/prospect-research";
 import { intentClassifier } from "@/lib/ai/tools/intent-classifier";
+import { prospectResearch } from "@/lib/ai/tools/prospect-research";
 import type { StreamWriter } from "../types";
 
 export function getTools({
@@ -18,7 +18,7 @@ export function getTools({
       messageId,
       messages: contextForLLM,
     }),
-    
+
     // Intent classification tool for better routing decisions
     intentClassifier: intentClassifier(),
   };

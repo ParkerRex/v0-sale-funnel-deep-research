@@ -1,6 +1,8 @@
 "use client";
 
 import type { DataUIPart } from "ai";
+import { MessageSquare, Plus } from "lucide-react";
+import Image from "next/image";
 import React from "react";
 import { useProspectWithQuery } from "@/app/sales/components/prospect-context-with-query";
 import {
@@ -35,18 +37,16 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarHeader,
 } from "@/components/ui/sidebar";
-import { Plus, MessageSquare } from "lucide-react";
-import Image from "next/image";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 // replaced textarea/button footer with ai-elements PromptInput
 import type { ResearchUpdate } from "@/lib/ai/tools/research-updates-schema";
 import type {
@@ -89,16 +89,19 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
           if (response.ok) {
             const data = await response.json();
             // Convert ChatMessage format from Redis to local format
-            const convertedMessages: ChatMessage[] = data.messages.map((msg: any) => ({
-              id: msg.id,
-              role: msg.role,
-              content: msg.parts?.find((p: any) => p.type === 'text')?.text || '',
-              at: msg.metadata?.createdAt || new Date().toISOString(),
-            }));
+            const convertedMessages: ChatMessage[] = data.messages.map(
+              (msg: any) => ({
+                id: msg.id,
+                role: msg.role,
+                content:
+                  msg.parts?.find((p: any) => p.type === "text")?.text || "",
+                at: msg.metadata?.createdAt || new Date().toISOString(),
+              }),
+            );
             setMessages(convertedMessages);
           }
         } catch (error) {
-          console.error('Failed to load chat:', error);
+          console.error("Failed to load chat:", error);
         } finally {
           setIsLoadingChat(false);
         }
@@ -106,21 +109,21 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
       } else {
         // Create new chat
         try {
-          const response = await fetch('/api/chat/create', {
-            method: 'POST',
+          const response = await fetch("/api/chat/create", {
+            method: "POST",
           });
           if (response.ok) {
             const { id } = await response.json();
             setChatId(id);
           }
         } catch (error) {
-          console.error('Failed to create chat:', error);
+          console.error("Failed to create chat:", error);
           // Fallback to local ID
           setChatId(crypto.randomUUID());
         }
       }
     }
-    
+
     void initChat();
   }, [chatIdProp]);
 
@@ -132,24 +135,30 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
       setInput("");
       setAssistantStream("");
       setDataStream([]);
-      
+
       // Create new chat session
       async function createNewChat() {
         try {
-          const response = await fetch('/api/chat/create', {
-            method: 'POST',
+          const response = await fetch("/api/chat/create", {
+            method: "POST",
           });
           if (response.ok) {
             const { id } = await response.json();
             setChatId(id);
-            console.log('[Sales Chat] Created new chat session for prospect:', selectedProspect?.name);
+            console.log(
+              "[Sales Chat] Created new chat session for prospect:",
+              selectedProspect?.name,
+            );
           }
         } catch (error) {
-          console.error('Failed to create new chat for prospect change:', error);
+          console.error(
+            "Failed to create new chat for prospect change:",
+            error,
+          );
           setChatId(crypto.randomUUID());
         }
       }
-      
+
       void createNewChat();
     }
   }, [selectedProspect, setDataStream]); // Watch for prospect changes
@@ -233,10 +242,10 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
       },
     };
 
-    console.log('[Sales Chat] Sending message:', {
+    console.log("[Sales Chat] Sending message:", {
       chatId,
       messageText: contextualPrompt.substring(0, 100),
-      hasProspect: !!selectedProspect
+      hasProspect: !!selectedProspect,
     });
 
     try {
@@ -251,7 +260,7 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
         }),
       });
 
-      console.log('[Sales Chat] Response status:', response.status);
+      console.log("[Sales Chat] Response status:", response.status);
 
       if (!response.body) return;
 
@@ -272,8 +281,12 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
               const json = line.slice(6);
               try {
                 const parsed = JSON.parse(json);
-                console.log('[Sales Chat] Parsed event:', parsed.type || 'unknown type', parsed);
-                
+                console.log(
+                  "[Sales Chat] Parsed event:",
+                  parsed.type || "unknown type",
+                  parsed,
+                );
+
                 if (isStreamPart(parsed)) {
                   if (parsed.type === "data-textDelta") {
                     const t = parsed.data as string;
@@ -286,7 +299,7 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
                   setDataStream((prev: StreamPart[]) => {
                     // For research updates, check if this ID already exists
                     if (parsed.type === "data-researchUpdate" && parsed.id) {
-                      const exists = prev.some(p => p.id === parsed.id);
+                      const exists = prev.some((p) => p.id === parsed.id);
                       if (exists) return prev;
                     }
                     return [...prev, parsed];
@@ -304,7 +317,7 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
                   }
                 }
               } catch (e) {
-                console.error('[Sales Chat] Failed to parse chunk:', json, e);
+                console.error("[Sales Chat] Failed to parse chunk:", json, e);
               }
             }
           }
@@ -331,30 +344,34 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
       side="right"
       variant="inset"
       collapsible="offcanvas"
-      className="border-l flex flex-col h-full"
+      className="flex h-full flex-col border-l"
     >
       {/* Header section with sessions and new button */}
       <SidebarHeader className="flex-shrink-0 border-b bg-muted/30">
-        <div className="p-4 space-y-3">
+        <div className="space-y-3 p-4">
           {/* Sessions dropdown and new button */}
           <div className="flex items-center gap-2">
             <Select value={chatId || "current"}>
-              <SelectTrigger className="flex-1 h-10 bg-background">
+              <SelectTrigger className="h-10 flex-1 bg-background">
                 <div className="flex items-center gap-2">
                   <MessageSquare className="h-4 w-4 flex-shrink-0 text-muted-foreground" />
                   <SelectValue placeholder="Current session" />
                 </div>
               </SelectTrigger>
-              <SelectContent 
-                position="popper" 
+              <SelectContent
+                position="popper"
                 sideOffset={5}
                 align="start"
                 className="w-[var(--radix-select-trigger-width)]"
               >
                 <SelectItem value="current">Current session</SelectItem>
                 {/* Add previous sessions here when available */}
-                <SelectItem value="session-1" disabled>Previous session 1</SelectItem>
-                <SelectItem value="session-2" disabled>Previous session 2</SelectItem>
+                <SelectItem value="session-1" disabled>
+                  Previous session 1
+                </SelectItem>
+                <SelectItem value="session-2" disabled>
+                  Previous session 2
+                </SelectItem>
               </SelectContent>
             </Select>
             <Tooltip>
@@ -369,18 +386,18 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
                     setInput("");
                     setAssistantStream("");
                     setDataStream([]);
-                    
+
                     // Create new chat via API
                     try {
-                      const response = await fetch('/api/chat/create', {
-                        method: 'POST',
+                      const response = await fetch("/api/chat/create", {
+                        method: "POST",
                       });
                       if (response.ok) {
                         const { id } = await response.json();
                         setChatId(id);
                       }
                     } catch (error) {
-                      console.error('Failed to create new chat:', error);
+                      console.error("Failed to create new chat:", error);
                       setChatId(crypto.randomUUID());
                     }
                   }}
@@ -393,14 +410,14 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
               </TooltipContent>
             </Tooltip>
           </div>
-          
+
           {/* Research progress */}
           <Task defaultOpen={false}>
             <TaskTrigger title="Research Progress" />
             <TaskContent>
-              <div className="flex flex-wrap gap-2 mt-2">
+              <div className="mt-2 flex flex-wrap gap-2">
                 {researchUpdates.length === 0 ? (
-                  <span className="text-xs text-muted-foreground">
+                  <span className="text-muted-foreground text-xs">
                     No updates yet
                   </span>
                 ) : (
@@ -419,18 +436,19 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
           </Task>
         </div>
       </SidebarHeader>
-      
+
       {/* Main content area - scrollable messages */}
-      <SidebarContent className="flex-1 overflow-hidden p-0 bg-background">
+      <SidebarContent className="flex-1 overflow-hidden bg-background p-0">
         <Conversation className="h-full">
           <ConversationContent className="px-6 py-4">
             {messages.length === 0 && !assistantStream && (
               <div className="flex flex-col items-center justify-center py-16 text-center">
-                <MessageSquare className="h-10 w-10 text-muted-foreground/30 mb-4" />
-                <p className="text-sm text-muted-foreground font-medium">
-                  How can I help you with {selectedProspect?.name || "your prospects"}?
+                <MessageSquare className="mb-4 h-10 w-10 text-muted-foreground/30" />
+                <p className="font-medium text-muted-foreground text-sm">
+                  How can I help you with{" "}
+                  {selectedProspect?.name || "your prospects"}?
                 </p>
-                <p className="text-xs text-muted-foreground/70 mt-2">
+                <p className="mt-2 text-muted-foreground/70 text-xs">
                   Ask questions or use the suggestions below to get started
                 </p>
               </div>
@@ -459,7 +477,7 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
           <ConversationScrollButton />
         </Conversation>
       </SidebarContent>
-      
+
       {/* Fixed footer with input */}
       <SidebarFooter className="flex-shrink-0 border-t bg-muted/20 p-4">
         {/* Quick action suggestions - show when no messages */}
@@ -494,7 +512,7 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
             </Suggestion>
           </Suggestions>
         )}
-        
+
         {/* Input area */}
         <PromptInput
           onSubmit={(e) => {

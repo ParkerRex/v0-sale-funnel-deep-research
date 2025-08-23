@@ -1,30 +1,30 @@
 /**
  * LinkedIn Search Implementation
- * 
+ *
  * SETUP INSTRUCTIONS:
- * 
+ *
  * =====================================
  * 1. APIFY SETUP (Recommended - Easiest)
  * =====================================
- * 
+ *
  * You DON'T need to create your own actor! Just use existing public actors:
- * 
+ *
  * a) Your API token is already set: APIFY_TOKEN in .env.local
  * b) We use the public actor "apimaestro/linkedin-profile-posts" which is maintained and updated
  * c) No additional setup needed - it will work out of the box!
- * 
+ *
  * The actor ID "apimaestro/linkedin-profile-posts" is a public actor that:
  * - Scrapes LinkedIn profiles
  * - Extracts posts and activity
  * - Works with profile URLs or search queries
  * - Is regularly maintained
- * 
+ *
  * =====================================
  * 2. PHANTOMBUSTER SETUP (Alternative)
  * =====================================
- * 
+ *
  * To get your Phantombuster Agent ID:
- * 
+ *
  * a) Go to https://phantombuster.com
  * b) Sign in to your account
  * c) Click "Phantoms" in the left sidebar
@@ -35,7 +35,7 @@
  * h) In the URL, you'll see: phantombuster.com/phantoms/[YOUR_AGENT_ID]
  * i) Copy that ID and add to .env.local as:
  *    PHANTOMBUSTER_AGENT_ID=your_agent_id_here
- * 
+ *
  * j) You also need a LinkedIn session cookie:
  *    - Log into LinkedIn in your browser
  *    - Open Developer Tools (F12)
@@ -43,14 +43,14 @@
  *    - Find the cookie named "li_at"
  *    - Copy its value and add to .env.local as:
  *      LINKEDIN_SESSION_COOKIE=your_li_at_cookie_value
- * 
+ *
  * =====================================
  * 3. ENVIRONMENT VARIABLES NEEDED
  * =====================================
- * 
+ *
  * For Apify (already set):
  * - APIFY_TOKEN=your_token_here
- * 
+ *
  * For Phantombuster:
  * - PHANTOMBUSTER_API_KEY=your_key_here (already set)
  * - PHANTOMBUSTER_AGENT_ID=your_agent_id (need to add)
@@ -121,7 +121,9 @@ export async function linkedInSearchStep({
 
     // If the primary provider fails, fallback to manual search
     if (!result || !validateLinkedInResult(result)) {
-      console.log(`Primary provider ${options.provider} failed, falling back to manual search`);
+      console.log(
+        `Primary provider ${options.provider} failed, falling back to manual search`,
+      );
       result = await searchManually(fullName, companyName, options);
     }
 
@@ -134,10 +136,10 @@ export async function linkedInSearchStep({
       companyName,
       options,
     });
-    
+
     // Always try to provide some result
     const fallbackResult = await searchManually(fullName, companyName, options);
-    
+
     return {
       result: fallbackResult,
       error: error.message,
@@ -168,17 +170,17 @@ async function searchWithApify(
 
     // Prepare the search query
     const searchQuery = `${fullName} ${companyName}`;
-    
+
     // Start the actor run
     const runResponse = await fetch(apiUrl, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${apifyToken}`,
+        Authorization: `Bearer ${apifyToken}`,
       },
       body: JSON.stringify({
         profileUrls: [
-          `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(searchQuery)}`
+          `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(searchQuery)}`,
         ],
         postCount: options.includeRecentActivity ? 5 : 0,
         proxyConfiguration: {
@@ -203,19 +205,19 @@ async function searchWithApify(
 
     while (attempts < maxAttempts) {
       await new Promise((resolve) => setTimeout(resolve, 3000)); // Wait 3 seconds
-      
+
       const statusResponse = await fetch(
         `https://api.apify.com/v2/actor-runs/${runId}`,
         {
           headers: {
-            "Authorization": `Bearer ${apifyToken}`,
+            Authorization: `Bearer ${apifyToken}`,
           },
         },
       );
 
       if (statusResponse.ok) {
         const statusData = await statusResponse.json();
-        
+
         if (statusData.data.status === "SUCCEEDED") {
           // Get the dataset ID first
           const datasetId = statusData.data.defaultDatasetId;
@@ -224,7 +226,7 @@ async function searchWithApify(
             `https://api.apify.com/v2/datasets/${datasetId}/items`,
             {
               headers: {
-                "Authorization": `Bearer ${apifyToken}`,
+                Authorization: `Bearer ${apifyToken}`,
               },
             },
           );
@@ -236,11 +238,16 @@ async function searchWithApify(
               break;
             }
           }
-        } else if (statusData.data.status === "FAILED" || statusData.data.status === "ABORTED") {
-          throw new Error(`Apify run failed with status: ${statusData.data.status}`);
+        } else if (
+          statusData.data.status === "FAILED" ||
+          statusData.data.status === "ABORTED"
+        ) {
+          throw new Error(
+            `Apify run failed with status: ${statusData.data.status}`,
+          );
         }
       }
-      
+
       attempts++;
     }
 
@@ -260,30 +267,50 @@ async function searchWithApify(
       name: resultData.name || resultData.fullName || fullName,
       company: resultData.currentCompany || resultData.company || companyName,
       title: resultData.headline || resultData.title || "Not specified",
-      experience: resultData.positions?.map((pos: any) => 
-        `${pos.title} at ${pos.companyName} (${pos.duration || pos.date})`
-      ).join("; ") || undefined,
+      experience:
+        resultData.positions
+          ?.map(
+            (pos: any) =>
+              `${pos.title} at ${pos.companyName} (${pos.duration || pos.date})`,
+          )
+          .join("; ") || undefined,
       profileSummary: resultData.about || resultData.summary || undefined,
-      recentPosts: options.includeRecentActivity && resultData.posts
-        ? resultData.posts.slice(0, 3).map((post: any) => 
-            post.postContent || post.text || post.commentary
-          ).join("; ")
-        : undefined,
-      skills: resultData.skills?.map((skill: any) => 
-        typeof skill === 'string' ? skill : skill.name
-      ) || undefined,
-      education: resultData.education?.map((edu: any) => 
-        `${edu.schoolName} - ${edu.degreeName || edu.fieldOfStudy}`
-      ).join("; ") || undefined,
-      profileUrl: resultData.profileUrl || resultData.url || resultData.linkedInProfileUrl,
+      recentPosts:
+        options.includeRecentActivity && resultData.posts
+          ? resultData.posts
+              .slice(0, 3)
+              .map(
+                (post: any) => post.postContent || post.text || post.commentary,
+              )
+              .join("; ")
+          : undefined,
+      skills:
+        resultData.skills?.map((skill: any) =>
+          typeof skill === "string" ? skill : skill.name,
+        ) || undefined,
+      education:
+        resultData.education
+          ?.map(
+            (edu: any) =>
+              `${edu.schoolName} - ${edu.degreeName || edu.fieldOfStudy}`,
+          )
+          .join("; ") || undefined,
+      profileUrl:
+        resultData.profileUrl ||
+        resultData.url ||
+        resultData.linkedInProfileUrl,
       imageUrl: resultData.profilePicture || resultData.profilePictureUrl,
       connections: resultData.connections || resultData.connectionsCount,
       location: resultData.location,
-      employeeCount: resultData.companySize || resultData.employeeCount || resultData.companyEmployeeCount || undefined,
+      employeeCount:
+        resultData.companySize ||
+        resultData.employeeCount ||
+        resultData.companyEmployeeCount ||
+        undefined,
     };
   } catch (error: any) {
     console.error("Error calling Apify API:", error);
-    
+
     // Return fallback data on error
     return {
       name: fullName,
@@ -318,10 +345,10 @@ async function searchWithPhantombuster(
     if (!agentId) {
       throw new Error(
         "PHANTOMBUSTER_AGENT_ID environment variable is required. " +
-        "Get it from your Phantombuster dashboard at phantombuster.com/phantoms"
+          "Get it from your Phantombuster dashboard at phantombuster.com/phantoms",
       );
     }
-    
+
     // Launch the agent
     const launchResponse = await fetch(
       `https://api.phantombuster.com/api/v2/agents/launch`,
@@ -336,7 +363,7 @@ async function searchWithPhantombuster(
           argument: {
             sessionCookie: process.env.LINKEDIN_SESSION_COOKIE || "",
             profileUrls: [
-              `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(`${fullName} ${companyName}`)}`
+              `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(`${fullName} ${companyName}`)}`,
             ],
             numberOfProfilesToScrape: 1,
             saveImg: false,
@@ -362,7 +389,7 @@ async function searchWithPhantombuster(
 
     while (attempts < maxAttempts) {
       await new Promise((resolve) => setTimeout(resolve, 3000)); // Wait 3 seconds
-      
+
       const outputResponse = await fetch(
         `https://api.phantombuster.com/api/v2/containers/fetch-output`,
         {
@@ -379,7 +406,7 @@ async function searchWithPhantombuster(
 
       if (outputResponse.ok) {
         const outputData = await outputResponse.json();
-        
+
         if (outputData.finished) {
           // Get the result data
           const resultResponse = await fetch(
@@ -398,14 +425,18 @@ async function searchWithPhantombuster(
 
           if (resultResponse.ok) {
             const results = await resultResponse.json();
-            if (results && results.resultObject && results.resultObject.length > 0) {
+            if (
+              results &&
+              results.resultObject &&
+              results.resultObject.length > 0
+            ) {
               resultData = results.resultObject[0];
               break;
             }
           }
         }
       }
-      
+
       attempts++;
     }
 
@@ -425,31 +456,52 @@ async function searchWithPhantombuster(
       name: resultData.name || resultData.fullName || fullName,
       company: resultData.currentCompany || resultData.company || companyName,
       title: resultData.currentJob || resultData.headline || "Not specified",
-      experience: resultData.pastJobs?.map((job: any) => 
-        `${job.jobTitle} at ${job.companyName} (${job.dateRange})`
-      ).join("; ") || undefined,
+      experience:
+        resultData.pastJobs
+          ?.map(
+            (job: any) =>
+              `${job.jobTitle} at ${job.companyName} (${job.dateRange})`,
+          )
+          .join("; ") || undefined,
       profileSummary: resultData.description || resultData.summary || undefined,
-      recentPosts: options.includeRecentActivity && resultData.posts
-        ? resultData.posts.slice(0, 3).map((post: any) => post.postContent).join("; ")
-        : undefined,
-      skills: options.includeSkills && resultData.skills
-        ? resultData.skills.map((skill: any) => skill.name || skill)
-        : undefined,
-      education: options.includeEducation && resultData.schools
-        ? resultData.schools.map((school: any) => 
-            `${school.schoolName} - ${school.degree || school.fieldOfStudy}`
-          ).join("; ")
-        : undefined,
+      recentPosts:
+        options.includeRecentActivity && resultData.posts
+          ? resultData.posts
+              .slice(0, 3)
+              .map((post: any) => post.postContent)
+              .join("; ")
+          : undefined,
+      skills:
+        options.includeSkills && resultData.skills
+          ? resultData.skills.map((skill: any) => skill.name || skill)
+          : undefined,
+      education:
+        options.includeEducation && resultData.schools
+          ? resultData.schools
+              .map(
+                (school: any) =>
+                  `${school.schoolName} - ${school.degree || school.fieldOfStudy}`,
+              )
+              .join("; ")
+          : undefined,
       profileUrl: resultData.profileUrl || resultData.linkedinProfile,
       imageUrl: resultData.profileImageUrl || resultData.imgUrl,
-      connections: resultData.connectionDegree === "1st" ? 1 : 
-                   resultData.connectionDegree === "2nd" ? 2 : 3,
+      connections:
+        resultData.connectionDegree === "1st"
+          ? 1
+          : resultData.connectionDegree === "2nd"
+            ? 2
+            : 3,
       location: resultData.location,
-      employeeCount: resultData.companySize || resultData.employeeCount || resultData.companyEmployeeCount || undefined,
+      employeeCount:
+        resultData.companySize ||
+        resultData.employeeCount ||
+        resultData.companyEmployeeCount ||
+        undefined,
     };
   } catch (error: any) {
     console.error("Error calling Phantombuster API:", error);
-    
+
     // Return fallback data on error
     return {
       name: fullName,
@@ -472,22 +524,22 @@ async function searchManually(
     // Use a general web search API to find LinkedIn profiles
     // This is a fallback option when specialized scrapers aren't available
     const searchQuery = `site:linkedin.com/in "${fullName}" "${companyName}"`;
-    
+
     // You could integrate with various search APIs here:
     // - Google Custom Search API
     // - Bing Web Search API
     // - DuckDuckGo API
     // - SerpAPI
-    
+
     // For now, we'll construct a manual search URL
     const linkedInSearchUrl = `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(`${fullName} ${companyName}`)}`;
-    
+
     // In a production environment, you might:
     // 1. Use a headless browser (Puppeteer/Playwright) to scrape
     // 2. Use a proxy service to avoid rate limiting
     // 3. Parse structured data from LinkedIn pages
     // 4. Use LinkedIn's official API if you have access
-    
+
     // Return a structured response with search URL
     return {
       name: fullName,
@@ -499,7 +551,7 @@ async function searchManually(
     };
   } catch (error: any) {
     console.error("Error in manual LinkedIn search:", error);
-    
+
     return {
       name: fullName,
       company: companyName,

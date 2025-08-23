@@ -13,7 +13,7 @@ export type StackTech = {
 /**
  * Fetch a company's stack using the BuiltWith API.
  * Pass a domain if possible (ex: vercel.com). Falls back gracefully if the API key is not set or data is missing.
- * 
+ *
  * CURRENTLY DISABLED - Returns empty array
  */
 export async function getCompanyStack(target: string): Promise<StackTech[]> {

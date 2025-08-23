@@ -122,7 +122,7 @@ export default function TestimonialTV({
           "bg-gradient-to-b from-secondary to-secondary/50",
           "dark:bg-[radial-gradient(120%_120%_at_50%_-20%,rgba(255,255,255,0.06),rgba(0,0,0,0)_60%),linear-gradient(to_bottom,rgb(24,24,27),rgb(10,10,10))]",
           "shadow-[0_30px_80px_rgba(0,0,0,0.15)] dark:shadow-[0_30px_80px_rgba(0,0,0,0.6)]",
-          "ring-1 ring-border dark:ring-black/40 p-2 sm:p-3",
+          "p-2 ring-1 ring-border sm:p-3 dark:ring-black/40",
         )}
         style={{
           boxShadow: `0 0 0 6px ${glow15}, 0 20px 80px ${glow30}`,
@@ -168,7 +168,7 @@ export default function TestimonialTV({
                 }
               }}
               className={cn(
-                "absolute right-3 top-3 z-10 inline-flex h-8 w-8 items-center justify-center rounded-full",
+                "absolute top-3 right-3 z-10 inline-flex h-8 w-8 items-center justify-center rounded-full",
                 "bg-black/50 text-white ring-1 ring-border/50 backdrop-blur transition-colors hover:bg-black/70",
               )}
             >
@@ -180,7 +180,7 @@ export default function TestimonialTV({
             </button>
 
             {/* Customer identity (logo + name) */}
-            <div className="pointer-events-none absolute bottom-2 left-2 flex items-center gap-2 rounded-md bg-black/70 px-2 py-1 text-xs font-medium text-white ring-1 ring-border/30 backdrop-blur">
+            <div className="pointer-events-none absolute bottom-2 left-2 flex items-center gap-2 rounded-md bg-black/70 px-2 py-1 font-medium text-white text-xs ring-1 ring-border/30 backdrop-blur">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={
@@ -195,7 +195,7 @@ export default function TestimonialTV({
           </div>
 
           {/* Carousel (bottom area) */}
-          <div className="relative h-[30%] w-full border-t border-border/30">
+          <div className="relative h-[30%] w-full border-border/30 border-t">
             <div className="absolute inset-0 overflow-hidden">
               <div
                 ref={trackRef}
@@ -232,7 +232,7 @@ export default function TestimonialTV({
                         }}
                       />
                     </div>
-                    <div className="pointer-events-none absolute bottom-1 left-1 right-1 flex items-center gap-1 truncate rounded bg-black/50 px-1 py-0.5 text-[10px] text-white ring-1 ring-border/30">
+                    <div className="pointer-events-none absolute right-1 bottom-1 left-1 flex items-center gap-1 truncate rounded bg-black/50 px-1 py-0.5 text-[10px] text-white ring-1 ring-border/30">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={it.customerLogo || "/placeholder.svg"}
@@ -261,7 +261,7 @@ export default function TestimonialTV({
         {/* Small stand / feet */}
         <div
           aria-hidden
-          className="pointer-events-none absolute bottom-1 left-1/2 -translate-x-1/2 h-2.5 w-3.5 bg-foreground/80 ring-1 ring-border"
+          className="-translate-x-1/2 pointer-events-none absolute bottom-1 left-1/2 h-2.5 w-3.5 bg-foreground/80 ring-1 ring-border"
           style={{ clipPath: "polygon(50% 0, 0 100%, 100% 100%)" }}
         />
       </div>

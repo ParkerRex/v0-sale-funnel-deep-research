@@ -6,7 +6,15 @@ import type { Prospect as DBProspect } from "@/lib/db/schema";
 
 export type Interaction = {
   id: string;
-  type: "call" | "email" | "meeting" | "note" | "ai-artifact" | "research" | "signup" | "research-session";
+  type:
+    | "call"
+    | "email"
+    | "meeting"
+    | "note"
+    | "ai-artifact"
+    | "research"
+    | "signup"
+    | "research-session";
   summary: string;
   timestamp: string;
   details?: string;
@@ -92,27 +100,31 @@ export function ProspectProvider({ children }: { children: React.ReactNode }) {
   // Fetch research sessions when prospect is selected
   React.useEffect(() => {
     if (!selectedId) return;
-    
+
     let abort = false;
     async function loadResearchSessions() {
       try {
-        const res = await fetch(`/api/research-sessions?prospectId=${selectedId}`);
+        const res = await fetch(
+          `/api/research-sessions?prospectId=${selectedId}`,
+        );
         const json = await res.json();
         const sessions = json.sessions ?? [];
-        
+
         if (!abort && selectedId) {
           setResearchSessions((prev) => ({
             ...prev,
             [selectedId]: sessions.map((s: any) => ({
               id: s.id,
               title: s.title,
-              createdAt: s.createdAt instanceof Date 
-                ? s.createdAt.toISOString() 
-                : s.createdAt,
-              updatedAt: s.updatedAt instanceof Date 
-                ? s.updatedAt.toISOString() 
-                : s.updatedAt,
-            }))
+              createdAt:
+                s.createdAt instanceof Date
+                  ? s.createdAt.toISOString()
+                  : s.createdAt,
+              updatedAt:
+                s.updatedAt instanceof Date
+                  ? s.updatedAt.toISOString()
+                  : s.updatedAt,
+            })),
           }));
         }
       } catch {

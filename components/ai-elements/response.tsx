@@ -205,18 +205,12 @@ const components: Options["components"] = {
     </a>
   ),
   h1: ({ node, children, className, ...props }) => (
-    <h1
-      className={cn("mt-6 mb-2 text-heading-32", className)}
-      {...props}
-    >
+    <h1 className={cn("mt-6 mb-2 text-heading-32", className)} {...props}>
       {children}
     </h1>
   ),
   h2: ({ node, children, className, ...props }) => (
-    <h2
-      className={cn("mt-6 mb-2 text-heading-24", className)}
-      {...props}
-    >
+    <h2 className={cn("mt-6 mb-2 text-heading-24", className)} {...props}>
       {children}
     </h2>
   ),
@@ -231,10 +225,7 @@ const components: Options["components"] = {
     </h4>
   ),
   h5: ({ node, children, className, ...props }) => (
-    <h5
-      className={cn("mt-6 mb-2 text-heading-16", className)}
-      {...props}
-    >
+    <h5 className={cn("mt-6 mb-2 text-heading-16", className)} {...props}>
       {children}
     </h5>
   ),

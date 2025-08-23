@@ -39,7 +39,7 @@ export default function SalesLayout({
                 {/* Main content that pairs with the RIGHT sidebar (variant='inset') */}
                 <SidebarInset>
                   <header className="flex h-12 items-center gap-2 border-b px-3">
-                    <div className="text-sm font-medium text-foreground">
+                    <div className="font-medium text-foreground text-sm">
                       Sales Dashboard
                     </div>
                     <AddTestAccountPopover />

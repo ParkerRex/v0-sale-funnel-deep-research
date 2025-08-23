@@ -1,10 +1,10 @@
 "use client";
+import type { ResearchSession } from "@/app/sales/components/prospect-context";
 import { useProspectWithQuery } from "@/app/sales/components/prospect-context-with-query";
 import { relativeTimeFromNow } from "@/app/sales/data/relative-time";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { TimelineCardSkeleton } from "./loading-states";
-import type { ResearchSession } from "@/app/sales/components/prospect-context";
 
 function typeColor(t: string) {
   switch (t) {
@@ -30,43 +30,49 @@ function typeColor(t: string) {
 }
 
 export function TimelineCard() {
-  const { selectedProspect, interactionsByProspect, isLoading } = useProspectWithQuery();
+  const { selectedProspect, interactionsByProspect, isLoading } =
+    useProspectWithQuery();
   const researchSessionsByProspect: Record<string, ResearchSession[]> = {}; // TODO: implement research sessions with React Query
-  
+
   // Show skeleton while loading
   if (isLoading) {
     return <TimelineCardSkeleton />;
   }
-  
+
   const interactions = selectedProspect
     ? interactionsByProspect[selectedProspect.id] || []
     : [];
-  
+
   const researchSessions = selectedProspect
     ? researchSessionsByProspect[selectedProspect.id] || []
     : [];
-  
+
   // Combine all timeline items
-  const timelineItems = selectedProspect ? [
-    // Add signup event
-    {
-      id: `signup-${selectedProspect.id}`,
-      type: "signup" as const,
-      summary: "Signed up",
-      timestamp: selectedProspect.signupDate,
-      details: `${selectedProspect.name} joined as a prospect`,
-    },
-    // Add research sessions
-    ...researchSessions.map((session) => ({
-      id: session.id,
-      type: "research-session" as const,
-      summary: `Research: ${session.title}`,
-      timestamp: session.createdAt,
-      details: undefined,
-    })),
-    // Add existing interactions
-    ...interactions,
-  ].sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()) : [];
+  const timelineItems = selectedProspect
+    ? [
+        // Add signup event
+        {
+          id: `signup-${selectedProspect.id}`,
+          type: "signup" as const,
+          summary: "Signed up",
+          timestamp: selectedProspect.signupDate,
+          details: `${selectedProspect.name} joined as a prospect`,
+        },
+        // Add research sessions
+        ...researchSessions.map((session) => ({
+          id: session.id,
+          type: "research-session" as const,
+          summary: `Research: ${session.title}`,
+          timestamp: session.createdAt,
+          details: undefined,
+        })),
+        // Add existing interactions
+        ...interactions,
+      ].sort(
+        (a, b) =>
+          new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime(),
+      )
+    : [];
 
   return (
     <Card>
@@ -77,7 +83,7 @@ export function TimelineCard() {
         {selectedProspect ? (
           <ul className="space-y-4">
             {timelineItems.length === 0 ? (
-              <li className="text-sm text-muted-foreground">
+              <li className="text-muted-foreground text-sm">
                 No timeline events yet.
               </li>
             ) : (
@@ -88,17 +94,19 @@ export function TimelineCard() {
                       variant={typeColor(item.type) as any}
                       className="text-[10px] uppercase"
                     >
-                      {item.type === "research-session" ? "research" : item.type}
+                      {item.type === "research-session"
+                        ? "research"
+                        : item.type}
                     </Badge>
                   </div>
                   <div className="flex-1">
-                    <div className="text-sm font-medium">{item.summary}</div>
+                    <div className="font-medium text-sm">{item.summary}</div>
                     {item.details ? (
-                      <div className="whitespace-pre-wrap text-sm text-muted-foreground">
+                      <div className="whitespace-pre-wrap text-muted-foreground text-sm">
                         {item.details}
                       </div>
                     ) : null}
-                    <div className="text-xs text-muted-foreground">
+                    <div className="text-muted-foreground text-xs">
                       {relativeTimeFromNow(item.timestamp)}
                     </div>
                   </div>
@@ -107,7 +115,7 @@ export function TimelineCard() {
             )}
           </ul>
         ) : (
-          <div className="text-sm text-muted-foreground">
+          <div className="text-muted-foreground text-sm">
             Select a prospect to view timeline.
           </div>
         )}
