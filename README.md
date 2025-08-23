@@ -1,290 +1,267 @@
-good
-- `api/chat/route.ts` uses stopWhen on prospectResearch returning format === 'prospect_report'.
-- `api/prospects/route.ts` - validates body, normalizes email, and returns 409 on unique violation
-- `ai/tools/prospect-research.ts` - streams artifact events & returns prospect_report`
-- `sales/layout.tsx` - has sidebarprovider, datastreamprovider, artifact provider, 
-- `sales/components/sales-chat.tsx` posts to `api/chat`, parses sse, feeds datastreamprovider and datastreamhandler
-- `DataStreamHandler` forwards events to the text artifact which appends `data-textDelta` - `artifacts/text/client.tsx`
-- `db/schema` adds prospect, Chat.prospectId; checks for prospects & sessions
-- `util/chat-store.ts` uses Vercel KV
+# Deep Research Funnel
 
-not good
-- `prospect-researcher` and tools emit non-standard prog updates
-- not properly wired to orchestrator
-- company deep research files still around, causes build fails 
-- `app-left-sidebar` needs to call `listProspects()` 
-todo:
-Standardize event names in lib/ai/tools/prospect-researcher.ts:
-Replace all type: "data-prospectUpdate" with type: "data-researchUpdate".
-Prefer streamed artifact content in components/artifact.tsx:
-Use const artifactContent = streamedArtifact.content || artifactOutput?.content;
-For tool-prospectResearch branch, avoid JSON.stringify; rely on the streamed Markdown content.
-Exclude deep research (if you’re not ready to support it) to avoid build surprises:
-Add to tsconfig.json: "exclude": ["node_modules", "lib/ai/tools/deep-research/**"]
-Alternatively, ensure deep-research compiles cleanly.
-Optional: Show progress chips in Sales
-Add minimal handling for data-researchUpdate in a small status list component that subscribes to useDataStream() and renders the updates.
+**Deep Research Funnel** is an AI-powered B2B sales intelligence platform that automates prospect research and generates personalized outreach materials. The application helps sales teams conduct comprehensive prospect research, generate personalized emails, and create actionable talking points for sales conversations.
 
---- 
+## 🚀 Recent Updates (Latest Changes)
 
-## Smart Customer Routing System
-- [ ] Implement intelligent routing based on customer quality/tier
-  - [ ] If Fortune 1000 company → Deploy full toolset
-  - [ ] If not Fortune 1000 → Route to Pro plan
-- [ ] Trigger API calls on each "Next" button click
+### ✅ Automatic AI Agent Triggering System
+- **Fixed Critical Bug**: AI agents now automatically trigger when new prospects sign up
+- **Background Processing**: Research starts immediately after prospect creation without manual intervention
+- **Fire-and-Forget Architecture**: Prospect creation doesn't wait for research completion
 
-## Sales Intelligence Tool Implementation
+### ✅ Real-time Research Streaming Infrastructure  
+- **Server-Sent Events**: New `/api/prospects/research/stream` endpoint for live updates
+- **Broadcasting System**: `broadcastResearchUpdate()` streams progress to all connected sales users
+- **React Integration**: `useResearchStream()` hook and `ResearchStreamManager` component
 
-### 🏢 Company Intelligence Tools
+### ✅ Enhanced End-to-End Flow
+**Before**: Prospect Signup → Manual Research Request → AI Processing → Results
+**Now**: Prospect Signup → **Automatic AI Triggering** → **Real-time Streaming** → Sales Dashboard
 
-#### 1. `getTechnologyStack`
-- [ ] **Purpose:** Discover target company's tech infrastructure for precise positioning
-- [ ] **Implementation Details:**
-  - [ ] Create scraper for company careers/jobs pages
-  - [ ] Extract technical keywords (AWS, Kubernetes, React, Go, Terraform)
-  - [ ] Scrape engineering blog for technology mentions
-  - [ ] Integrate BuiltWith or Wappalyzer API for front-end tech detection
-  - [ ] Analyze GitHub repositories using `specfy/stack-analyser` if org found
+### ✅ New API Endpoints
+- `POST /api/prospects/research` - Trigger background research for prospects
+- `GET /api/prospects/research/stream` - Server-Sent Events for real-time updates
+- `GET /api/prospects/research?prospectId=<id>` - Check research status
 
-**Input Schema:**
-```typescript
-{
-  companyName: string
-  companyWebsite: string
-}
+## 🎯 Core Features
+
+### Primary Use Cases
+- **Prospect Research**: Automated LinkedIn profile analysis and professional background research
+- **Sales Intelligence**: Company technology stack analysis and recent trigger event detection
+- **Outreach Generation**: AI-generated personalized emails and talking points
+- **Sales Pipeline Management**: Prospect tracking with interaction timelines and notes
+
+### AI Research Agents
+- **LinkedInAgent**: Scrapes and analyzes LinkedIn profiles for professional summaries
+- **OutreachAgent**: Generates personalized emails based on research data
+- **TalkingPointsAgent**: Creates categorized sales conversation points
+- **ConnectionsAgent**: Finds internal network connections for warm introductions
+
+## 🏗️ Technical Architecture
+
+### Framework & Core Technologies
+- **Frontend**: Next.js 15.4.6 with React 19.1.0
+- **Styling**: Tailwind CSS with shadcn/ui components
+- **Database**: PostgreSQL with Drizzle ORM
+- **AI Integration**: Vercel AI SDK with OpenAI GPT-4o models
+- **Caching**: Vercel KV (Redis) for chat storage
+- **Deployment**: Vercel platform
+
+### Key Dependencies
+- **AI/ML**: `@ai-sdk/openai`, `@ai-sdk/anthropic`, `ai` (Vercel AI SDK)
+- **Database**: `drizzle-orm`, `@vercel/postgres`
+- **UI Components**: `@radix-ui/*` components, `lucide-react` icons
+- **Forms**: `react-hook-form`, `@hookform/resolvers`
+- **State Management**: React Context + `@tanstack/react-query`
+
+### Application Structure
+```
+app/
+├── api/                    # API routes
+│   ├── chat/              # AI chat endpoints
+│   ├── prospects/         # Prospect CRUD operations
+│   │   └── research/      # Background research system
+│   └── research-sessions/ # Research session management
+├── contact/               # Lead capture forms
+├── sales/                 # Main sales dashboard
+│   ├── components/        # Sales-specific UI components
+│   ├── hooks/            # Custom React hooks (useResearchStream)
+│   └── layout.tsx        # Sales layout with sidebars
+└── page.tsx              # Landing/dashboard page
+
+lib/
+├── ai/                   # AI integration layer
+│   ├── tools/           # AI tools and research agents
+│   └── types.ts         # AI-related types
+├── db/                  # Database layer
+│   ├── schema.ts        # Drizzle schema definitions
+│   └── queries.ts       # Database queries
+└── artifacts/           # AI artifact system
+
+components/
+├── ai-elements/         # AI chat UI components
+├── ui/                  # shadcn/ui components
+├── artifact.tsx        # AI artifact renderer
+└── data-stream-*.tsx    # Real-time data streaming
 ```
 
-**Output Schema:**
+### Core Data Models
 ```typescript
-z.object({
-  frontend: z.array(z.string()).describe("Front-end frameworks, libraries, and CDNs"),
-  backend: z.array(z.string()).describe("Backend languages, frameworks, and databases"),
-  infrastructure: z.array(z.string()).describe("Cloud providers, CI/CD, IaC, and containerization tools")
-})
-```
-
-#### 2. `findRecentTriggers`
-- [ ] **Purpose:** Identify compelling events that make outreach timely and relevant
-- [ ] **Implementation Details:**
-  - [ ] Integrate NewsAPI for recent company news (last 3-6 months)
-  - [ ] Scrape company press releases page
-  - [ ] Monitor financial news sites for relevant events
-  - [ ] Categorize triggers by type for better prioritization
-
-**Input Schema:**
-```typescript
-{
-  companyName: string
-}
-```
-
-**Output Schema:**
-```typescript
-z.object({
-  triggers: z.array(z.object({
-    date: z.string(),
-    headline: z.string().describe("The headline of the news or event"),
-    summary: z.string().describe("A 1-2 sentence summary of the event"),
-    triggerType: z.enum(["Funding", "ProductLaunch", "LeadershipChange", "HiringSpike", "Acquisition", "Partnership"])
-  }))
-})
-```
-
-#### 3. `identifyPainPointHypothesis`
-- [ ] **Purpose:** Generate intelligent hypotheses about infrastructure challenges based on tech stack
-- [ ] **Implementation Details:**
-  - [ ] Pure LLM call using generateObject
-  - [ ] Feed technology stack data from `getTechnologyStack`
-  - [ ] Generate 3 likely pain points per company
-  - [ ] Map each pain point to our solution capabilities
-
-**Sample Prompt:**
-```typescript
-`Given this technology stack: ${techStack}. 
-What are 3 likely infrastructure-related pain points this company faces 
-regarding scalability, cost-management, or security? 
-For example, if they use Heroku, a pain point could be cost at scale.`
-```
-
-**Output Schema:**
-```typescript
-z.object({
-  hypotheses: z.array(z.object({
-    observedTech: z.string().describe("The technology that leads to the hypothesis"),
-    potentialPainPoint: z.string().describe("The likely business or technical challenge"),
-    ourSolutionHook: z.string().describe("How our product can be framed as a solution")
-  }))
-})
-```
-
-### 🧑‍💼 Prospect Intelligence Tools
-
-#### 1. `getProfessionalSummary`
-- [ ] **Purpose:** Deep research on individual prospect for personalized approach
-- [ ] **Implementation Details:**
-  - [ ] LinkedIn profile scraper/API integration
-  - [ ] Extract current role and time in position
-  - [ ] Identify key accomplishments (keywords: "scaled", "launched", "managed", "reduced costs")
-  - [ ] Analyze recent posts/articles for current priorities
-
-**Input Schema:**
-```typescript
-{
+// Primary entities
+Prospect {
+  id: uuid (PK)
   fullName: string
   companyName: string
+  workEmail: string (unique)
+  createdAt: timestamp
+}
+
+Chat {
+  id: uuid (PK)
+  title: string
+  userId: uuid (FK)
+  prospectId: uuid (FK) // Links chats to prospects
+  visibility: 'public' | 'private'
+  createdAt/updatedAt: timestamp
 }
 ```
 
-**Output Schema:**
-```typescript
-z.object({
-  currentTitle: z.string(),
-  timeInRole: z.string(),
-  keyResponsibilities: z.array(z.string()).describe("Inferred responsibilities from their profile description"),
-  recentActivity: z.string().describe("Summary of recent posts or articles they've shared")
-})
+## 🔄 Data Flow & Architecture
+
+### Updated Prospect Research Flow
+1. **Prospect Creation**: User submits prospect information via contact form
+2. **Database Storage**: Prospect record created/found in database
+3. **🆕 Automatic Triggering**: Research automatically starts in background
+4. **Parallel Processing**: Multiple AI agents run concurrently:
+   - LinkedIn profile analysis
+   - Internal connection search
+   - Email generation
+   - Talking points creation
+5. **🆕 Real-time Streaming**: Progress updates broadcast to all connected sales users
+6. **Artifact Generation**: Final research report streamed to sales dashboard
+
+### AI Workflow Architecture
+```
+Prospect Signup → Database → Auto Research Trigger
+                                      ↓
+Research Agents (Parallel) → Background Processing → Real-time Streaming
+                                      ↓
+Sales Dashboard ← Server-Sent Events ← Broadcasting System
 ```
 
-#### 2. `findInternalConnections`
-- [ ] **Purpose:** Identify warm intro opportunities through existing network
-- [ ] **Implementation Details:**
-  - [ ] Query internal CRM for previous touchpoints with company
-  - [ ] Check team's LinkedIn connections (CSV or API)
-  - [ ] Identify mutual connections for warm intros
-  - [ ] Surface previous successful deals with similar companies
+### Streaming Architecture
+- **Real-time Updates**: Server-Sent Events (SSE) for live AI responses
+- **Broadcasting**: `broadcastResearchUpdate()` sends updates to all connected clients
+- **Data Stream Provider**: React context for managing streaming data
+- **Artifact System**: Renders AI-generated content (reports, emails, etc.)
 
-**Input Schema:**
-```typescript
-{
-  prospectName: string
-  companyName: string
-}
-```
+## 🚀 Getting Started
 
-**Output Schema:**
-```typescript
-z.object({
-  hasConnection: z.boolean(),
-  connectionDetails: z.string().optional().describe("e.g., 'Your colleague, Jane Doe, is a 1st-degree connection.'")
-})
-```
+### Prerequisites
+- Node.js 18+ and pnpm
+- PostgreSQL database
+- OpenAI API key
 
-### ✍️ Action-Oriented & Generative Tools
-
-#### 1. `generateOutreachEmail`
-- [ ] **Purpose:** Create hyper-personalized outreach messages combining all intelligence
-- [ ] **Implementation Details:**
-  - [ ] Aggregate data from all intelligence tools
-  - [ ] Use sophisticated LLM prompt engineering
-  - [ ] Keep emails under 150 words
-  - [ ] Include clear, low-friction CTA
-  - [ ] A/B test different templates
-
-**Input Requirements:**
-- Output from `getTechnologyStack`
-- Output from `findRecentTriggers`
-- Output from `getProfessionalSummary`
-
-**Sample Prompt:**
-```typescript
-`You are a world-class B2B salesperson selling infrastructure. 
-Draft a brief, compelling outreach email to ${prospectName}, who is a ${prospectTitle}. 
-Reference the recent trigger event: ${triggerHeadline}. 
-Connect it to the potential pain point: ${painPointHypothesis}. 
-Keep it under 150 words and end with a clear, low-friction call to action.`
-```
-
-**Output Schema:**
-```typescript
-z.object({
-  subjectLine: z.string(),
-  emailBody: z.string()
-})
-```
-
-#### 2. `createTalkingPoints`
-- [ ] **Purpose:** Generate strategic conversation points for sales calls
-- [ ] **Implementation Details:**
-  - [ ] Synthesize all gathered intelligence
-  - [ ] Categorize by conversation phase
-  - [ ] Include specific questions to ask
-  - [ ] Provide competitive positioning points
-
-**Output Schema:**
-```typescript
-z.object({
-  talkingPoints: z.array(z.object({
-    category: z.enum(["Rapport", "PainPoint", "Solution", "Competitor"]),
-    point: z.string().describe("The concise talking point for the salesperson.")
-  }))
-})
-```
-
-**Example Output:**
-```typescript
-{ 
-  category: "PainPoint", 
-  point: "Ask them how they're handling CI/CD costs, as their job board mentions extensive use of GitHub Actions on self-hosted runners." 
-}
-```
-
-## Implementation Workflow
-
-### Architecture in `app/features/sales-lobby/`
-
-1. **Form Submission Flow**
-   - [ ] User submits prospect information
-   - [ ] Trigger server action in `action.ts`
-
-2. **Main Agent Conductor**
-   - [ ] Create orchestration agent that manages tool calls
-   - [ ] Implement parallel execution for independent tools
-   - [ ] Handle error recovery and fallbacks
-
-3. **Parallel Tool Execution**
-   - [ ] Run intelligence gathering tools simultaneously:
-     - `getTechnologyStack`
-     - `findRecentTriggers`
-     - `getProfessionalSummary`
-   - [ ] Implement timeout handling (max 10 seconds per tool)
-
-4. **Data Aggregation Layer**
-   - [ ] Collect structured JSON from all tools
-   - [ ] Validate and normalize data
-   - [ ] Handle partial failures gracefully
-
-5. **Synthesis Phase**
-   - [ ] Feed aggregated data to action-oriented tools:
-     - `generateOutreachEmail`
-     - `createTalkingPoints`
-   - [ ] Stream results back to client
-
-6. **UI Rendering**
-   - [ ] Stream updates using Vercel AI SDK streaming
-   - [ ] Render with Shadcn/UI components:
-     - `Card` for each intelligence section
-     - `Accordion` for expandable details
-     - `Alert` for important insights
-   - [ ] Add copy-to-clipboard for generated content
-
-## Technical Requirements
-
-### Dependencies to Install
+### Installation
 ```bash
-pnpm add @vercel/ai zod specfy/stack-analyser
+# Clone the repository
+git clone <repository-url>
+cd deep-research-funnel
+
+# Install dependencies
+pnpm install
+
+# Set up environment variables
+cp .env.example .env.local
+# Edit .env.local with your configuration
+
+# Set up database
+pnpm db:migrate
+
+# Start development server
+pnpm dev
 ```
 
-### Environment Variables Needed
+### Required Environment Variables
 ```env
-NEWS_API_KEY=
-LINKEDIN_API_KEY=
-BUILTWITH_API_KEY=
+# Database
+POSTGRES_URL=
+
+# AI Models
 OPENAI_API_KEY=
+
+# Optional integrations
+APIFY_API_KEY=           # LinkedIn scraping
+PHANTOMBUSTER_API_KEY=   # Alternative LinkedIn scraping
+NEWS_API_KEY=            # Company news/triggers
+BUILTWITH_API_KEY=       # Technology stack detection
+
+# Vercel KV (Redis)
+KV_URL=
+KV_REST_API_URL=
+KV_REST_API_TOKEN=
 ```
 
-### Error Handling
-- [ ] Implement graceful degradation if tools fail
-- [ ] Provide fallback responses for each tool
-- [ ] Log failures for monitoring
-- [ ] Show partial results if some tools succeed 
+### Development Commands
+```bash
+pnpm dev              # Start development server
+pnpm build            # Build for production
+pnpm db:generate      # Generate database migrations
+pnpm db:migrate       # Run database migrations
+pnpm db:studio        # Open Drizzle Studio
+```
 
+## 🎯 Key Components
+
+### Sales Dashboard (`app/sales/`)
+- **Dual Sidebar Layout**: Left sidebar for prospects, right sidebar for AI chat
+- **Prospect Management**: Search, filter, and select prospects
+- **Timeline View**: Interaction history and notes
+- **🆕 Real-time Research Updates**: Live streaming of research progress
+- **AI Chat Interface**: Natural language queries for research and generation
+
+### Contact Form (`app/contact/`)
+- **Multi-step Form**: Company → Name → Email collection
+- **Smart Validation**: Email normalization and duplicate detection
+- **🆕 Automatic Research**: Research triggers immediately after prospect creation
+
+### AI Research System
+- **🆕 Background Processing**: Research runs automatically without user intervention
+- **Parallel Processing**: Multiple research tasks run concurrently
+- **🆕 Real-time Progress**: Live updates streamed to sales dashboard
+- **Configurable Providers**: Support for different LinkedIn scraping services
+- **Error Handling**: Graceful degradation when tools fail
+
+## 🛣️ Roadmap & Up Next
+
+### Immediate Priorities
+- [ ] **Client-side Artifact Display**: Show research status and progress in sales dashboard UI
+- [ ] **Enhanced Streaming UI**: Improve visualization of research artifacts in real-time
+- [ ] **Research Status Indicators**: Add progress chips and status indicators in sales interface
+- [ ] **Error Handling UI**: Better user feedback when research fails or times out
+
+### Planned Improvements
+- [ ] **Smart Customer Routing**: Intelligent routing based on company tier (Fortune 1000 vs Pro plan)
+- [ ] **Enhanced Technology Stack Detection**: Improved company tech analysis
+- [ ] **Advanced Trigger Event Monitoring**: Better detection of sales opportunities
+- [ ] **LinkedIn Integration Options**: Multiple LinkedIn scraping providers
+- [ ] **Sales Pipeline Analytics**: Advanced reporting and insights
+
+### Technical Debt
+- [ ] **Event Naming Standardization**: Standardize `data-researchUpdate` events
+- [ ] **Deep Research Module**: Fix or exclude deep research components causing build issues
+- [ ] **Progress UI Components**: Add research update handling in data stream components
+
+## 🔒 Security & Performance
+
+### Security Features
+- **Content Security Policy**: Configured in `next.config.ts`
+- **Input Validation**: Zod schemas for all API inputs
+- **Email Normalization**: Prevents duplicate prospects
+- **Error Boundaries**: Global error handling
+
+### Performance Optimizations
+- **🆕 Background Processing**: Non-blocking research execution
+- **🆕 Real-time Streaming**: Efficient Server-Sent Events
+- **Parallel Processing**: Concurrent research tasks
+- **Caching**: Redis for chat storage
+- **Database Indexing**: Optimized queries with proper indexes
+
+## 📊 Current Status
+
+### ✅ Working Features
+- Core prospect research pipeline
+- AI tools integration with streaming
+- Database schema and API routes
+- 🆕 Automatic AI agent triggering
+- 🆕 Real-time research streaming
+- 🆕 Background research processing
+
+### ⚠️ Known Issues
+- Some research agents may timeout on complex queries
+- Client-side artifact display needs improvement
+- Deep research module excluded from build (tsconfig)
+
+---
+
+This application represents a sophisticated AI-powered sales tool that combines modern web technologies with advanced AI capabilities to automate and enhance B2B sales processes.

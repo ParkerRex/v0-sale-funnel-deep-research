@@ -22,6 +22,24 @@ export async function POST(req: Request) {
     if (!result) {
       return NextResponse.json({ error: "Insert failed" }, { status: 500 });
     }
+
+    // Automatically trigger research for new prospects
+    // Fire-and-forget call to start background research
+    const baseUrl = new URL(req.url).origin;
+    void fetch(`${baseUrl}/api/prospects/research`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        prospectId: result.id,
+        fullName: body.fullName,
+        companyName: body.companyName,
+        workEmail: body.workEmail.toLowerCase().trim(),
+      }),
+    }).catch((error) => {
+      console.error("Failed to trigger automatic research:", error);
+      // Don't fail the prospect creation if research fails
+    });
+
     return NextResponse.json({ id: result.id }, { status: 200 });
   } catch (err: unknown) {
     if (err instanceof z.ZodError) {

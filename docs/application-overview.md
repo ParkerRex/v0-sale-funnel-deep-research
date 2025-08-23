@@ -1,5 +1,7 @@
 # Deep Research Funnel - Application Overview
 
+> **Note**: This document has been consolidated into the main [README.md](../README.md) file. Please refer to the README for the most up-to-date and comprehensive documentation.
+
 ## Purpose & Core Functionality
 
 **Deep Research Funnel** is an AI-powered B2B sales intelligence platform that automates prospect research and generates personalized outreach materials. The application helps sales teams conduct comprehensive prospect research, generate personalized emails, and create actionable talking points for sales conversations.

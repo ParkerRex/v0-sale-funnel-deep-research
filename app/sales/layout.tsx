@@ -9,6 +9,7 @@ import { ArtifactProvider } from "@/components/use-artifact";
 import { AddTestAccountPopover } from "./components/add-test-account-popover";
 import { AppLeftSidebar } from "./components/app-left-sidebar";
 import { ProspectProviderWithQuery } from "./components/prospect-context-with-query";
+import { ResearchStreamManager } from "./components/research-stream-manager";
 import { AppRightSidebar } from "./components/sales-chat";
 import { ReactQueryProvider } from "./lib/query-client";
 
@@ -36,6 +37,8 @@ export default function SalesLayout({
           >
             <DataStreamProvider>
               <ArtifactProvider>
+                {/* Research stream manager - handles automatic research updates */}
+                <ResearchStreamManager />
                 {/* Main content that pairs with the RIGHT sidebar (variant='inset') */}
                 <SidebarInset>
                   <header className="flex h-12 items-center gap-2 border-b px-3">
