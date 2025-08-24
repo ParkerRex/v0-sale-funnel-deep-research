@@ -3,7 +3,7 @@ import { Calendar, Mail, Phone } from "lucide-react";
 import { memo } from "react";
 import VCard from "@/app/contact/components/v-card";
 import { useProspectWithQuery } from "@/app/sales/components/prospect-context-with-query";
-import { useUpdateProspect } from "@/app/sales/hooks/use-prospects";
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CompletedResearchDisplay } from "./completed-research-display";
 import { ProspectIdCardSkeleton } from "./loading-states";
@@ -14,7 +14,6 @@ import { ResearchProgressVisualization } from "./research-progress-visualization
 export const ProspectIdCard = memo(function ProspectIdCard() {
   const { selectedProspect, addInteraction, isLoading } =
     useProspectWithQuery();
-  const updateProspectMutation = useUpdateProspect();
 
   // Show skeleton while loading
   if (isLoading) {
@@ -60,16 +59,9 @@ export const ProspectIdCard = memo(function ProspectIdCard() {
           size="md"
         />
 
-        {/* Edit Button - positioned in top right of VCard */}
-        <div className="absolute top-2 right-2">
-          <ProspectEditModal
-            prospect={selectedProspect}
-            onProspectUpdated={(updatedProspect) => {
-              // The mutation hook will automatically invalidate the query cache
-              // This ensures the UI updates with the latest data
-              console.log("Prospect updated:", updatedProspect);
-            }}
-          />
+        {/* Action Buttons - positioned in top right of VCard */}
+        <div className="absolute top-2 right-2 flex gap-2">
+          {/* Edit button will be moved to the action buttons row below */}
         </div>
       </div>
 
@@ -112,6 +104,14 @@ export const ProspectIdCard = memo(function ProspectIdCard() {
             <Calendar className="h-4 w-4" />
             Schedule
           </button>
+          <ProspectEditModal
+            prospect={selectedProspect}
+            onProspectUpdated={(updatedProspect) => {
+              // The mutation hook will automatically invalidate the query cache
+              // This ensures the UI updates with the latest data
+              console.log("Prospect updated:", updatedProspect);
+            }}
+          />
         </div>
 
         {/* Manual Research Trigger */}

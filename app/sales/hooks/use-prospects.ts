@@ -103,3 +103,96 @@ export function useUpdateProspect() {
     },
   });
 }
+
+export function useDeleteProspect() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({
+      id,
+      hard = false,
+      deletedBy = "current-user",
+    }: {
+      id: string;
+      hard?: boolean;
+      deletedBy?: string;
+    }) => {
+      const url = new URL(`/api/prospects/${id}`, window.location.origin);
+      if (hard) {
+        url.searchParams.set("hard", "true");
+      }
+      url.searchParams.set("deletedBy", deletedBy);
+
+      const response = await fetch(url.toString(), {
+        method: "DELETE",
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || "Failed to delete prospect");
+      }
+
+      return response.json();
+    },
+    onSuccess: () => {
+      // Invalidate and refetch prospects list
+      queryClient.invalidateQueries({ queryKey: ["prospects"] });
+    },
+  });
+}
+
+export function useBulkDeleteProspects() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({
+      ids,
+      deletedBy = "current-user",
+    }: {
+      ids: string[];
+      deletedBy?: string;
+    }) => {
+      const response = await fetch("/api/prospects/bulk", {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ ids, deletedBy }),
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || "Failed to delete prospects");
+      }
+
+      return response.json();
+    },
+    onSuccess: () => {
+      // Invalidate and refetch prospects list
+      queryClient.invalidateQueries({ queryKey: ["prospects"] });
+    },
+  });
+}
+
+export function useRestoreProspect() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const response = await fetch(`/api/prospects/${id}/restore`, {
+        method: "POST",
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || "Failed to restore prospect");
+      }
+
+      return response.json();
+    },
+    onSuccess: () => {
+      // Invalidate and refetch prospects list
+      queryClient.invalidateQueries({ queryKey: ["prospects"] });
+    },
+  });
+}

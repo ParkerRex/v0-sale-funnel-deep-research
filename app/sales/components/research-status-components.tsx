@@ -11,7 +11,10 @@ interface ResearchStatusBadgeProps {
   className?: string;
 }
 
-export function ResearchStatusBadge({ status, className }: ResearchStatusBadgeProps) {
+export function ResearchStatusBadge({
+  status,
+  className,
+}: ResearchStatusBadgeProps) {
   if (!status.isActive && status.updates.length === 0) {
     return null;
   }
@@ -25,7 +28,7 @@ export function ResearchStatusBadge({ status, className }: ResearchStatusBadgePr
       className={cn(
         "inline-flex items-center gap-1 text-xs",
         isActive && "animate-pulse",
-        className
+        className,
       )}
     >
       {isActive ? (
@@ -35,7 +38,11 @@ export function ResearchStatusBadge({ status, className }: ResearchStatusBadgePr
       ) : (
         <Clock className="h-3 w-3" />
       )}
-      {isActive ? "Researching..." : hasCompleted ? "Research Complete" : "Research Pending"}
+      {isActive
+        ? "Researching..."
+        : hasCompleted
+          ? "Research Complete"
+          : "Research Pending"}
     </Badge>
   );
 }
@@ -46,7 +53,11 @@ interface AgentStatusChipProps {
   className?: string;
 }
 
-export function AgentStatusChip({ agentName, status, className }: AgentStatusChipProps) {
+export function AgentStatusChip({
+  agentName,
+  status,
+  className,
+}: AgentStatusChipProps) {
   if (status === "idle") {
     return null;
   }
@@ -78,7 +89,8 @@ export function AgentStatusChip({ agentName, status, className }: AgentStatusChi
   };
 
   const getLabel = () => {
-    const capitalizedName = agentName.charAt(0).toUpperCase() + agentName.slice(1);
+    const capitalizedName =
+      agentName.charAt(0).toUpperCase() + agentName.slice(1);
     switch (status) {
       case "running":
         return `${capitalizedName} Running`;
@@ -97,7 +109,7 @@ export function AgentStatusChip({ agentName, status, className }: AgentStatusChi
       className={cn(
         "inline-flex items-center gap-1 text-xs",
         status === "running" && "animate-pulse",
-        className
+        className,
       )}
     >
       {getIcon()}
@@ -118,7 +130,7 @@ export function ResearchProgressIndicator({
   showTimestamp = false,
 }: ResearchProgressIndicatorProps) {
   const activeAgents = Object.entries(status.agents).filter(
-    ([, agentStatus]) => agentStatus !== "idle"
+    ([, agentStatus]) => agentStatus !== "idle",
   );
 
   if (activeAgents.length === 0 && !status.isActive) {
@@ -136,7 +148,7 @@ export function ResearchProgressIndicator({
     <div className={cn("space-y-2", className)}>
       {/* Overall status */}
       <ResearchStatusBadge status={status} />
-      
+
       {/* Agent status chips */}
       {activeAgents.length > 0 && (
         <div className="flex flex-wrap gap-1">
@@ -156,8 +168,8 @@ export function ResearchProgressIndicator({
           {status.isActive && status.startedAt
             ? `Started ${formatTimestamp(status.startedAt)}`
             : status.completedAt
-            ? `Completed ${formatTimestamp(status.completedAt)}`
-            : null}
+              ? `Completed ${formatTimestamp(status.completedAt)}`
+              : null}
         </div>
       )}
     </div>
@@ -188,24 +200,27 @@ interface CompactResearchStatusProps {
   className?: string;
 }
 
-export function CompactResearchStatus({ status, className }: CompactResearchStatusProps) {
+export function CompactResearchStatus({
+  status,
+  className,
+}: CompactResearchStatusProps) {
   if (!status.isActive && status.updates.length === 0) {
     return null;
   }
 
   const activeCount = Object.values(status.agents).filter(
-    (agentStatus) => agentStatus === "running"
+    (agentStatus) => agentStatus === "running",
   ).length;
 
   const completedCount = Object.values(status.agents).filter(
-    (agentStatus) => agentStatus === "completed"
+    (agentStatus) => agentStatus === "completed",
   ).length;
 
   if (status.isActive && activeCount > 0) {
     return (
       <div className={cn("flex items-center gap-1", className)}>
         <Loader2 className="h-3 w-3 animate-spin text-blue-500" />
-        <span className="text-blue-600 text-xs font-medium">{activeCount}</span>
+        <span className="font-medium text-blue-600 text-xs">{activeCount}</span>
       </div>
     );
   }
@@ -214,7 +229,9 @@ export function CompactResearchStatus({ status, className }: CompactResearchStat
     return (
       <div className={cn("flex items-center gap-1", className)}>
         <CheckCircle className="h-3 w-3 text-green-500" />
-        <span className="text-green-600 text-xs font-medium">{completedCount}</span>
+        <span className="font-medium text-green-600 text-xs">
+          {completedCount}
+        </span>
       </div>
     );
   }

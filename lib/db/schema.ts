@@ -40,6 +40,9 @@ export const prospect = pgTable(
     leadScore: integer("leadScore").default(0), // 0-100 scoring
     tags: json("tags").$type<string[]>().default([]), // Flexible tagging system
     notes: text("notes"), // Internal sales notes
+    // Soft delete support
+    deletedAt: timestamp("deletedAt"),
+    deletedBy: varchar("deletedBy", { length: 100 }), // User who deleted the prospect
   },
   (table) => {
     return {

@@ -15,6 +15,13 @@
       "when": 1755930540780,
       "tag": "0001_broken_rick_jones",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1755933240146,
+      "tag": "0002_awesome_shaman",
+      "breakpoints": true
     }
   ]
 }

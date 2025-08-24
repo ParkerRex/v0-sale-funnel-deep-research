@@ -2,12 +2,12 @@
 
 import { AlertCircle, CheckCircle, FileText, RefreshCw } from "lucide-react";
 import React, { useEffect, useState } from "react";
+import { Markdown } from "@/components/markdown";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Markdown } from "@/components/markdown";
 
 interface CompletedResearchResult {
   status: "pending" | "completed" | "error";
@@ -29,24 +29,29 @@ export function CompletedResearchDisplay({
   prospectId,
   className,
 }: CompletedResearchDisplayProps) {
-  const [researchResult, setResearchResult] = useState<CompletedResearchResult | null>(null);
+  const [researchResult, setResearchResult] =
+    useState<CompletedResearchResult | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const fetchResearchResult = async () => {
     setIsLoading(true);
     setError(null);
-    
+
     try {
-      const response = await fetch(`/api/prospects/research?prospectId=${prospectId}`);
+      const response = await fetch(
+        `/api/prospects/research?prospectId=${prospectId}`,
+      );
       if (!response.ok) {
         throw new Error(`Failed to fetch research: ${response.statusText}`);
       }
-      
+
       const data = await response.json();
       setResearchResult(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to fetch research results");
+      setError(
+        err instanceof Error ? err.message : "Failed to fetch research results",
+      );
     } finally {
       setIsLoading(false);
     }
@@ -85,7 +90,7 @@ export function CompletedResearchDisplay({
             onClick={fetchResearchResult}
             className="ml-2"
           >
-            <RefreshCw className="h-3 w-3 mr-1" />
+            <RefreshCw className="mr-1 h-3 w-3" />
             Retry
           </Button>
         </AlertDescription>
@@ -145,26 +150,31 @@ export function CompletedResearchDisplay({
 
 // Hook for easier integration
 export function useCompletedResearch(prospectId: string) {
-  const [researchResult, setResearchResult] = useState<CompletedResearchResult | null>(null);
+  const [researchResult, setResearchResult] =
+    useState<CompletedResearchResult | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const fetchResearchResult = async () => {
     if (!prospectId) return;
-    
+
     setIsLoading(true);
     setError(null);
-    
+
     try {
-      const response = await fetch(`/api/prospects/research?prospectId=${prospectId}`);
+      const response = await fetch(
+        `/api/prospects/research?prospectId=${prospectId}`,
+      );
       if (!response.ok) {
         throw new Error(`Failed to fetch research: ${response.statusText}`);
       }
-      
+
       const data = await response.json();
       setResearchResult(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to fetch research results");
+      setError(
+        err instanceof Error ? err.message : "Failed to fetch research results",
+      );
     } finally {
       setIsLoading(false);
     }
@@ -179,6 +189,8 @@ export function useCompletedResearch(prospectId: string) {
     isLoading,
     error,
     refetch: fetchResearchResult,
-    hasCompletedResearch: researchResult?.status === "completed" && Boolean(researchResult.result?.content),
+    hasCompletedResearch:
+      researchResult?.status === "completed" &&
+      Boolean(researchResult.result?.content),
   };
 }

@@ -1,6 +1,18 @@
 import "server-only";
 import { del } from "@vercel/blob";
-import { and, asc, desc, eq, gt, gte, ilike, inArray, or } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gt,
+  gte,
+  ilike,
+  inArray,
+  isNotNull,
+  isNull,
+  or,
+} from "drizzle-orm";
 import type { Attachment } from "@/lib/ai/types";
 import type { ArtifactKind } from "../artifacts/artifact-kind";
 import { db } from "./client";
@@ -169,17 +181,104 @@ export async function getProspectById(id: string) {
   }
 }
 
+export async function softDeleteProspect({
+  id,
+  deletedBy,
+}: {
+  id: string;
+  deletedBy: string;
+}): Promise<{ id: string } | null> {
+  try {
+    const updated = await db
+      .update(prospect)
+      .set({
+        deletedAt: new Date(),
+        deletedBy,
+        updatedAt: new Date(),
+      })
+      .where(and(eq(prospect.id, id), isNull(prospect.deletedAt)))
+      .returning({ id: prospect.id });
+
+    return updated[0] ?? null;
+  } catch (error) {
+    console.error("Failed to softDeleteProspect", error);
+    throw error;
+  }
+}
+
+export async function hardDeleteProspect(id: string): Promise<boolean> {
+  try {
+    const deleted = await db
+      .delete(prospect)
+      .where(eq(prospect.id, id))
+      .returning({ id: prospect.id });
+
+    return deleted.length > 0;
+  } catch (error) {
+    console.error("Failed to hardDeleteProspect", error);
+    throw error;
+  }
+}
+
+export async function restoreProspect(
+  id: string,
+): Promise<{ id: string } | null> {
+  try {
+    const updated = await db
+      .update(prospect)
+      .set({
+        deletedAt: null,
+        deletedBy: null,
+        updatedAt: new Date(),
+      })
+      .where(and(eq(prospect.id, id), isNotNull(prospect.deletedAt)))
+      .returning({ id: prospect.id });
+
+    return updated[0] ?? null;
+  } catch (error) {
+    console.error("Failed to restoreProspect", error);
+    throw error;
+  }
+}
+
+export async function bulkSoftDeleteProspects({
+  ids,
+  deletedBy,
+}: {
+  ids: string[];
+  deletedBy: string;
+}): Promise<number> {
+  try {
+    const updated = await db
+      .update(prospect)
+      .set({
+        deletedAt: new Date(),
+        deletedBy,
+        updatedAt: new Date(),
+      })
+      .where(and(inArray(prospect.id, ids), isNull(prospect.deletedAt)))
+      .returning({ id: prospect.id });
+
+    return updated.length;
+  } catch (error) {
+    console.error("Failed to bulkSoftDeleteProspects", error);
+    throw error;
+  }
+}
+
 export async function listProspects({
   search,
   limit = 50,
   offset = 0,
+  includeDeleted = false,
 }: {
   search?: string;
   limit?: number;
   offset?: number;
+  includeDeleted?: boolean;
 }) {
   try {
-    const where = search
+    const searchCondition = search
       ? or(
           ilike(prospect.fullName, `%${search}%`),
           ilike(prospect.companyName, `%${search}%`),
@@ -189,8 +288,17 @@ export async function listProspects({
         )
       : undefined;
 
+    const deletedCondition = includeDeleted
+      ? undefined
+      : isNull(prospect.deletedAt);
+
+    const whereCondition =
+      searchCondition && deletedCondition
+        ? and(searchCondition, deletedCondition)
+        : searchCondition || deletedCondition;
+
     const query = db.select().from(prospect);
-    const rows = await (where ? query.where(where) : query)
+    const rows = await (whereCondition ? query.where(whereCondition) : query)
       .limit(limit)
       .offset(offset)
       .orderBy(desc(prospect.updatedAt));
@@ -198,6 +306,28 @@ export async function listProspects({
   } catch (error_) {
     console.error("Failed to listProspects", error_);
     throw error_;
+  }
+}
+
+export async function listDeletedProspects({
+  limit = 50,
+  offset = 0,
+}: {
+  limit?: number;
+  offset?: number;
+}) {
+  try {
+    const rows = await db
+      .select()
+      .from(prospect)
+      .where(isNotNull(prospect.deletedAt))
+      .limit(limit)
+      .offset(offset)
+      .orderBy(desc(prospect.deletedAt));
+    return rows;
+  } catch (error) {
+    console.error("Failed to listDeletedProspects", error);
+    throw error;
   }
 }
 

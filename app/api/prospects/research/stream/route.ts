@@ -1,32 +1,7 @@
 import type { NextRequest } from "next/server";
+import { addConnection, removeConnection } from "@/lib/research-stream";
 
 export const runtime = "nodejs";
-
-// In-memory store for active SSE connections
-const connections = new Map<string, ReadableStreamDefaultController>();
-
-// Global function to broadcast research updates to all connected clients
-export function broadcastResearchUpdate(
-  prospectId: string,
-  data: Record<string, unknown>,
-) {
-  // Format the data as expected by the frontend data stream
-  const streamData = {
-    prospectId,
-    ...data,
-  };
-
-  const message = `data: ${JSON.stringify(streamData)}\n\n`;
-
-  connections.forEach((controller, connectionId) => {
-    try {
-      controller.enqueue(new TextEncoder().encode(message));
-    } catch (error) {
-      console.error(`Failed to send to connection ${connectionId}:`, error);
-      connections.delete(connectionId);
-    }
-  });
-}
 
 export async function GET(_req: NextRequest) {
   const connectionId = crypto.randomUUID();
@@ -34,7 +9,7 @@ export async function GET(_req: NextRequest) {
   const stream = new ReadableStream({
     start(controller) {
       // Store the controller for broadcasting
-      connections.set(connectionId, controller);
+      addConnection(connectionId, controller);
 
       // Send initial connection message
       const initialMessage = `data: ${JSON.stringify({
@@ -48,7 +23,7 @@ export async function GET(_req: NextRequest) {
     },
     cancel() {
       // Clean up when client disconnects
-      connections.delete(connectionId);
+      removeConnection(connectionId);
       console.log(`[Research Stream] Client disconnected: ${connectionId}`);
     },
   });

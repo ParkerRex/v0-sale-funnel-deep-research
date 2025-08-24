@@ -10,7 +10,7 @@ export function ResearchStreamManager() {
     <div className="hidden">
       {/* Debug info - remove in production */}
       {process.env.NODE_ENV === "development" && (
-        <div className="fixed bottom-4 right-4 z-50 rounded bg-black/80 p-2 text-white text-xs">
+        <div className="fixed right-4 bottom-4 z-50 rounded bg-black/80 p-2 text-white text-xs">
           Research Stream: {isConnected ? "Connected" : "Disconnected"}
           {connectionId && <div>ID: {connectionId.slice(0, 8)}</div>}
         </div>

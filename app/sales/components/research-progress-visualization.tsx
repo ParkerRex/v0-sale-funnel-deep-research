@@ -1,7 +1,15 @@
 "use client";
 
-import { CheckCircle, Clock, Loader2, User, Users, Mail, MessageSquare } from "lucide-react";
-import React from "react";
+import {
+  CheckCircle,
+  Clock,
+  Loader2,
+  Mail,
+  MessageSquare,
+  User,
+  Users,
+} from "lucide-react";
+import type React from "react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -93,15 +101,16 @@ export function ResearchProgressVisualization({
   };
 
   const activeAgents = AGENT_CONFIGS.filter(
-    (config) => status.agents[config.key] !== "idle"
+    (config) => status.agents[config.key] !== "idle",
   );
 
   const completedCount = Object.values(status.agents).filter(
-    (agentStatus) => agentStatus === "completed"
+    (agentStatus) => agentStatus === "completed",
   ).length;
 
   const totalActiveCount = activeAgents.length;
-  const progressPercentage = totalActiveCount > 0 ? (completedCount / totalActiveCount) * 100 : 0;
+  const progressPercentage =
+    totalActiveCount > 0 ? (completedCount / totalActiveCount) * 100 : 0;
 
   const formatTimestamp = (timestamp: number) => {
     return new Date(timestamp).toLocaleString([], {
@@ -117,13 +126,18 @@ export function ResearchProgressVisualization({
       <div className={cn("space-y-2", className)}>
         <div className="flex items-center justify-between">
           <span className="font-medium text-sm">Research Progress</span>
-          <Badge variant={status.isActive ? "secondary" : "default"} className="text-xs">
+          <Badge
+            variant={status.isActive ? "secondary" : "default"}
+            className="text-xs"
+          >
             {status.isActive ? "In Progress" : "Complete"}
           </Badge>
         </div>
         <Progress value={progressPercentage} className="h-2" />
         <div className="flex justify-between text-muted-foreground text-xs">
-          <span>{completedCount} of {totalActiveCount} agents complete</span>
+          <span>
+            {completedCount} of {totalActiveCount} agents complete
+          </span>
           {status.startedAt && (
             <span>Started {formatTimestamp(status.startedAt)}</span>
           )}
@@ -139,10 +153,7 @@ export function ResearchProgressVisualization({
           <CardTitle className="text-base">AI Research Progress</CardTitle>
           <Badge
             variant={status.isActive ? "secondary" : "default"}
-            className={cn(
-              "text-xs",
-              status.isActive && "animate-pulse"
-            )}
+            className={cn("text-xs", status.isActive && "animate-pulse")}
           >
             {status.isActive ? (
               <>
@@ -161,7 +172,9 @@ export function ResearchProgressVisualization({
           <div className="space-y-2">
             <Progress value={progressPercentage} className="h-2" />
             <div className="flex justify-between text-muted-foreground text-xs">
-              <span>{completedCount} of {totalActiveCount} agents complete</span>
+              <span>
+                {completedCount} of {totalActiveCount} agents complete
+              </span>
               <span>{Math.round(progressPercentage)}%</span>
             </div>
           </div>
@@ -171,13 +184,13 @@ export function ResearchProgressVisualization({
         {activeAgents.map((config) => {
           const agentStatus = status.agents[config.key];
           const IconComponent = config.icon;
-          
+
           return (
             <div
               key={config.key}
               className={cn(
                 "flex items-center gap-3 rounded-lg border p-3 transition-colors",
-                getStatusColor(agentStatus, config.color)
+                getStatusColor(agentStatus, config.color),
               )}
             >
               <div className="flex-shrink-0">
@@ -188,7 +201,9 @@ export function ResearchProgressVisualization({
                   <span className="font-medium text-sm">{config.name}</span>
                   {getStatusIcon(agentStatus)}
                 </div>
-                <p className="text-muted-foreground text-xs">{config.description}</p>
+                <p className="text-muted-foreground text-xs">
+                  {config.description}
+                </p>
               </div>
             </div>
           );
@@ -217,12 +232,23 @@ export function useResearchProgressVisualization(prospectId: string) {
 
   return {
     status,
-    hasResearch: Boolean(status && (status.isActive || status.updates.length > 0)),
+    hasResearch: Boolean(
+      status && (status.isActive || status.updates.length > 0),
+    ),
     isActive: status?.isActive || false,
-    completedCount: status ? Object.values(status.agents).filter(s => s === "completed").length : 0,
-    totalCount: status ? Object.values(status.agents).filter(s => s !== "idle").length : 0,
-    progressPercentage: status ? 
-      (Object.values(status.agents).filter(s => s === "completed").length / 
-       Math.max(1, Object.values(status.agents).filter(s => s !== "idle").length)) * 100 : 0,
+    completedCount: status
+      ? Object.values(status.agents).filter((s) => s === "completed").length
+      : 0,
+    totalCount: status
+      ? Object.values(status.agents).filter((s) => s !== "idle").length
+      : 0,
+    progressPercentage: status
+      ? (Object.values(status.agents).filter((s) => s === "completed").length /
+          Math.max(
+            1,
+            Object.values(status.agents).filter((s) => s !== "idle").length,
+          )) *
+        100
+      : 0,
   };
 }

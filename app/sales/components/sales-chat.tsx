@@ -100,7 +100,7 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
   // Delete chat function
   const deleteChat = async (
     chatIdToDelete: string,
-    event: React.MouseEvent,
+    event: React.MouseEvent | React.KeyboardEvent,
   ) => {
     // Prevent all event propagation and default behavior
     event.stopPropagation();
@@ -560,10 +560,7 @@ export function AppRightSidebar({ chatId: chatIdProp }: { chatId?: string }) {
                               e.stopPropagation();
                               e.preventDefault();
                               e.nativeEvent.stopImmediatePropagation();
-                              deleteChat(
-                                session.id,
-                                e as React.MouseEvent<HTMLButtonElement>,
-                              );
+                              deleteChat(session.id, e);
                             }
                           }}
                           title="Remove chat session"

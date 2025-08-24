@@ -4,7 +4,16 @@
 
 ## 📋 Changelog
 
-### 🎯 **v2.2.0** - Prospect Information Editing System *(Latest)*
+### 🎯 **v2.3.0** - Prospect Deletion System *(Latest)*
+- ✅ **Safe Prospect Deletion**: Comprehensive deletion system with soft delete, confirmation dialogs, and cascade handling
+- ✅ **Bulk Deletion Operations**: Select and delete multiple prospects at once with safety limits (max 50)
+- ✅ **Recently Deleted View**: Dedicated interface for viewing and restoring soft-deleted prospects within 30 days
+- ✅ **Type-to-Confirm Safety**: Double confirmation requiring users to type prospect name or "DELETE" to prevent accidents
+- ✅ **Hard Delete for Admins**: Permanent deletion option with stronger warnings and impact previews
+- ✅ **Restore Functionality**: One-click restore for accidentally deleted prospects with full data recovery
+- ✅ **Audit Trail**: Track who deleted prospects and when for accountability and compliance
+
+### 🎯 **v2.2.0** - Prospect Information Editing System
 - ✅ **Comprehensive Prospect Editing**: Full-featured modal for editing prospect information with validation
 - ✅ **Extended Database Schema**: Added 12+ new fields including job title, phone, LinkedIn URL, company size, industry, location, lead scoring, and tags
 - ✅ **Smart Form Validation**: Zod-based validation with proper error handling and user feedback
@@ -35,6 +44,10 @@
 - `GET /api/prospects` - List prospects with search and pagination
 - `GET /api/prospects/[id]` - Get individual prospect details
 - `PATCH /api/prospects/[id]` - Update prospect information with validation
+- `DELETE /api/prospects/[id]` - Soft/hard delete prospect with confirmation
+- `POST /api/prospects/[id]/restore` - Restore soft-deleted prospect
+- `DELETE /api/prospects/bulk` - Bulk delete multiple prospects (max 50)
+- `GET /api/prospects/deleted` - List recently deleted prospects
 - `POST /api/prospects/research` - Trigger background research for prospects
 - `GET /api/prospects/research/stream` - Server-Sent Events for real-time updates
 - `GET /api/prospects/research?prospectId=<id>` - Check research status
@@ -132,6 +145,9 @@ Prospect {
   leadScore: number (0-100)
   tags: string[]
   notes?: string
+  // Soft delete support
+  deletedAt?: timestamp
+  deletedBy?: string
 }
 
 Chat {
@@ -281,7 +297,7 @@ pnpm db:studio        # Open Drizzle Studio
 
 #### 🎯 **High Priority Sales Research Enhancements**
 - [x] ~~**Prospect Information Editing System**~~ ✅ **Completed in v2.2.0**: Full prospect editing with extended schema, validation, and real-time updates
-- [ ] **Prospect Deletion System**: Allow sales reps to safely delete prospects from the CRM with confirmation dialogs and cascade handling
+- [x] ~~**Prospect Deletion System**~~ ✅ **Completed in v2.3.0**: Safe deletion with soft delete, bulk operations, restore functionality, and audit trail
 - [ ] **Enhanced Research Result Storage**: Move from in-memory storage to database storage with proper schema design for research results
 - [ ] **Research Result Editing Capabilities**: Enable sales reps to edit and correct AI-generated research results when inaccurate or incomplete
 - [ ] **Improved On-Demand Research Triggers**: Enhanced manual research system with better error handling, progress tracking, and user feedback
@@ -328,10 +344,14 @@ pnpm db:studio        # Open Drizzle Studio
 - Completed research display with proper formatting
 - Error handling and manual research recovery
 - Research status tracking across all prospects
-- **NEW**: Comprehensive prospect information editing with extended schema
-- **NEW**: Lead scoring, tagging, and source tracking
-- **NEW**: Enhanced search across job titles and industries
-- **NEW**: Real-time UI updates with automatic cache invalidation
+- Comprehensive prospect information editing with extended schema
+- Lead scoring, tagging, and source tracking
+- Enhanced search across job titles and industries
+- Real-time UI updates with automatic cache invalidation
+- **NEW**: Safe prospect deletion with soft delete and restore capabilities
+- **NEW**: Bulk deletion operations with confirmation safeguards
+- **NEW**: Recently deleted view with 30-day recovery window
+- **NEW**: Type-to-confirm deletion safety and audit trail tracking
 
 ### ⚠️ Known Issues
 - Some research agents may timeout on complex queries

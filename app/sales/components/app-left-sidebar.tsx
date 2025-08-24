@@ -1,11 +1,9 @@
 "use client";
 
-import { Mail, Phone, Search, Share2 } from "lucide-react";
-import Image from "next/image";
+import { Mail, Phone, Search, Share2, Trash2 } from "lucide-react";
 import React from "react";
 import { useProspectWithQuery } from "@/app/sales/components/prospect-context-with-query";
 import type { Prospect } from "@/app/sales/data/prospects";
-import { relativeTimeFromNow } from "@/app/sales/data/relative-time";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   ContextMenu,
@@ -26,6 +24,8 @@ import {
 } from "@/components/ui/sidebar";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
+import { ProspectDeleteModal } from "./prospect-delete-modal";
+import { RecentlyDeletedView } from "./recently-deleted-view";
 import { CompactResearchStatus } from "./research-status-components";
 import { useResearchStatus } from "./research-status-provider";
 
@@ -66,16 +66,15 @@ function groupByCompany(list: Prospect[]): CompanyRow[] {
 }
 
 export function AppLeftSidebar() {
-  const {
-    selectedId,
-    setSelectedId,
-    globalQuery,
-    setGlobalQuery,
-    prospects,
-    isLoading,
-  } = useProspectWithQuery();
+  const { selectedId, setSelectedId, globalQuery, setGlobalQuery, prospects } =
+    useProspectWithQuery();
   const { getResearchStatus } = useResearchStatus();
-  const [view, setView] = React.useState<"people" | "companies">("people");
+  const [view, setView] = React.useState<"people" | "companies" | "deleted">(
+    "people",
+  );
+  const [deleteModalOpen, setDeleteModalOpen] = React.useState(false);
+  const [prospectToDelete, setProspectToDelete] =
+    React.useState<Prospect | null>(null);
 
   const q = globalQuery.trim().toLowerCase();
   const filteredPeople = React.useMemo(() => {
@@ -118,12 +117,29 @@ export function AppLeftSidebar() {
     if (best) setSelectedId(best.id);
   }
 
-  // Handle context menu actions - all currently stub to select the record
+  // Handle context menu actions
   function handleContextAction(action: string, targetId: string) {
-    // For now, all actions just select the record
-    setSelectedId(targetId);
-    // Future: Add specific logic per action type
-    // console.log(`Context action: ${action} for ${targetId}`);
+    if (action === "delete") {
+      const prospect = prospects.find((p) => p.id === targetId);
+      if (prospect) {
+        setProspectToDelete(prospect);
+        setDeleteModalOpen(true);
+      }
+    } else {
+      // For other actions, just select the record
+      setSelectedId(targetId);
+    }
+  }
+
+  // Handle prospect deletion
+  function handleProspectDeleted(deletedProspectId: string) {
+    // If the deleted prospect was selected, clear the selection
+    if (selectedId === deletedProspectId) {
+      setSelectedId(null);
+    }
+    // Close the modal
+    setDeleteModalOpen(false);
+    setProspectToDelete(null);
   }
 
   return (
@@ -131,15 +147,20 @@ export function AppLeftSidebar() {
       <SidebarHeader className="p-3">
         <Tabs
           value={view}
-          onValueChange={(v) => setView(v as "people" | "companies")}
+          onValueChange={(v) =>
+            setView(v as "people" | "companies" | "deleted")
+          }
           className="w-full"
         >
           <TabsList className="h-8 w-full justify-start bg-muted p-1">
-            <TabsTrigger value="people" className="px-3 text-xs">
+            <TabsTrigger value="people" className="px-2 text-xs">
               People
             </TabsTrigger>
-            <TabsTrigger value="companies" className="px-3 text-xs">
+            <TabsTrigger value="companies" className="px-2 text-xs">
               Companies
+            </TabsTrigger>
+            <TabsTrigger value="deleted" className="px-2 text-xs">
+              Deleted
             </TabsTrigger>
           </TabsList>
         </Tabs>
@@ -159,7 +180,11 @@ export function AppLeftSidebar() {
         <SidebarGroup>
           <SidebarGroupContent>
             <ScrollArea className="h-[calc(100svh-192px)] px-1">
-              {view === "people" ? (
+              {view === "deleted" ? (
+                <div className="p-2">
+                  <RecentlyDeletedView />
+                </div>
+              ) : view === "people" ? (
                 <ul className="flex flex-col gap-0.5 pb-2">
                   {filteredPeople.map((p) => {
                     const active = selectedId === p.id;
@@ -250,6 +275,16 @@ export function AppLeftSidebar() {
                             >
                               <Share2 className="mr-2 h-4 w-4" />
                               Share Contact
+                            </ContextMenuItem>
+                            <ContextMenuSeparator />
+                            <ContextMenuItem
+                              onClick={() =>
+                                handleContextAction("delete", p.id)
+                              }
+                              className="text-destructive focus:text-destructive"
+                            >
+                              <Trash2 className="mr-2 h-4 w-4" />
+                              Delete Customer
                             </ContextMenuItem>
                           </ContextMenuContent>
                         </ContextMenu>
@@ -347,6 +382,16 @@ export function AppLeftSidebar() {
           </div>
         </div>
       </SidebarFooter>
+
+      {/* Delete Modal */}
+      {prospectToDelete && (
+        <ProspectDeleteModal
+          prospect={prospectToDelete}
+          onProspectDeleted={handleProspectDeleted}
+          open={deleteModalOpen}
+          onOpenChange={setDeleteModalOpen}
+        />
+      )}
     </Sidebar>
   );
 }

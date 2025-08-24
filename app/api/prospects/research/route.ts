@@ -4,8 +4,8 @@ import { createProspectResearchConfig } from "@/lib/ai/tools/configuration";
 import { runProspectResearcher } from "@/lib/ai/tools/prospect-researcher";
 import type { StreamWriter } from "@/lib/ai/types";
 import { updateProspect } from "@/lib/db/queries";
+import { broadcastResearchUpdate } from "@/lib/research-stream";
 import { generateUUID } from "@/lib/utils";
-import { broadcastResearchUpdate } from "./stream/route";
 
 export const runtime = "nodejs";
 

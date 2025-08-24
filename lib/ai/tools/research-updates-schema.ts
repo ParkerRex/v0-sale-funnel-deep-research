@@ -51,7 +51,14 @@ const WritingSchema = TaskUpdateSchema.extend({
   message: z.string().optional(),
 });
 
+const ErrorSchema = BaseStreamUpdateSchema.extend({
+  type: z.literal("error"),
+  timestamp: z.number(),
+  message: z.string().optional(),
+});
+
 export type ThoughtsUpdate = z.infer<typeof ThoughtsSchema>;
+export type ErrorUpdate = z.infer<typeof ErrorSchema>;
 
 export const ResearchUpdateSchema = z.discriminatedUnion("type", [
   WebSearchSchema,
@@ -59,6 +66,7 @@ export const ResearchUpdateSchema = z.discriminatedUnion("type", [
   CompletedSchema,
   ThoughtsSchema,
   WritingSchema,
+  ErrorSchema,
 ]);
 
 export type ResearchUpdate = z.infer<typeof ResearchUpdateSchema>;

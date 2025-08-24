@@ -16,7 +16,7 @@ type State = {
   selectedId: string | null;
   selectedProspect: Prospect | null;
   prospects: Prospect[];
-  setSelectedId: (id: string) => void;
+  setSelectedId: (id: string | null) => void;
   addInteraction: (prospectId: string, interaction: Interaction) => void;
   interactionsByProspect: Record<string, Interaction[]>;
   upsertNote: (prospectId: string, note: string) => void;
