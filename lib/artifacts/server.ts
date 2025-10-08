@@ -42,12 +42,12 @@ export function createDocumentHandler<T extends ArtifactKind>(config: {
   return {
     kind: config.kind,
     onCreateDocument: async (args: CreateDocumentCallbackProps) => {
-      const draftContent = await config.onCreateDocument(args);
+      const _draftContent = await config.onCreateDocument(args);
 
       return;
     },
     onUpdateDocument: async (args: UpdateDocumentCallbackProps) => {
-      const draftContent = await config.onUpdateDocument(args);
+      const _draftContent = await config.onUpdateDocument(args);
 
       return;
     },

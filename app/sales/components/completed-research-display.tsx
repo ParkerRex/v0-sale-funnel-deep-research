@@ -1,7 +1,7 @@
 "use client";
 
 import { AlertCircle, CheckCircle, FileText, RefreshCw } from "lucide-react";
-import React, { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Markdown } from "@/components/markdown";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -34,7 +34,12 @@ export function CompletedResearchDisplay({
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchResearchResult = async () => {
+  const fetchResearchResult = useCallback(async () => {
+    if (!prospectId) {
+      setResearchResult(null);
+      return;
+    }
+
     setIsLoading(true);
     setError(null);
 
@@ -55,13 +60,13 @@ export function CompletedResearchDisplay({
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [prospectId]);
 
   useEffect(() => {
     if (prospectId) {
-      fetchResearchResult();
+      void fetchResearchResult();
     }
-  }, [prospectId]);
+  }, [prospectId, fetchResearchResult]);
 
   if (isLoading) {
     return (
@@ -155,7 +160,7 @@ export function useCompletedResearch(prospectId: string) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchResearchResult = async () => {
+  const fetchResearchResult = useCallback(async () => {
     if (!prospectId) return;
 
     setIsLoading(true);
@@ -178,11 +183,11 @@ export function useCompletedResearch(prospectId: string) {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [prospectId]);
 
   useEffect(() => {
-    fetchResearchResult();
-  }, [prospectId]);
+    void fetchResearchResult();
+  }, [fetchResearchResult]);
 
   return {
     researchResult,

@@ -1,5 +1,19 @@
 import { NextResponse } from "next/server";
+import type { ChatMessage } from "@/lib/ai/types";
 import { readChat } from "@/util/chat-store";
+
+function getMessagePreview(msg: ChatMessage): string {
+  for (const part of msg.parts ?? []) {
+    if ("text" in part && typeof part.text === "string") {
+      return part.text.substring(0, 100);
+    }
+    if ("data" in part && typeof part.data === "string") {
+      return part.data.substring(0, 100);
+    }
+  }
+
+  return "No content";
+}
 
 export async function GET(
   _req: Request,
@@ -14,14 +28,11 @@ export async function GET(
       id: chat.id,
       messageCount: chat.messages?.length || 0,
       messages:
-        chat.messages?.map((msg: any, idx: number) => ({
+        chat.messages?.map((msg: ChatMessage, idx: number) => ({
           index: idx,
           id: msg.id,
           role: msg.role,
-          contentPreview:
-            typeof msg.content === "string"
-              ? msg.content.substring(0, 100)
-              : msg.parts?.[0]?.text?.substring(0, 100) || "No content",
+          contentPreview: getMessagePreview(msg),
           hasMetadata: !!msg.metadata,
           timestamp: msg.metadata?.createdAt || "No timestamp",
         })) || [],

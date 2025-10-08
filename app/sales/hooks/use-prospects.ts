@@ -4,6 +4,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Prospect } from "@/app/sales/data/prospects";
 import type { Prospect as DBProspect } from "@/lib/db/schema";
 
+function coerceIso(value: unknown) {
+  if (typeof value === "string") return value;
+  if (value instanceof Date) return value.toISOString();
+  if (typeof value === "number") return new Date(value).toISOString();
+  return new Date().toISOString();
+}
+
 async function fetchProspects(search?: string): Promise<Prospect[]> {
   const params = new URLSearchParams();
   params.set("limit", "100");
@@ -22,14 +29,8 @@ async function fetchProspects(search?: string): Promise<Prospect[]> {
     title: r.jobTitle || "",
     email: r.workEmail,
     phone: r.phoneNumber || "",
-    lastContacted:
-      (r.updatedAt instanceof Date
-        ? r.updatedAt.toISOString()
-        : (r.updatedAt as unknown as string)) ?? new Date().toISOString(),
-    signupDate:
-      (r.createdAt instanceof Date
-        ? r.createdAt.toISOString()
-        : (r.createdAt as unknown as string)) ?? new Date().toISOString(),
+    lastContacted: coerceIso(r.updatedAt),
+    signupDate: coerceIso(r.createdAt),
     avatarUrl: "/placeholder.svg?height=64&width=64&query=avatar",
     // Extended fields
     linkedInUrl: r.linkedInUrl || undefined,

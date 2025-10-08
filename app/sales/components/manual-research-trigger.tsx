@@ -1,7 +1,7 @@
 "use client";
 
 import { Play, RefreshCw } from "lucide-react";
-import React, { useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import type { Prospect } from "../data/prospects";

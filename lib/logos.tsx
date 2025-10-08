@@ -1,4 +1,4 @@
-import type { SVGProps } from "react";
+import { type SVGProps, useId } from "react";
 
 export function VAIWordmark(props: SVGProps<SVGSVGElement>) {
   return (
@@ -65,6 +65,7 @@ export function NotionLogo(props: SVGProps<SVGSVGElement>) {
 }
 
 export function AdobeLogo(props: SVGProps<SVGSVGElement>) {
+  const clipPathId = useId();
   return (
     <svg
       width="91"
@@ -76,7 +77,7 @@ export function AdobeLogo(props: SVGProps<SVGSVGElement>) {
       role="img"
       {...props}
     >
-      <g clipPath="url(#adobe__clip0_906_1839)">
+      <g clipPath={`url(#${clipPathId})`}>
         <path d="M56.9686 0H90.4318V80L56.9686 0Z" fill="#EB1000" />
         <path d="M33.4632 0H0V80L33.4632 0Z" fill="#EB1000" />
         <path
@@ -85,7 +86,7 @@ export function AdobeLogo(props: SVGProps<SVGSVGElement>) {
         />
       </g>
       <defs>
-        <clipPath id="adobe__clip0_906_1839">
+        <clipPath id={clipPathId}>
           <rect width="90.4318" height="80" fill="white" />
         </clipPath>
       </defs>

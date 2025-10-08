@@ -25,7 +25,10 @@ export function broadcastResearchUpdate(
 }
 
 // Function to add a connection
-export function addConnection(connectionId: string, controller: ReadableStreamDefaultController) {
+export function addConnection(
+  connectionId: string,
+  controller: ReadableStreamDefaultController,
+) {
   connections.set(connectionId, controller);
 }
 

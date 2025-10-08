@@ -17,14 +17,14 @@
 ### Framework & Core Technologies
 - **Frontend**: Next.js 15.4.6 with React 19.1.0
 - **Styling**: Tailwind CSS with shadcn/ui components
-- **Database**: PostgreSQL with Drizzle ORM
+- **Database**: Convex serverless database
 - **AI Integration**: Vercel AI SDK with OpenAI GPT-4o models
 - **Caching**: Vercel KV (Redis) for chat storage
 - **Deployment**: Vercel platform
 
 ### Key Dependencies
 - **AI/ML**: `@ai-sdk/openai`, `@ai-sdk/anthropic`, `ai` (Vercel AI SDK)
-- **Database**: `drizzle-orm`, `@vercel/postgres`
+- **Database**: `convex`
 - **UI Components**: `@radix-ui/*` components, `lucide-react` icons
 - **Forms**: `react-hook-form`, `@hookform/resolvers`
 - **State Management**: React Context + `@tanstack/react-query`
@@ -50,9 +50,9 @@ lib/
 ├── ai/                   # AI integration layer
 │   ├── tools/           # AI tools and agents
 │   └── types.ts         # AI-related types
-├── db/                  # Database layer
-│   ├── schema.ts        # Drizzle schema definitions
-│   └── queries.ts       # Database queries
+├── db/                  # Data access layer
+│   ├── schema.ts        # Shared data contracts
+│   └── queries.ts       # Convex query wrappers
 └── artifacts/           # AI artifact system
 
 components/
@@ -64,33 +64,30 @@ components/
 
 ### Core Data Models
 
-#### Database Schema (PostgreSQL)
+#### Database Schema (Convex)
 ```typescript
 // Primary entities
 Prospect {
-  id: uuid (PK)
-  fullName: string
-  companyName: string
-  workEmail: string (unique)
-  createdAt: timestamp
-}
-
-Chat {
-  id: uuid (PK)
-  title: string
-  userId: uuid (FK)
-  prospectId: uuid (FK) // Links chats to prospects
-  visibility: 'public' | 'private'
-  createdAt/updatedAt: timestamp
-}
-
-Message {
-  id: uuid (PK)
-  chatId: uuid (FK)
-  role: string
-  parts: json // Message content
-  selectedModel: string
-  selectedTool: string
+  id: string; // Convex document id
+  fullName: string;
+  companyName: string;
+  workEmail: string;
+  createdAt: string; // ISO timestamp
+  updatedAt: string; // ISO timestamp
+  jobTitle?: string | null;
+  phoneNumber?: string | null;
+  linkedInUrl?: string | null;
+  companySize?: string | null;
+  industry?: string | null;
+  location?: string | null;
+  lastResearchedAt?: string | null;
+  researchStatus: 'pending' | 'in_progress' | 'completed' | 'failed';
+  leadSource?: string | null;
+  leadScore?: number | null;
+  tags: string[];
+  notes?: string | null;
+  deletedAt?: string | null;
+  deletedBy?: string | null;
 }
 ```
 
@@ -165,8 +162,8 @@ User Input → Chat API → AI Tools → Research Agents → Streaming Response
 
 ### Required Environment Variables
 ```env
-# Database
-POSTGRES_URL=
+# Convex backend
+CONVEX_URL=
 
 # AI Models
 OPENAI_API_KEY=
@@ -188,10 +185,8 @@ KV_REST_API_TOKEN=
 # Development
 pnpm dev
 
-# Database operations
-pnpm db:generate    # Generate migrations
-pnpm db:migrate     # Run migrations
-pnpm db:studio      # Open Drizzle Studio
+# Convex code generation
+pnpm convex codegen
 
 # Production build
 pnpm build

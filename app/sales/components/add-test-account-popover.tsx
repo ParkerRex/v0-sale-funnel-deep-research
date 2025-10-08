@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,6 +18,9 @@ export function AddTestAccountPopover() {
   const [fullName, setFullName] = useState("");
   const [companyName, setCompanyName] = useState("");
   const [workEmail, setWorkEmail] = useState("");
+  const fullNameId = useId();
+  const companyNameId = useId();
+  const workEmailId = useId();
 
   const queryClient = useQueryClient();
   const { setSelectedId } = useProspectWithQuery();
@@ -115,9 +118,9 @@ export function AddTestAccountPopover() {
 
           <div className="space-y-3">
             <div className="space-y-1">
-              <Label htmlFor="fullName">Full Name</Label>
+              <Label htmlFor={fullNameId}>Full Name</Label>
               <Input
-                id="fullName"
+                id={fullNameId}
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="e.g., John Doe"
@@ -126,9 +129,9 @@ export function AddTestAccountPopover() {
             </div>
 
             <div className="space-y-1">
-              <Label htmlFor="companyName">Company Name</Label>
+              <Label htmlFor={companyNameId}>Company Name</Label>
               <Input
-                id="companyName"
+                id={companyNameId}
                 value={companyName}
                 onChange={(e) => setCompanyName(e.target.value)}
                 placeholder="e.g., Acme Corp"
@@ -137,9 +140,9 @@ export function AddTestAccountPopover() {
             </div>
 
             <div className="space-y-1">
-              <Label htmlFor="workEmail">Work Email</Label>
+              <Label htmlFor={workEmailId}>Work Email</Label>
               <Input
-                id="workEmail"
+                id={workEmailId}
                 type="email"
                 value={workEmail}
                 onChange={(e) => setWorkEmail(e.target.value)}

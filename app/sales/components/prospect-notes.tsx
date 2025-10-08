@@ -1,6 +1,6 @@
 "use client";
 import { FileText } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useProspectWithQuery } from "@/app/sales/components/prospect-context-with-query";
 import { Card, CardContent } from "@/components/ui/card";
 import type { Editor, JSONContent } from "@/components/ui/kibo-ui/editor";
@@ -51,117 +51,126 @@ const ProspectNotes = () => {
   const { isLoading, selectedProspect } = useProspectWithQuery();
 
   // Create a default template for new prospects
-  const getDefaultContent = (prospectName?: string): JSONContent => ({
-    type: "doc",
-    content: [
-      {
-        type: "heading",
-        attrs: { level: 3 },
-        content: [{ type: "text", text: "Key Information" }],
-      },
-      {
-        type: "bulletList",
-        content: [
-          {
-            type: "listItem",
-            content: [
-              {
-                type: "paragraph",
-                content: [{ type: "text", text: "Company size and industry" }],
-              },
-            ],
-          },
-          {
-            type: "listItem",
-            content: [
-              {
-                type: "paragraph",
-                content: [
-                  { type: "text", text: "Current pain points or challenges" },
-                ],
-              },
-            ],
-          },
-          {
-            type: "listItem",
-            content: [
-              {
-                type: "paragraph",
-                content: [
-                  {
-                    type: "text",
-                    text: "Decision-making process and timeline",
-                  },
-                ],
-              },
-            ],
-          },
-        ],
-      },
-      { type: "paragraph" },
-      {
-        type: "heading",
-        attrs: { level: 3 },
-        content: [{ type: "text", text: "Meeting Notes" }],
-      },
-      {
-        type: "paragraph",
-        content: [
-          {
-            type: "text",
-            text: "Add notes from your meetings and calls here...",
-          },
-        ],
-      },
-      { type: "paragraph" },
-      {
-        type: "heading",
-        attrs: { level: 3 },
-        content: [{ type: "text", text: "Next Steps" }],
-      },
-      {
-        type: "taskList",
-        content: [
-          {
-            type: "taskItem",
-            attrs: { checked: false },
-            content: [
-              {
-                type: "paragraph",
-                content: [{ type: "text", text: "Schedule follow-up meeting" }],
-              },
-            ],
-          },
-          {
-            type: "taskItem",
-            attrs: { checked: false },
-            content: [
-              {
-                type: "paragraph",
-                content: [
-                  { type: "text", text: "Send proposal or documentation" },
-                ],
-              },
-            ],
-          },
-          {
-            type: "taskItem",
-            attrs: { checked: false },
-            content: [
-              {
-                type: "paragraph",
-                content: [
-                  { type: "text", text: "Connect with other stakeholders" },
-                ],
-              },
-            ],
-          },
-        ],
-      },
-    ],
-  });
+  const getDefaultContent = useCallback(
+    (_prospectName?: string): JSONContent => ({
+      type: "doc",
+      content: [
+        {
+          type: "heading",
+          attrs: { level: 3 },
+          content: [{ type: "text", text: "Key Information" }],
+        },
+        {
+          type: "bulletList",
+          content: [
+            {
+              type: "listItem",
+              content: [
+                {
+                  type: "paragraph",
+                  content: [
+                    { type: "text", text: "Company size and industry" },
+                  ],
+                },
+              ],
+            },
+            {
+              type: "listItem",
+              content: [
+                {
+                  type: "paragraph",
+                  content: [
+                    { type: "text", text: "Current pain points or challenges" },
+                  ],
+                },
+              ],
+            },
+            {
+              type: "listItem",
+              content: [
+                {
+                  type: "paragraph",
+                  content: [
+                    {
+                      type: "text",
+                      text: "Decision-making process and timeline",
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        { type: "paragraph" },
+        {
+          type: "heading",
+          attrs: { level: 3 },
+          content: [{ type: "text", text: "Meeting Notes" }],
+        },
+        {
+          type: "paragraph",
+          content: [
+            {
+              type: "text",
+              text: "Add notes from your meetings and calls here...",
+            },
+          ],
+        },
+        { type: "paragraph" },
+        {
+          type: "heading",
+          attrs: { level: 3 },
+          content: [{ type: "text", text: "Next Steps" }],
+        },
+        {
+          type: "taskList",
+          content: [
+            {
+              type: "taskItem",
+              attrs: { checked: false },
+              content: [
+                {
+                  type: "paragraph",
+                  content: [
+                    { type: "text", text: "Schedule follow-up meeting" },
+                  ],
+                },
+              ],
+            },
+            {
+              type: "taskItem",
+              attrs: { checked: false },
+              content: [
+                {
+                  type: "paragraph",
+                  content: [
+                    { type: "text", text: "Send proposal or documentation" },
+                  ],
+                },
+              ],
+            },
+            {
+              type: "taskItem",
+              attrs: { checked: false },
+              content: [
+                {
+                  type: "paragraph",
+                  content: [
+                    { type: "text", text: "Connect with other stakeholders" },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    }),
+    [],
+  );
 
-  const [content, setContent] = useState<JSONContent>(getDefaultContent());
+  const [content, setContent] = useState<JSONContent>(() =>
+    getDefaultContent(),
+  );
 
   // Update content when prospect changes
   useEffect(() => {
@@ -170,7 +179,7 @@ const ProspectNotes = () => {
       // For now, we'll create a fresh template
       setContent(getDefaultContent(selectedProspect.name));
     }
-  }, [selectedProspect?.id]);
+  }, [selectedProspect?.id, selectedProspect, getDefaultContent]);
 
   const handleUpdate = ({ editor }: { editor: Editor }) => {
     const json = editor.getJSON();

@@ -1,7 +1,6 @@
 "use client";
 
 import { CheckCircle, Clock, Loader2, XCircle } from "lucide-react";
-import React from "react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import type { ResearchStatus } from "./research-status-provider";
@@ -174,24 +173,6 @@ export function ResearchProgressIndicator({
       )}
     </div>
   );
-}
-
-interface ResearchStatusIndicatorProps {
-  prospectId: string;
-  className?: string;
-  showTimestamp?: boolean;
-  compact?: boolean;
-}
-
-export function ResearchStatusIndicator({
-  prospectId,
-  className,
-  showTimestamp = false,
-  compact = false,
-}: ResearchStatusIndicatorProps) {
-  // This would be used in components that have access to the research status context
-  // For now, we'll create a version that can be used with the hook
-  return null; // Placeholder - will be implemented when used in specific components
 }
 
 // Compact version for use in lists

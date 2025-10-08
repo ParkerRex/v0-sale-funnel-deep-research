@@ -32,7 +32,7 @@ export class OutreachAgent {
   async generateOutreachEmail(
     prospect: ProspectInput,
     professionalSummary: ProfessionalSummary,
-    internalConnections: InternalConnections,
+    _internalConnections: InternalConnections,
     requestId: string,
   ): Promise<OutreachEmail> {
     const updateId = generateUUID();

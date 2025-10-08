@@ -213,7 +213,7 @@ class OutreachAgent extends Agent {
   async generateOutreachEmail(
     prospect: ProspectInput,
     professionalSummary: ProfessionalSummary,
-    internalConnections: InternalConnections,
+    _internalConnections: InternalConnections,
     _requestId: string,
   ): Promise<OutreachEmail> {
     const updateId = generateUUID();

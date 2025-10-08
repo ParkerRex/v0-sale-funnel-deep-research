@@ -7,7 +7,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { VAIWordmark } from "@/lib/logos";
 import { cn } from "@/lib/utils";
 
@@ -63,12 +63,12 @@ function useCompanyLogo(query: string | undefined, domain?: string) {
   return logo;
 }
 
-function useUserPhoto(email?: string) {
+function useUserPhoto(_email?: string) {
   const [src, setSrc] = useState<string>("");
   useEffect(() => {
     // Always use placeholder - no external avatar service
     setSrc("/placeholder.svg?height=64&width=64&query=avatar");
-  }, [email]);
+  }, []);
 
   return { src, setSrc };
 }
@@ -108,12 +108,13 @@ export default function VCard({
     md: { w: 380, h: 220, photo: 64, logo: 32 },
     lg: { w: 460, h: 260, photo: 80, logo: 36 },
   }[size];
+  const legendId = useId();
 
   return (
     <section
       className={cn("relative select-none", className)}
       style={{ width: sizes.w }}
-      aria-labelledby="card-title"
+      aria-labelledby={legendId}
     >
       <fieldset
         className={cn(
@@ -123,7 +124,7 @@ export default function VCard({
         )}
         style={{ height: sizes.h }}
       >
-        <legend className="sr-only" id="card-title">
+        <legend className="sr-only" id={legendId}>
           Prospect identity card for {displayName}
         </legend>
 

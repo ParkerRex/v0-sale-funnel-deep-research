@@ -52,8 +52,8 @@ async function executeMultiQuerySearch({
     });
   }
 
-  let completedSteps = 0;
-  const totalSteps = 1;
+  let _completedSteps = 0;
+  const _totalSteps = 1;
 
   const { searches: searchResults } = await multiQueryWebSearchStep({
     queries: search_queries,
@@ -61,7 +61,7 @@ async function executeMultiQuerySearch({
     dataStream,
   });
 
-  completedSteps++;
+  _completedSteps++;
   if (writeTopLevelUpdates) {
     dataStream.write({
       type: "data-researchUpdate",

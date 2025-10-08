@@ -16,7 +16,7 @@ export type StackTech = {
  *
  * CURRENTLY DISABLED - Returns empty array
  */
-export async function getCompanyStack(target: string): Promise<StackTech[]> {
+export async function getCompanyStack(_target: string): Promise<StackTech[]> {
   return [];
 }
 

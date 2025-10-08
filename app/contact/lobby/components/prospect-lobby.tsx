@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, Clock } from "lucide-react";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -12,6 +12,7 @@ export default function ProspectLobby() {
     new Date(),
   );
   const [currentMonth, setCurrentMonth] = useState(new Date());
+  const patternId = useId();
 
   const timeSlots = [
     "11",
@@ -51,7 +52,7 @@ export default function ProspectLobby() {
           >
             <defs>
               <pattern
-                id="grid"
+                id={patternId}
                 width="60"
                 height="60"
                 patternUnits="userSpaceOnUse"
@@ -65,7 +66,7 @@ export default function ProspectLobby() {
                 />
               </pattern>
             </defs>
-            <rect width="100%" height="100%" fill="url(#grid)" />
+            <rect width="100%" height="100%" fill={`url(#${patternId})`} />
           </svg>
         </div>
 

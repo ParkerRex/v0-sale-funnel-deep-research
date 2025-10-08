@@ -1,6 +1,7 @@
 "use client";
 
 import * as AvatarPrimitive from "@radix-ui/react-avatar";
+import Image from "next/image";
 import type * as React from "react";
 import { cn } from "@/lib/utils";
 
@@ -48,10 +49,13 @@ function AvatarFallback({
       {...props}
     >
       {children || (
-        <img
+        <Image
           src="/banksy.jpg"
           alt="Default avatar"
+          width={32}
+          height={32}
           className="size-full object-cover"
+          unoptimized
         />
       )}
     </AvatarPrimitive.Fallback>

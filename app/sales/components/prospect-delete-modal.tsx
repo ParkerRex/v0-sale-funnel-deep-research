@@ -1,7 +1,7 @@
 "use client";
 
 import { AlertTriangle, Loader2, Trash2, X } from "lucide-react";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { toast } from "sonner";
 import type { Prospect } from "@/app/sales/data/prospects";
 import { useDeleteProspect } from "@/app/sales/hooks/use-prospects";
@@ -38,6 +38,7 @@ export function ProspectDeleteModal({
   const [internalOpen, setInternalOpen] = useState(false);
   const [confirmationText, setConfirmationText] = useState("");
   const deleteProspectMutation = useDeleteProspect();
+  const confirmationInputId = useId();
 
   // Use external open state if provided, otherwise use internal state
   const open = externalOpen !== undefined ? externalOpen : internalOpen;
@@ -140,13 +141,13 @@ export function ProspectDeleteModal({
 
           {/* Confirmation Input */}
           <div className="space-y-2">
-            <Label htmlFor="confirmation">
+            <Label htmlFor={confirmationInputId}>
               Type{" "}
               <span className="font-mono font-semibold">{prospect.name}</span>{" "}
               to confirm:
             </Label>
             <Input
-              id="confirmation"
+              id={confirmationInputId}
               value={confirmationText}
               onChange={(e) => setConfirmationText(e.target.value)}
               placeholder={prospect.name}

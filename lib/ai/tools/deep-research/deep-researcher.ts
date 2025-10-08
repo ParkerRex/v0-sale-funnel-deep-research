@@ -1,3 +1,4 @@
+import type { ToolCall } from "@ai-sdk/provider-utils";
 import { generateObject, generateText, type ModelMessage } from "ai";
 import { z } from "zod";
 import type { ModelId } from "@/lib/ai/model-id";
@@ -24,6 +25,7 @@ import {
   type ClarifyWithUserInput,
   ClarifyWithUserSchema,
   type CompressResearchInput,
+  type ConductResearch,
   type DeepResearchResult,
   leadResearcherTools,
   type ResearcherInput,
@@ -55,6 +57,25 @@ type SupervisorResult = {
   status: "complete";
   data: { notes: string[] };
 };
+
+function isConductResearchToolCall(
+  toolCall: ToolCall<string, unknown>,
+): toolCall is ToolCall<"conductResearch", ConductResearch> {
+  if (toolCall.toolName !== "conductResearch") {
+    return false;
+  }
+
+  if (
+    toolCall.input == null ||
+    typeof toolCall.input !== "object" ||
+    typeof (toolCall.input as { research_topic?: unknown }).research_topic !==
+      "string"
+  ) {
+    return false;
+  }
+
+  return true;
+}
 
 function messagesToString(messages: ModelMessage[]): string {
   return messages
@@ -587,16 +608,14 @@ class SupervisorAgent extends Agent {
     }
 
     // Otherwise, conduct research and gather results
-    const allConductResearchCalls =
-      toolCalls?.filter(
-        (toolCall) => toolCall.toolName === "conductResearch",
-      ) || [];
+    const conductResearchToolCalls =
+      toolCalls?.filter(isConductResearchToolCall) ?? [];
 
-    const conductResearchCalls = allConductResearchCalls.slice(
+    const conductResearchCalls = conductResearchToolCalls.slice(
       0,
       this.config.max_concurrent_research_units,
     );
-    const overflowConductResearchCalls = allConductResearchCalls.slice(
+    const overflowConductResearchCalls = conductResearchToolCalls.slice(
       this.config.max_concurrent_research_units,
     );
 
@@ -610,7 +629,9 @@ class SupervisorAgent extends Agent {
       "continuing_research_tasks",
       supervisorMessages,
       this.config,
-      `Need research the research about the topics [${conductResearchCalls.map((c) => c.input.research_topic).join("], [")}]`,
+      `Need research the research about the topics [${conductResearchCalls
+        .map((c) => c.input.research_topic)
+        .join("], [")}]`,
     );
 
     this.dataStream.write({

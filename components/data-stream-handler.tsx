@@ -1,10 +1,8 @@
 "use client";
-import type { DataUIPart } from "ai";
 import { useEffect, useRef } from "react";
 import { artifactDefinitions, type UIArtifact } from "@/components/artifact";
 import { useDataStream } from "@/components/data-stream-provider";
 import { initialArtifactData, useArtifact } from "@/components/use-artifact";
-import type { CustomUIDataTypes } from "@/lib/ai/types";
 
 export type DataStreamDelta = {
   type:
@@ -26,6 +24,14 @@ export function DataStreamHandler({ id }: { id: string }) {
   const { dataStream } = useDataStream();
   const { artifact, setArtifact } = useArtifact();
   const lastProcessedIndex = useRef(-1);
+  const previousIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (previousIdRef.current !== id) {
+      lastProcessedIndex.current = -1;
+      previousIdRef.current = id;
+    }
+  }, [id]);
 
   useEffect(() => {
     if (!dataStream?.length) return;

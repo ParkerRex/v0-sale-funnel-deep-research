@@ -74,7 +74,7 @@ function generateCandidates(fullName: string, domain: string) {
   });
 }
 
-async function gravatarExists(email: string): Promise<boolean> {
+async function gravatarExists(_email: string): Promise<boolean> {
   // Gravatar check disabled - no external avatar services
   return false;
 }

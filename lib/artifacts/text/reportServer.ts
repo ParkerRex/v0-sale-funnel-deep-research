@@ -16,13 +16,7 @@ export class ReportDocumentWriter {
   createDocumentHandler = () => {
     return createDocumentHandler<"text">({
       kind: "text",
-      onCreateDocument: async ({
-        title,
-        description,
-        dataStream,
-        prompt,
-        selectedModel,
-      }) => {
+      onCreateDocument: async ({ dataStream }) => {
         let draftContent = "";
 
         const { fullStream } = streamText(this.streamTextConfig);

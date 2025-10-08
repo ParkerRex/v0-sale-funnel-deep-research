@@ -2,9 +2,7 @@ import { tool } from "ai";
 import { z } from "zod";
 import {
   classifyIntentByPatterns,
-  createIntentClassificationPrompt,
   type UserIntent,
-  UserIntentSchema,
 } from "../intent-classification";
 
 /**
@@ -35,7 +33,7 @@ Use this tool when the user's message could be interpreted multiple ways or when
     }),
 
     execute: async (input) => {
-      const { userMessage, hasSelectedProspect, conversationContext } = input;
+      const { userMessage, hasSelectedProspect } = input;
 
       // First try pattern-based classification
       const patternResult = classifyIntentByPatterns(userMessage);

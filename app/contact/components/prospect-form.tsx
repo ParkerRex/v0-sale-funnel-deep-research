@@ -2,7 +2,14 @@
 
 import { ArrowLeft, ArrowRight, CheckCircle2, CircleX } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -111,6 +118,7 @@ export default function SalesDemo() {
   const abortRef = useRef<AbortController | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const companyInputRef = useRef<HTMLInputElement>(null);
+  const inputId = useId();
 
   const allValid = useMemo(
     () => steps.every((s) => s.validate(values[s.key])),
@@ -316,7 +324,7 @@ export default function SalesDemo() {
           </div>
 
           <div className="relative mt-6 max-w-md">
-            <Label htmlFor="onboarding-input" className="sr-only">
+            <Label htmlFor={inputId} className="sr-only">
               {current.title}
             </Label>
 
@@ -340,7 +348,7 @@ export default function SalesDemo() {
               <>
                 <Input
                   ref={inputRef}
-                  id="onboarding-input"
+                  id={inputId}
                   type={current.type}
                   placeholder={current.placeholder}
                   value={value}

@@ -7,10 +7,13 @@ export async function GET(req: Request) {
   try {
     const url = new URL(req.url);
     const limit = Math.min(
-      parseInt(url.searchParams.get("limit") || "50"),
+      parseInt(url.searchParams.get("limit") || "50", 10),
       100,
     );
-    const offset = Math.max(parseInt(url.searchParams.get("offset") || "0"), 0);
+    const offset = Math.max(
+      parseInt(url.searchParams.get("offset") || "0", 10),
+      0,
+    );
 
     const deletedProspects = await listDeletedProspects({ limit, offset });
 

@@ -26,7 +26,7 @@ export default function TeamBar({ members, className }: TeamBarProps) {
 
   return (
     <div className={cn("grid grid-cols-5 gap-3", className)}>
-      {list.map((name, index) => {
+      {list.map((name, _index) => {
         return (
           <div key={name} className="group flex flex-col items-center">
             <Avatar className="h-12 w-12 shadow-[0_6px_18px_rgba(0,0,0,0.15)] ring-1 ring-border dark:shadow-[0_6px_18px_rgba(0,0,0,0.35)]">

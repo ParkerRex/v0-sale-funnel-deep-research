@@ -110,7 +110,7 @@ export const leadResearcherTools = {
 export interface SupervisorState {
   requestId: string;
   supervisor_messages: ModelMessage[];
-  tool_calls: ToolCall<string, any>[];
+  tool_calls: ToolCall<string, unknown>[];
   research_brief: string;
   notes: string[];
   research_iterations: number;
@@ -120,7 +120,7 @@ export interface SupervisorState {
 export interface ResearcherState {
   requestId: string;
   researcher_messages: ModelMessage[];
-  tool_calls: ToolCall<string, any>[];
+  tool_calls: ToolCall<string, unknown>[];
   tool_call_iterations: number;
   research_topic: string;
   compressed_research: string;
@@ -158,12 +158,12 @@ export interface SupervisorInput {
   notes: string[];
   research_iterations: number;
   raw_notes: string[];
-  tool_calls: ToolCall<string, any>[];
+  tool_calls: ToolCall<string, unknown>[];
 }
 
 export interface SupervisorOutput {
   supervisor_messages: ModelMessage[];
-  tool_calls: ToolCall<string, any>[];
+  tool_calls: ToolCall<string, unknown>[];
   research_iterations: number;
 }
 
@@ -172,7 +172,7 @@ export interface SupervisorToolsInput {
   supervisor_messages: ModelMessage[];
   research_brief: string;
   research_iterations: number;
-  tool_calls: ToolCall<string, any>[];
+  tool_calls: ToolCall<string, unknown>[];
 }
 
 export interface SupervisorToolsOutput {
@@ -189,7 +189,7 @@ export interface ResearcherInput {
 
 export interface ResearcherOutput {
   researcher_messages: ModelMessage[];
-  tool_calls: ToolCall<string, any>[];
+  tool_calls: ToolCall<string, unknown>[];
   tool_call_iterations: number;
 }
 
