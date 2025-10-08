@@ -5,7 +5,7 @@ import { bulkSoftDeleteProspects } from "@/lib/db/queries";
 export const runtime = "nodejs";
 
 const BulkDeleteSchema = z.object({
-  ids: z.array(z.string().uuid()).min(1).max(50), // Limit to 50 prospects at once
+  ids: z.array(z.string().min(1)).min(1).max(50), // Limit to 50 prospects at once
   deletedBy: z.string().min(1),
 });
 
