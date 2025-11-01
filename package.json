@@ -88,7 +88,7 @@
     "@tiptap/starter-kit": "^3.1.0",
     "@tiptap/suggestion": "^3.1.0",
     "@upstash/redis": "^1.35.0",
-    "@vercel/blob": "^0.24.1",
+    "@vercel/blob": "^2.0.0",
     "@vercel/otel": "^1.10.4",
     "@vercel/postgres": "^0.10.0",
     "ai": "^5.0.8",
