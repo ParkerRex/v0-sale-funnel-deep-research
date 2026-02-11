@@ -41,7 +41,7 @@ export async function networkSearchStep({
   companyName,
   prospectEmail,
   options,
-  dataStream,
+  dataStream: _dataStream,
 }: {
   prospectName: string;
   companyName: string;
@@ -74,10 +74,11 @@ export async function networkSearchStep({
     }
 
     return { result, source: options.crmProvider };
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const err = error instanceof Error ? error : new Error(String(error));
     console.error("Error in networkSearchStep:", {
-      error,
-      message: error?.message,
+      error: err,
+      message: err.message,
       prospectName,
       companyName,
       options,
@@ -90,7 +91,7 @@ export async function networkSearchStep({
         strongConnections: 0,
         companyConnections: 0,
       },
-      error: error.message,
+      error: err.message,
       source: options.crmProvider,
     };
   }
@@ -106,8 +107,8 @@ async function searchSalesforce(
   // In production, this would use Salesforce REST API or SOQL queries
 
   // For mock purposes, skip credential check to allow testing
-  const salesforceApiKey = process.env.SALESFORCE_API_KEY;
-  const salesforceInstanceUrl = process.env.SALESFORCE_INSTANCE_URL;
+  const _salesforceApiKey = process.env.SALESFORCE_API_KEY;
+  const _salesforceInstanceUrl = process.env.SALESFORCE_INSTANCE_URL;
 
   console.log(
     `[MOCK] Searching Salesforce for connections to ${prospectName} at ${companyName}`,
@@ -229,8 +230,8 @@ async function searchSalesforce(
 async function searchWithoutCRM(
   prospectName: string,
   companyName: string,
-  prospectEmail: string,
-  options: NetworkSearchOptions,
+  _prospectEmail: string,
+  _options: NetworkSearchOptions,
 ): Promise<NetworkSearchResult> {
   // Search without CRM integration
   // This could involve LinkedIn Sales Navigator, email analysis, or other methods

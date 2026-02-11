@@ -60,18 +60,6 @@ export async function POST(req: Request) {
     if (err instanceof z.ZodError) {
       return NextResponse.json({ error: err.flatten() }, { status: 400 });
     }
-    // Unique violation handling
-    if (
-      typeof err === "object" &&
-      err !== null &&
-      "code" in err &&
-      (err as { code?: string }).code === "23505"
-    ) {
-      return NextResponse.json(
-        { error: "workEmail already exists" },
-        { status: 409 },
-      );
-    }
     return NextResponse.json(
       { error: "Unexpected server error" },
       { status: 500 },

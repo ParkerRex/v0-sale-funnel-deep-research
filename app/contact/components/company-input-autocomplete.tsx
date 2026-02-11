@@ -4,7 +4,7 @@
 
 import { CheckCircle2, CircleX, Search, X } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
@@ -38,6 +38,7 @@ export default function CompanyInputAutocomplete({
   const [open, setOpen] = useState(false);
   const [results, setResults] = useState<Company[]>([]);
   const [loading, setLoading] = useState(false);
+  const listboxId = useId();
   const abortRef = useRef<AbortController | null>(null);
   const [active, setActive] = useState(false);
   const suppressNextQuery = useRef(false);
@@ -131,7 +132,7 @@ export default function CompanyInputAutocomplete({
           )}
           aria-autocomplete="list"
           aria-expanded={open}
-          aria-controls="company-autocomplete-listbox"
+          aria-controls={listboxId}
         />
         <span className="-translate-y-1/2 pointer-events-none absolute top-1/2 right-2">
           {value ? (
@@ -161,7 +162,7 @@ export default function CompanyInputAutocomplete({
 
       {open && (
         <div
-          id="company-autocomplete-listbox"
+          id={listboxId}
           className="absolute z-50 mt-2 w-full overflow-hidden rounded-lg border border-border bg-popover/95 shadow-[0_20px_60px_rgba(0,0,0,0.25)] backdrop-blur dark:shadow-[0_20px_60px_rgba(0,0,0,0.55)]"
         >
           <div className="max-h-72 overflow-auto p-1">

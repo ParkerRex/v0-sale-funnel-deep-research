@@ -1,9 +1,21 @@
-import { drizzle } from "drizzle-orm/postgres-js";
-import postgres from "postgres";
+import "server-only";
+import { ConvexHttpClient } from "convex/browser";
 
-// Optionally, if not using email/pass login, you can
-// use the Drizzle adapter for Auth.js / NextAuth
-// https://authjs.dev/reference/adapter/drizzle
-// biome-ignore lint: Forbidden non-null assertion.
-const client = postgres(process.env.POSTGRES_URL!);
-export const db = drizzle(client);
+let cachedClient: ConvexHttpClient | null = null;
+
+function getConvexUrl() {
+  const url = process.env.CONVEX_URL;
+  if (!url) {
+    throw new Error(
+      "Missing CONVEX_URL environment variable. Set it to your Convex deployment URL.",
+    );
+  }
+  return url;
+}
+
+export function getConvexClient(): ConvexHttpClient {
+  if (!cachedClient) {
+    cachedClient = new ConvexHttpClient(getConvexUrl());
+  }
+  return cachedClient;
+}

@@ -1,8 +1,7 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element */
-
 import { Volume2, VolumeX } from "lucide-react";
+import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -181,14 +180,16 @@ export default function TestimonialTV({
 
             {/* Customer identity (logo + name) */}
             <div className="pointer-events-none absolute bottom-2 left-2 flex items-center gap-2 rounded-md bg-black/70 px-2 py-1 font-medium text-white text-xs ring-1 ring-border/30 backdrop-blur">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <Image
                 src={
-                  normalized[primaryIndex]?.customerLogo || "/placeholder.svg"
+                  normalized[primaryIndex]?.customerLogo ?? "/placeholder.svg"
                 }
-                alt={`${normalized[primaryIndex]?.customerName} logo`}
+                alt={`${normalized[primaryIndex]?.customerName ?? "Customer"} logo`}
                 className="h-4 w-4 object-contain"
                 crossOrigin="anonymous"
+                width={16}
+                height={16}
+                unoptimized
               />
               <span>{normalized[primaryIndex]?.customerName}</span>
             </div>
@@ -233,12 +234,14 @@ export default function TestimonialTV({
                       />
                     </div>
                     <div className="pointer-events-none absolute right-1 bottom-1 left-1 flex items-center gap-1 truncate rounded bg-black/50 px-1 py-0.5 text-[10px] text-white ring-1 ring-border/30">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
+                      <Image
                         src={it.customerLogo || "/placeholder.svg"}
                         alt={`${it.customerName} logo`}
                         className="h-3 w-3 object-contain"
                         crossOrigin="anonymous"
+                        width={12}
+                        height={12}
+                        unoptimized
                       />
                       <span className="truncate">{it.customerName}</span>
                     </div>

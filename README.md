@@ -71,14 +71,14 @@
 ### Framework & Core Technologies
 - **Frontend**: Next.js 15.4.6 with React 19.1.0
 - **Styling**: Tailwind CSS with shadcn/ui components
-- **Database**: PostgreSQL with Drizzle ORM
+- **Database**: Convex serverless database
 - **AI Integration**: Vercel AI SDK with OpenAI GPT-4o models
 - **Caching**: Vercel KV (Redis) for chat storage
 - **Deployment**: Vercel platform
 
 ### Key Dependencies
 - **AI/ML**: `@ai-sdk/openai`, `@ai-sdk/anthropic`, `ai` (Vercel AI SDK)
-- **Database**: `drizzle-orm`, `@vercel/postgres`
+- **Database**: `convex`
 - **UI Components**: `@radix-ui/*` components, `lucide-react` icons
 - **Forms**: `react-hook-form`, `@hookform/resolvers`
 - **State Management**: React Context + `@tanstack/react-query`
@@ -102,9 +102,9 @@ lib/
 ├── ai/                   # AI integration layer
 │   ├── tools/           # AI tools and research agents
 │   └── types.ts         # AI-related types
-├── db/                  # Database layer
-│   ├── schema.ts        # Drizzle schema definitions
-│   └── queries.ts       # Database queries
+├── db/                  # Data access layer
+│   ├── schema.ts        # Shared data contracts
+│   └── queries.ts       # Convex query wrappers
 └── artifacts/           # AI artifact system
 
 components/
@@ -125,38 +125,26 @@ app/sales/components/    # Sales-specific components
 ```typescript
 // Primary entities
 Prospect {
-  id: uuid (PK)
-  fullName: string
-  companyName: string
-  workEmail: string (unique)
-  createdAt: timestamp
-  updatedAt: timestamp
-  // Extended prospect information
-  jobTitle?: string
-  phoneNumber?: string
-  linkedInUrl?: string
-  companySize?: string
-  industry?: string
-  location?: string
-  // Research and sales tracking
-  lastResearchedAt?: timestamp
-  researchStatus: 'pending' | 'in_progress' | 'completed' | 'failed'
-  leadSource?: string
-  leadScore: number (0-100)
-  tags: string[]
-  notes?: string
-  // Soft delete support
-  deletedAt?: timestamp
-  deletedBy?: string
-}
-
-Chat {
-  id: uuid (PK)
-  title: string
-  userId: uuid (FK)
-  prospectId: uuid (FK) // Links chats to prospects
-  visibility: 'public' | 'private'
-  createdAt/updatedAt: timestamp
+  id: string; // Convex document id
+  fullName: string;
+  companyName: string;
+  workEmail: string; // normalized
+  createdAt: string; // ISO timestamp
+  updatedAt: string; // ISO timestamp
+  jobTitle?: string | null;
+  phoneNumber?: string | null;
+  linkedInUrl?: string | null;
+  companySize?: string | null;
+  industry?: string | null;
+  location?: string | null;
+  lastResearchedAt?: string | null;
+  researchStatus: 'pending' | 'in_progress' | 'completed' | 'failed';
+  leadSource?: string | null;
+  leadScore?: number | null;
+  tags: string[];
+  notes?: string | null;
+  deletedAt?: string | null;
+  deletedBy?: string | null;
 }
 ```
 
@@ -200,7 +188,7 @@ Status Tracking → Progress Indicators → Completed Research Display
 
 ### Prerequisites
 - Node.js 18+ and pnpm
-- PostgreSQL database
+- Convex deployment URL (run `npx convex dev` locally or use Convex Cloud)
 - OpenAI API key
 
 ### Installation
@@ -216,8 +204,8 @@ pnpm install
 cp .env.example .env.local
 # Edit .env.local with your configuration
 
-# Set up database
-pnpm db:migrate
+# Generate Convex types after updating the schema
+pnpm convex codegen
 
 # Start development server
 pnpm dev
@@ -225,8 +213,8 @@ pnpm dev
 
 ### Required Environment Variables
 ```env
-# Database
-POSTGRES_URL=
+# Convex backend
+CONVEX_URL=
 
 # AI Models
 OPENAI_API_KEY=
@@ -247,9 +235,7 @@ KV_REST_API_TOKEN=
 ```bash
 pnpm dev              # Start development server
 pnpm build            # Build for production
-pnpm db:generate      # Generate database migrations
-pnpm db:migrate       # Run database migrations
-pnpm db:studio        # Open Drizzle Studio
+pnpm convex codegen   # Regenerate Convex types after schema changes
 ```
 
 ## 🎯 Key Components

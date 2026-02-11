@@ -6,7 +6,9 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { TimelineCardSkeleton } from "./loading-states";
 
-function typeColor(t: string) {
+type BadgeVariant = "default" | "secondary" | "destructive" | "outline";
+
+function typeColor(t: string): BadgeVariant {
   switch (t) {
     case "call":
       return "default";
@@ -91,7 +93,7 @@ export function TimelineCard() {
                 <li key={item.id} className="flex items-start gap-3">
                   <div className="mt-0.5">
                     <Badge
-                      variant={typeColor(item.type) as any}
+                      variant={typeColor(item.type)}
                       className="text-[10px] uppercase"
                     >
                       {item.type === "research-session"

@@ -115,8 +115,9 @@ export async function multiQueryWebSearchStep({
     return {
       searches: searchResults,
     };
-  } catch (error: any) {
-    const errorMessage = error?.message || "Unknown error occurred";
+  } catch (error: unknown) {
+    const err = error instanceof Error ? error : new Error(String(error));
+    const errorMessage = err.message || "Unknown error occurred";
 
     // Send error annotation
     dataStream.write({

@@ -34,7 +34,7 @@ export async function webSearchStep({
   query,
   maxResults,
   providerOptions,
-  dataStream,
+  dataStream: _dataStream,
 }: {
   query: string;
   maxResults: number;
@@ -75,17 +75,18 @@ export async function webSearchStep({
     }
 
     return { results };
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const err = error instanceof Error ? error : new Error(String(error));
     console.error("Error in webSearchStep:", {
-      error,
-      message: error?.message,
-      stack: error?.stack,
+      error: err,
+      message: err.message,
+      stack: err.stack,
       query,
       providerOptions,
     });
     return {
       results: [],
-      error: error.message,
+      error: err.message,
     };
   }
 }

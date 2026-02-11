@@ -10,7 +10,7 @@ import { generateUUID } from "@/lib/utils";
 export const runtime = "nodejs";
 
 const ResearchRequestSchema = z.object({
-  prospectId: z.string().uuid(),
+  prospectId: z.string().min(1),
   fullName: z.string().min(1),
   companyName: z.string().min(1),
   workEmail: z.string().email(),

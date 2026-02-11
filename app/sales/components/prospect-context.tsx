@@ -2,7 +2,10 @@
 
 import React from "react";
 import type { Prospect } from "@/app/sales/data/prospects";
-import type { Prospect as DBProspect } from "@/lib/db/schema";
+import type {
+  Prospect as DBProspect,
+  ResearchSessionRecord,
+} from "@/lib/db/schema";
 
 export type Interaction = {
   id: string;
@@ -44,6 +47,13 @@ type State = {
 
 const ProspectCtx = React.createContext<State | null>(null);
 
+function coerceIso(value: unknown) {
+  if (typeof value === "string") return value;
+  if (value instanceof Date) return value.toISOString();
+  if (typeof value === "number") return new Date(value).toISOString();
+  return new Date().toISOString();
+}
+
 export function ProspectProvider({ children }: { children: React.ReactNode }) {
   const [selectedId, setSelectedId] = React.useState<string | null>(null);
   const [prospects, setProspects] = React.useState<Prospect[]>([]);
@@ -73,14 +83,8 @@ export function ProspectProvider({ children }: { children: React.ReactNode }) {
           title: "",
           email: r.workEmail,
           phone: "",
-          lastContacted:
-            (r.createdAt instanceof Date
-              ? r.createdAt.toISOString()
-              : (r.createdAt as unknown as string)) ?? new Date().toISOString(),
-          signupDate:
-            (r.createdAt instanceof Date
-              ? r.createdAt.toISOString()
-              : (r.createdAt as unknown as string)) ?? new Date().toISOString(),
+          lastContacted: coerceIso(r.updatedAt ?? r.createdAt),
+          signupDate: coerceIso(r.createdAt),
           avatarUrl: "/placeholder.svg?height=64&width=64&query=avatar",
         }));
         if (!abort) {
@@ -107,23 +111,19 @@ export function ProspectProvider({ children }: { children: React.ReactNode }) {
         const res = await fetch(
           `/api/research-sessions?prospectId=${selectedId}`,
         );
-        const json = await res.json();
+        const json = (await res.json()) as {
+          sessions?: ResearchSessionRecord[];
+        };
         const sessions = json.sessions ?? [];
 
         if (!abort && selectedId) {
           setResearchSessions((prev) => ({
             ...prev,
-            [selectedId]: sessions.map((s: any) => ({
+            [selectedId]: sessions.map((s) => ({
               id: s.id,
               title: s.title,
-              createdAt:
-                s.createdAt instanceof Date
-                  ? s.createdAt.toISOString()
-                  : s.createdAt,
-              updatedAt:
-                s.updatedAt instanceof Date
-                  ? s.updatedAt.toISOString()
-                  : s.updatedAt,
+              createdAt: coerceIso(s.createdAt),
+              updatedAt: coerceIso(s.updatedAt),
             })),
           }));
         }

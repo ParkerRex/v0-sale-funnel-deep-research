@@ -82,7 +82,20 @@ function SidebarProvider({
       }
 
       // This sets the cookie to keep the sidebar state.
-      document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`;
+      const expiresAt = Date.now() + SIDEBAR_COOKIE_MAX_AGE * 1000;
+      const expiresDate = new Date(expiresAt);
+      const cookieValue = String(openState);
+      if ("cookieStore" in window && window.cookieStore) {
+        void window.cookieStore.set({
+          name: SIDEBAR_COOKIE_NAME,
+          value: cookieValue,
+          expires: expiresAt,
+          path: "/",
+        });
+      } else {
+        // biome-ignore lint/suspicious/noDocumentCookie: Fallback for browsers without the Cookie Store API.
+        document.cookie = `${SIDEBAR_COOKIE_NAME}=${cookieValue}; path=/; expires=${expiresDate.toUTCString()}`;
+      }
     },
     [setOpenProp, open],
   );
@@ -90,7 +103,7 @@ function SidebarProvider({
   // Helper to toggle the sidebar.
   const toggleSidebar = React.useCallback(() => {
     return isMobile ? setOpenMobile((open) => !open) : setOpen((open) => !open);
-  }, [isMobile, setOpen, setOpenMobile]);
+  }, [isMobile, setOpen]);
 
   // Adds a keyboard shortcut to toggle the sidebar.
   React.useEffect(() => {
@@ -122,7 +135,7 @@ function SidebarProvider({
       setOpenMobile,
       toggleSidebar,
     }),
-    [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar],
+    [state, open, setOpen, isMobile, openMobile, toggleSidebar],
   );
 
   return (

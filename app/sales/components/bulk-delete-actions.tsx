@@ -1,7 +1,7 @@
 "use client";
 
 import { AlertTriangle, Loader2, Trash2, X } from "lucide-react";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { toast } from "sonner";
 import type { Prospect } from "@/app/sales/data/prospects";
 import { Button } from "@/components/ui/button";
@@ -32,6 +32,7 @@ export function BulkDeleteActions({
   const [open, setOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [confirmationText, setConfirmationText] = useState("");
+  const confirmationInputId = useId();
 
   const selectedCount = selectedProspects.length;
   const isConfirmationValid = confirmationText === "DELETE";
@@ -170,12 +171,12 @@ export function BulkDeleteActions({
 
               {/* Confirmation Input */}
               <div className="space-y-2">
-                <Label htmlFor="bulk-confirmation">
+                <Label htmlFor={confirmationInputId}>
                   Type <span className="font-mono font-semibold">DELETE</span>{" "}
                   to confirm:
                 </Label>
                 <Input
-                  id="bulk-confirmation"
+                  id={confirmationInputId}
                   value={confirmationText}
                   onChange={(e) => setConfirmationText(e.target.value)}
                   placeholder="DELETE"

@@ -29,7 +29,7 @@ interface RouteParams {
   params: Promise<{ id: string }>;
 }
 
-export async function GET(req: Request, { params }: RouteParams) {
+export async function GET(_req: Request, { params }: RouteParams) {
   try {
     const { id } = await params;
 
@@ -99,19 +99,6 @@ export async function PATCH(req: Request, { params }: RouteParams) {
       return NextResponse.json({ error: err.flatten() }, { status: 400 });
     }
 
-    // Handle unique constraint violations (e.g., duplicate email)
-    if (
-      typeof err === "object" &&
-      err !== null &&
-      "code" in err &&
-      (err as { code?: string }).code === "23505"
-    ) {
-      return NextResponse.json(
-        { error: "Email address already exists" },
-        { status: 409 },
-      );
-    }
-
     console.error("Failed to update prospect:", err);
     return NextResponse.json(
       { error: "Failed to update prospect" },
@@ -151,11 +138,10 @@ export async function DELETE(req: Request, { params }: RouteParams) {
       );
     }
 
-    let result;
     if (hard) {
       // Hard delete - permanently remove from database
-      result = await hardDeleteProspect(id);
-      if (!result) {
+      const deletionSucceeded = await hardDeleteProspect(id);
+      if (!deletionSucceeded) {
         return NextResponse.json(
           { error: "Failed to delete prospect" },
           { status: 500 },
@@ -167,7 +153,7 @@ export async function DELETE(req: Request, { params }: RouteParams) {
       );
     } else {
       // Soft delete - mark as deleted but keep in database
-      result = await softDeleteProspect({ id, deletedBy });
+      const result = await softDeleteProspect({ id, deletedBy });
       if (!result) {
         return NextResponse.json(
           { error: "Failed to delete prospect" },

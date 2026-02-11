@@ -1,4 +1,4 @@
-import type { ModelMessage, ToolModelMessage } from "ai";
+import type { ModelMessage, ToolModelMessage, ToolSet } from "ai";
 import { experimental_createMCPClient } from "ai";
 import type { ModelId } from "@/lib/ai/model-id";
 import type { StreamWriter } from "@/lib/ai/types";
@@ -8,7 +8,7 @@ import type { DeepResearchConfig, SearchAPI } from "./configuration";
 // MCP Utils
 
 type McpClient = Awaited<ReturnType<typeof experimental_createMCPClient>>;
-type McpToolSet = Awaited<ReturnType<McpClient["tools"]>>;
+type McpToolSet = ToolSet;
 
 export async function loadMcpTools(
   config: DeepResearchConfig,
@@ -77,10 +77,10 @@ export async function loadMcpTools(
 
 export function getSearchTool(
   searchApi: SearchAPI,
-  config: DeepResearchConfig,
+  _config: DeepResearchConfig,
   dataStream: StreamWriter,
-  id?: string,
-) {
+  _id?: string,
+): ToolSet {
   if (searchApi === "tavily") {
     return {
       webSearch: tavilyWebSearch({ dataStream, writeTopLevelUpdates: false }),
@@ -100,7 +100,7 @@ export async function getAllTools(
   config: DeepResearchConfig,
   dataStream: StreamWriter,
   id?: string,
-): Promise<McpToolSet | Record<string, any>> {
+): Promise<ToolSet> {
   if (config.search_api === "none") {
     const mcpTools = await loadMcpTools(config, new Set<string>());
     return mcpTools;

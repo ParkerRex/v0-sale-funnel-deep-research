@@ -46,7 +46,7 @@ export function useAddInteraction() {
       // Return a context object with the snapshotted value
       return { previousInteractions };
     },
-    onError: (err, newInteraction, context) => {
+    onError: (_err, newInteraction, context) => {
       // If the mutation fails, use the context returned from onMutate to roll back
       if (context?.previousInteractions) {
         queryClient.setQueryData(
@@ -55,7 +55,7 @@ export function useAddInteraction() {
         );
       }
     },
-    onSettled: (data, error, variables) => {
+    onSettled: (_data, _error, variables) => {
       // Always refetch after error or success
       queryClient.invalidateQueries({
         queryKey: ["interactions", variables.prospectId],

@@ -129,7 +129,7 @@ export const InlineCitationCarouselIndex = ({
   className,
   ...props
 }: InlineCitationCarouselIndexProps) => {
-  const [api, setApi] = React.useState<CarouselApi | null>(null);
+  const [api, _setApi] = React.useState<CarouselApi | null>(null);
   // The parent Carousel can pass api via context; if not, leave as null.
   const [current, setCurrent] = React.useState(0);
   const [count, setCount] = React.useState(0);
@@ -166,7 +166,7 @@ export const InlineCitationCarouselPrev = ({
   className,
   ...props
 }: InlineCitationCarouselPrevProps) => {
-  const [api, setApi] = React.useState<CarouselApi | null>(null);
+  const [api, _setApi] = React.useState<CarouselApi | null>(null);
 
   const handleClick = React.useCallback(() => {
     if (api) {
@@ -193,7 +193,7 @@ export const InlineCitationCarouselNext = ({
   className,
   ...props
 }: InlineCitationCarouselNextProps) => {
-  const [api, setApi] = React.useState<CarouselApi | null>(null);
+  const [api, _setApi] = React.useState<CarouselApi | null>(null);
 
   const handleClick = React.useCallback(() => {
     if (api) {

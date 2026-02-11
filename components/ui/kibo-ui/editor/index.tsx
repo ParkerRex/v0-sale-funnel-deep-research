@@ -28,6 +28,7 @@ import {
   FloatingMenu,
   type FloatingMenuProps,
 } from "@tiptap/react/menus";
+import { useId } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Command,
@@ -424,38 +425,41 @@ type EditorSlashMenuProps = {
   editor: Editor;
   range: Range;
 };
-const EditorSlashMenu = ({ items, editor, range }: EditorSlashMenuProps) => (
-  <Command
-    className="border shadow"
-    id="slash-command"
-    onKeyDown={(e) => {
-      e.stopPropagation();
-    }}
-  >
-    <CommandEmpty className="flex w-full items-center justify-center p-4 text-muted-foreground text-sm">
-      <p>No results</p>
-    </CommandEmpty>
-    <CommandList>
-      {items.map((item) => (
-        <CommandItem
-          className="flex items-center gap-3 pr-3"
-          key={item.title}
-          onSelect={() => item.command({ editor, range })}
-        >
-          <div className="flex size-9 shrink-0 items-center justify-center rounded border bg-secondary">
-            <item.icon className="text-muted-foreground" size={16} />
-          </div>
-          <div className="flex flex-col">
-            <span className="font-medium text-sm">{item.title}</span>
-            <span className="text-muted-foreground text-xs">
-              {item.description}
-            </span>
-          </div>
-        </CommandItem>
-      ))}
-    </CommandList>
-  </Command>
-);
+const EditorSlashMenu = ({ items, editor, range }: EditorSlashMenuProps) => {
+  const commandId = useId();
+  return (
+    <Command
+      className="border shadow"
+      id={commandId}
+      onKeyDown={(e) => {
+        e.stopPropagation();
+      }}
+    >
+      <CommandEmpty className="flex w-full items-center justify-center p-4 text-muted-foreground text-sm">
+        <p>No results</p>
+      </CommandEmpty>
+      <CommandList>
+        {items.map((item) => (
+          <CommandItem
+            className="flex items-center gap-3 pr-3"
+            key={item.title}
+            onSelect={() => item.command({ editor, range })}
+          >
+            <div className="flex size-9 shrink-0 items-center justify-center rounded border bg-secondary">
+              <item.icon className="text-muted-foreground" size={16} />
+            </div>
+            <div className="flex flex-col">
+              <span className="font-medium text-sm">{item.title}</span>
+              <span className="text-muted-foreground text-xs">
+                {item.description}
+              </span>
+            </div>
+          </CommandItem>
+        ))}
+      </CommandList>
+    </Command>
+  );
+};
 const handleCommandNavigation = (event: KeyboardEvent) => {
   if (["ArrowUp", "ArrowDown", "Enter"].includes(event.key)) {
     const slashCommand = document.querySelector("#slash-command");

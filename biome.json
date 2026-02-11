@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.1.3/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.2.5/schema.json",
   "files": {
     "ignoreUnknown": false,
     "includes": [
@@ -9,7 +9,8 @@
       "**/*.jsx",
       "**/*.json",
       "!**/.next",
-      "!**/node_modules"
+      "!**/node_modules",
+      "!convex/_generated"
     ]
   },
   "assist": { "actions": { "source": { "organizeImports": "on" } } },

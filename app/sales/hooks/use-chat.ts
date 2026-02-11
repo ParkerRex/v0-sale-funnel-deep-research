@@ -33,7 +33,12 @@ async function createChat(): Promise<{ id: string }> {
 export function useChat(chatId?: string) {
   return useQuery({
     queryKey: ["chat", chatId],
-    queryFn: () => fetchChat(chatId!),
+    queryFn: () => {
+      if (!chatId) {
+        throw new Error("chatId is required to fetch chat data");
+      }
+      return fetchChat(chatId);
+    },
     enabled: !!chatId,
     staleTime: 0, // Always refetch chat data
   });
@@ -44,7 +49,7 @@ export function useCreateChat() {
 
   return useMutation({
     mutationFn: createChat,
-    onSuccess: (data) => {
+    onSuccess: (_data) => {
       // Invalidate and refetch chats list if needed
       queryClient.invalidateQueries({ queryKey: ["chats"] });
     },

@@ -9,13 +9,7 @@ import { createDocumentHandler } from "@/lib/artifacts/server";
 
 export const textDocumentHandler = createDocumentHandler<"text">({
   kind: "text",
-  onCreateDocument: async ({
-    title,
-    description,
-    dataStream,
-    prompt,
-    selectedModel,
-  }) => {
+  onCreateDocument: async ({ dataStream, prompt, selectedModel }) => {
     let draftContent = "";
 
     const { fullStream } = streamText({
@@ -55,12 +49,13 @@ export const textDocumentHandler = createDocumentHandler<"text">({
   }) => {
     let draftContent = "";
 
+    const documentContent = (document as { content?: unknown }).content;
+    const existingContent =
+      typeof documentContent === "string" ? documentContent : "";
+
     const { fullStream } = streamText({
       model: getLanguageModel(selectedModel),
-      system: updateDocumentPrompt(
-        String((document as any).content ?? ""),
-        "text",
-      ),
+      system: updateDocumentPrompt(existingContent, "text"),
       experimental_transform: smoothStream({ chunking: "word" }),
       prompt: description,
       experimental_telemetry: {
@@ -71,7 +66,7 @@ export const textDocumentHandler = createDocumentHandler<"text">({
         openai: {
           prediction: {
             type: "content",
-            content: String((document as any).content ?? ""),
+            content: existingContent,
           },
         },
       },

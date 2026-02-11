@@ -53,8 +53,9 @@ export async function singleQueryWebSearchStep({
     });
 
     return result;
-  } catch (error: any) {
-    const errorMessage = error?.message || "Unknown error occurred";
+  } catch (error: unknown) {
+    const err = error instanceof Error ? error : new Error(String(error));
+    const errorMessage = err.message || "Unknown error occurred";
 
     // Send error status
     dataStream.write({

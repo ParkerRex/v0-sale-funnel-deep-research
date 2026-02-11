@@ -19,7 +19,7 @@ export async function getCompanyBrand(query: string): Promise<CompanyBrand[]> {
 
   const headers: Record<string, string> = { Accept: "application/json" };
   const apiKey = process.env.BRANDFETCH_API_KEY;
-  if (apiKey) headers["Authorization"] = `Bearer ${apiKey}`;
+  if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
 
   const key = query.trim().toLowerCase();
   const cached = brandCache.get(key);
